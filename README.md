@@ -1,10 +1,10 @@
-# Kwiaciarnia (nazwa robocza): „kwiaciarnia, która dobiera bukiet”
+# Dobrana (kwiaciarnia): „kwiaciarnia, która dobiera bukiet”
 
 Ścieżka K z `docs/PLAN-REALIZACJI.md` (sekcja 3b), propozycja 2026-10-29. Katalog założony; kod jeszcze nie.
 
 ## Stan
-- Etap 0 (start): katalog i materiały referencyjne gotowe.
-- Dalej: `/brief` (3 metafory, 3 nazwy robocze, zakres MVP = K1), potem `/stitch-site` z ≥ 3 wariantami wizualnymi, `/adr` dla stacku i logiki kreatora.
+- Etap 0 (start) i 1 (brief) gotowe: koncepcja A „Dobrana” (wybór autora 2026-10-29), tylko PL; `BRIEF.md`.
+- Dalej: etap 2 (referencje i `DESIGN.md`), etap 3 `/stitch-site` z ≥ 3 wariantami wizualnymi (bramka 1), `/adr` dla stacku i logiki kreatora.
 
 ## Materiały
 - `docs/references/prompt-original.md`: prompt autora (Google Doc).
