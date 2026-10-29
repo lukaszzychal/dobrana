@@ -28,3 +28,6 @@ Deterministyczna punktacja w **czystej funkcji TypeScript** (bez DOM i bez losow
 
 ## Własnymi słowami (do uzupełnienia przez autora; przygotowanie do rozmowy)
 -
+
+## Zatwierdzenie wag i tagów (bramka 3, 2026-10-29)
+Autor zatwierdził wagi (okazja 3, osoba 2, nastrój 2, budżet 3 lub 1) i tagi 8 bukietów w `src/data/bouquets.json`.
