@@ -35,3 +35,22 @@ HTML pobiera się narzędziem `download_file` (nazwa pliku w `list_screens`); zr
 - Do przeniesienia z V1: sekcja kreatora na zieleni z **żywym podglądem** (V2 go nie ma) i pasek bukietów z nierównymi rozmiarami.
 - Do poprawy w V2: nagłówek jest mały (34 px) wewnątrz kafla; zwiększyć skalę, żeby typografia mocniej niosła stronę; usunąć „Koszyk”; podpisy pod cenami jako zwykły tekst.
 - Dla porównania: V1 jest najpełniejszy treściowo (kreator z podglądem), V3 ma najsilniejszą typografię, ale jego nagłówek 98 px na wąskim ekranie wymaga osobnego projektu.
+
+## Wybór autora (2026-10-29): hybryda z elementów V1, V2 i V3
+Autor wskazał zrzutami elementy z różnych wariantów (numeracja obrazów z rozmowy):
+
+| Obraz | Wariant | Element | Użycie w hybrydzie |
+|---|---|---|---|
+| #4 | V1 Rozmowa | hero: tekst lewo, wysokie zdjęcie prawo | baza hero |
+| #11 | V3 Magazyn | hero: ogromny nagłówek (autor napisał „V2”, ale obraz jest podpisany „Magazyn”) | skala typografii w hero |
+| #5 | V1 | bukiety: 1 duży + 2 mniejsze, etykieta „Wybór florystki” | „Popularne bukiety” |
+| #6 | V1 | kreator na zieleni z żywym podglądem rekomendacji | sekcja kreatora |
+| #12 | V3 | karta kreatora lekko obrócona na papierowym tle | karta pytań w sekcji kreatora |
+| #7 | V1 | 5 wysokich pasków okazji | okazje na desktopie |
+| #9 | V2 | okazje jako wiersze z miniaturą | okazje na mobile |
+| #10 | V2 | „Kwiaty bez sztuczności, plastiku i szablonów” | „Dlaczego my” |
+| #15 | V3 | „Z pracowni do Twoich rąk”, 4 kroki + zdjęcie rąk florystki | „Jak to działa” |
+| #16 | V3 | końcowe CTA na zieleni | końcowe CTA |
+| #8, #13, #14 | V2, V3, V3 | poziomy pas bukietów, kolaż, lista okazji | nie wchodzą (powielają inne sekcje); pas #8 może posłużyć za pełną kolekcję po „Zobacz bukiety” |
+
+Hybryda zlecona w Stitchu jako osobny ekran (prompt w historii projektu); z treści usunięto zmyślone liczby i gwarancje.
