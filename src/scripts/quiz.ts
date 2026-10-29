@@ -34,6 +34,7 @@ if (section) {
       $("pdesc").textContent = b.description;
       const asked = picked !== null || Object.values(answers).some((v) => v !== undefined);
       $("plabel").textContent = final ? "Ten bukiet pasuje" : asked ? "Na razie najlepiej pasuje" : "Przykładowy bukiet";
+      $("prev").toggleAttribute("data-asked", asked || final);
       prev.classList.remove("swap");
     };
     if (reduceMotion()) apply();

@@ -245,8 +245,8 @@ footer a:hover{color:var(--ink)}
 
 /* menu mobilne */
 .top .right{display:flex;align-items:center;gap:8px}
-.top .right .btn{display:none}
-@media (min-width:640px){.top .right .btn{display:inline-flex}}
+.top .right .btn{display:inline-flex;min-height:44px;padding:0 14px;font-size:14px}
+@media (min-width:640px){.top .right .btn{padding:0 22px;font-size:inherit}}
 .menu{position:relative}
 .menu summary{display:flex;align-items:center;min-height:44px;padding:0 8px;cursor:pointer;list-style:none;font:500 15px/20px var(--sans)}
 .menu summary::-webkit-details-marker{display:none}
@@ -273,3 +273,21 @@ footer a:hover{color:var(--ink)}
 }
 
 .hero .facts{margin-top:18px;font:500 13px/18px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mid)}
+
+/* małe telefony: przycisk w pierwszym ekranie, pytanie widoczne po wejściu w kreator */
+@media (max-width:639px){
+  .hero{padding-block:24px 48px}
+  .hero h1{margin:12px 0 16px}
+  .hero .sub{font-size:17px;line-height:26px}
+  .hero .cta{margin-top:20px}
+  .quiz{padding-block:20px 48px}
+  .quiz h2{font-size:30px;line-height:36px;margin-bottom:16px}
+}
+@media (max-width:1023px) and (max-height:760px){
+  .prev #pdesc{display:none}
+  .prev .ph{width:72px}
+  .qgrid .prev{grid-template-columns:72px 1fr;padding:12px}
+}
+
+/* telefon: podgląd pojawia się dopiero po pierwszej odpowiedzi (wcześniej to tylko przykład) */
+@media (max-width:1023px){.prev:not([data-asked]){display:none}}
