@@ -45,3 +45,6 @@
 - **Stitch (2026-10-29):** generacja działa, ale ekrany pojawiają się w `list_screens` po kilku minutach, mimo komunikatu „The operation timed out” (nie ponawiać; sprawdzać listę). Pobieranie HTML przez `download_file` działa, zrzuty PNG przekraczają 16 MB.
 - Mobile obejrzany tylko dla V2 (podgląd Mobile 390 w Stitchu); dla wybranego wariantu zweryfikować mobile przed portowaniem.
 - Wersja 4. wariantu („Dobrana — Landing Page”) z krótkiego promptu nie była oceniana.
+
+## 2026-10-29: wdrożenie demo
+Strona wdrożona na https://dobrana-kwiaciarnia.pages.dev (noindex). Weryfikacja na żywo przeszła (nagłówki, kreator bez błędów CSP, Lighthouse mobile 100/100/100). Zostaje: bramka 3 na prawdziwym telefonie (adres wyżej), test 3 sekund, zatwierdzenie wag i tagów, decyzja o domenie własnej.

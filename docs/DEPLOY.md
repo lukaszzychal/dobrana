@@ -1,6 +1,6 @@
 # Wdrożenie: Dobrana K1 na Cloudflare Pages
 
-Stan (2026-10-29): przygotowane, **jeszcze niewdrożone**. Wdrożenie wymaga zgody autora; `wrangler login` i `make deploy` uruchamia autor (jak przy Lumi). `wrangler login` został już wykonany 2026-10-29.
+Stan (2026-10-29): **wdrożone na `https://dobrana-kwiaciarnia.pages.dev`** (projekt założony przez API za zgodą autora, pliki wgrał autor przez `make deploy`). Domena własna i DNS: jeszcze nie. Wdrożenie wymaga zgody autora; `wrangler login` i `make deploy` uruchamia autor (jak przy Lumi). `wrangler login` został już wykonany 2026-10-29.
 
 ## Docelowa konfiguracja (propozycja)
 | Element | Wartość |
@@ -25,3 +25,10 @@ Stan (2026-10-29): przygotowane, **jeszcze niewdrożone**. Wdrożenie wymaga zgo
 
 ## Wycofanie
 Usunięcie rekordu CNAME i projektu Pages; inne projekty i poczta nie są dotknięte.
+
+## Weryfikacja na żywo (2026-10-29)
+- HTTP 200, 404 dla nieistniejącej ścieżki, `/polityka-prywatnosci/` 200, `robots.txt` Disallow.
+- Nagłówki z `_headers` działają: CSP (`script-src 'self'`), HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Robots-Tag: noindex, nofollow`; meta `noindex` w HTML.
+- Kreator na żywo: wszystkie ścieżki przechodzą, 0 błędów konsoli (CSP niczego nie blokuje).
+- Lighthouse mobile na żywo: 100 / 100 / 100 / SEO 66 (tylko przez `noindex`), LCP 1,7 s, CLS 0,01, TBT 0.
+- Raport: `docs/audit/lighthouse-live-mobile.report.json` (poza repo).
