@@ -32,7 +32,8 @@ if (section) {
       $("pname").textContent = b.name;
       $("pprice").textContent = `od ${b.price} zł`;
       $("pdesc").textContent = b.description;
-      $("plabel").textContent = final ? "Ten bukiet pasuje" : "Na razie najlepiej pasuje";
+      const asked = picked !== null || Object.values(answers).some((v) => v !== undefined);
+      $("plabel").textContent = final ? "Ten bukiet pasuje" : asked ? "Na razie najlepiej pasuje" : "Przykładowy bukiet";
       prev.classList.remove("swap");
     };
     if (reduceMotion()) apply();
@@ -50,7 +51,7 @@ if (section) {
     if (!step) return renderResult();
     const { n, total } = position(answers, prefilled);
     body.innerHTML =
-      `<div class="qtop"><span class="label">Pytanie ${n} z ${total}</span><span class="n">${n} / ${total}</span></div>` +
+      `<div class="qtop"><span class="label">Pytanie ${n} z ${total}</span></div>` +
       `<div class="bar" aria-hidden="true"><i style="width:${(n / total) * 100}%"></i></div>` +
       `<form><fieldset><legend tabindex="-1" id="leg">${step.question}</legend>` +
       step.options

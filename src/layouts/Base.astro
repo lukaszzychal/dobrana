@@ -54,11 +54,23 @@ const canonical = new URL(path, siteUrl).toString();
           <a href="/#opinie">Opinie</a>
           <a href="/#faq">FAQ</a>
         </nav>
-        <a class="btn" href="/#kreator">Pomóż mi wybrać</a>
+        <div class="right">
+          <a class="btn" href="/#kreator">Pomóż mi wybrać</a>
+          <details class="menu" data-menu>
+            <summary>Menu</summary>
+            <nav aria-label="Główna (mobilne)">
+              <a href="/#bukiety">Bukiety</a>
+              <a href="/#okazje">Okazje</a>
+              <a href="/#jak">Jak to działa</a>
+              <a href="/#opinie">Opinie</a>
+              <a href="/#faq">FAQ</a>
+            </nav>
+          </details>
+        </div>
       </div>
     </header>
     <slot />
-    <footer id="faq">
+    <footer>
       <div class="wrap">
         <div class="g">
           <div>
@@ -73,6 +85,7 @@ const canonical = new URL(path, siteUrl).toString();
             <h3>Informacje</h3>
             <ul>
               <li><a href="/#kreator">Kreator bukietu</a></li>
+              <li><a href="/#faq">FAQ</a></li>
               <li><a href="/polityka-prywatnosci/">Polityka prywatności</a></li>
             </ul>
           </div>
@@ -80,5 +93,24 @@ const canonical = new URL(path, siteUrl).toString();
         <p class="demo">Strona demonstracyjna. Nazwy, ceny, opinie i dane kontaktowe są przykładowe. Zdjęcia: Pexels (patrz docs/CREDITS.md).</p>
       </div>
     </footer>
+    <script>
+      // Menu mobilne: zamknij po wyborze linku, klawiszem Escape i kliknięciem poza menu.
+      document.querySelectorAll<HTMLDetailsElement>("details[data-menu]").forEach((d) => {
+        d.addEventListener("click", (e) => {
+          if ((e.target as HTMLElement).closest("a")) d.open = false;
+        });
+        d.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && d.open) {
+            d.open = false;
+            d.querySelector("summary")?.focus();
+          }
+        });
+      });
+      document.addEventListener("click", (e) => {
+        document.querySelectorAll<HTMLDetailsElement>("details[data-menu][open]").forEach((d) => {
+          if (!d.contains(e.target as Node)) d.open = false;
+        });
+      });
+    </script>
   </body>
 </html>

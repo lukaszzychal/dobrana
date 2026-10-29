@@ -73,3 +73,19 @@ test("build z ALLOW_INDEXING=true: canonical, JSON-LD (Florist), sitemap, robots
   assert.ok(readdirSync("dist-indexable").some((f) => f.startsWith("sitemap")));
   assert.match(read("dist-indexable/robots.txt"), /Allow: \//);
 });
+
+test("nawigacja: menu mobilne, prawdziwa sekcja FAQ i brak martwych kotwic", () => {
+  execSync("npx astro build", { stdio: "pipe", env: { ...process.env, ALLOW_INDEXING: "false" } });
+  const html = read("dist/index.html");
+  assert.match(html, /<details class="menu" data-menu>/);
+  assert.match(html, /<section class="sec faq" id="faq"/);
+  assert.ok(count(html, /<details>/g) >= 4, "FAQ ma mieć co najmniej 4 pytania");
+  const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+  const anchors = [...html.matchAll(/href="\/#([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(anchors.length > 0);
+  for (const a of new Set(anchors)) assert.ok(ids.has(a), `kotwica #${a} nie ma celu`);
+  // spójność obietnic czasowych i zamówienia
+  const text = strip(html);
+  assert.doesNotMatch(text, /jednym kliknięciem/);
+  assert.doesNotMatch(text, /Zamiast zgadywania/);
+});

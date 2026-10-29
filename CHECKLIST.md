@@ -5,7 +5,7 @@
 ## Standard jakości strony
 - [ ] Lighthouse: Performance, Accessibility, Best Practices, SEO ≥ 95
 - [ ] SEO: title, meta description, H1–H3, alt, sitemap.xml, robots.txt, schema.org
-- [x] Mobile od 360 px, menu mobilne, duże cele kliknięcia (zmierzone: 390 px, wszystkie cele ≥ 44 px; menu mobilne: brak, nawigacja ukryta, CTA w nagłówku)
+- [x] Mobile od 360 px, menu mobilne, duże cele kliknięcia (zmierzone: 390 px, wszystkie cele ≥ 44 px; menu mobilne dodane po drugiej opinii)
 - [ ] Baner cookies zgodny z RODO (analityka po zgodzie, równorzędne „Odrzuć”)
 - [x] Polityka prywatności i klauzula przy formularzach (przykładowe, fikcyjna firma) (polityka przykładowa; formularzy brak)
 - [ ] Nagłówki bezpieczeństwa (HTTPS, HSTS, CSP, X-Content-Type-Options, Referrer-Policy, Permissions-Policy), A/A+

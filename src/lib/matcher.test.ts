@@ -29,7 +29,7 @@ describe("budgetOf: granice przedziałów", () => {
 });
 
 describe("score: wagi", () => {
-  const b = bouquets.find((x) => x.id === "czerwona-nitka")!; // 279 zł => high
+  const b = bouquets.find((x) => x.id === "koralowy-wieczor")!; // 279 zł => high
   it("brak odpowiedzi = 0 punktów", () => {
     expect(score(b, {})).toBe(0);
   });
@@ -52,7 +52,7 @@ describe("score: wagi", () => {
 
 describe("matchedTags", () => {
   it("zwraca tylko dopasowane osie", () => {
-    const b = bouquets.find((x) => x.id === "czerwona-nitka")!;
+    const b = bouquets.find((x) => x.id === "koralowy-wieczor")!;
     expect(matchedTags(b, { who: "partner", occasion: "urodziny", mood: "elegancki", budget: "high" }).sort()).toEqual(
       ["budget", "mood", "who"].sort(),
     );

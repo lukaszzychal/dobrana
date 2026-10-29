@@ -23,14 +23,21 @@ const occasions = [
   { key: "bez", name: "Bez okazji", line: "Bo czwartek też się nadaje.", image: "occasion-none-gypsophila", alt: "Dłoń z bukietem białych i żółtych kwiatów" },
 ];
 const principles = [
-  ["Świeże, nie z magazynu", "Układamy bukiety na zamówienie, z kwiatów dostępnych w danym tygodniu."],
-  ["Z lokalnych upraw, kiedy się da", "Sezon decyduje o tym, co trafia do bukietu. Podajemy, co jest w środku."],
-  ["Papier zamiast celofanu", "Naturalny papier i sznurek. Bez folii i błyszczących dodatków."],
-  ["Bilecik, który coś mówi", "Proponujemy zdanie na kartkę. Możesz je zmienić albo napisać własne."],
+  ["Układane na zamówienie", "Bukiety powstają po zamówieniu, z kwiatów dostępnych w danym tygodniu."],
+  ["Sezonowe, gdy się da", "Sezon decyduje o tym, co trafia do bukietu. Podajemy, co jest w środku."],
+  ["Opakowanie z papieru", "Pakujemy w papier, bez folii."],
+  ["Bilecik ze zdaniem", "Proponujemy tekst na kartkę. Możesz go zmienić albo napisać własny."],
+];
+const faqs = [
+  ["Czy to prawdziwa kwiaciarnia?", "Nie. To strona demonstracyjna: nazwy, ceny, godziny i opinie są przykładowe, a zamówienie nie jest nigdzie wysyłane."],
+  ["Jak zamówić bukiet?", "Odpowiedz na pytania w kreatorze albo wybierz bukiet z kolekcji. Dostaniesz gotową wiadomość z bukietem i bilecikiem, którą skopiujesz albo otworzysz w WhatsAppie."],
+  ["Czy mogę zmienić tekst na bilecik?", "Tak. Kreator proponuje zdanie dopasowane do okazji, ale możesz je poprawić albo napisać własne."],
+  ["Czy kreator zapisuje moje odpowiedzi?", "Nie. Działa w Twojej przeglądarce, a odpowiedzi nie są wysyłane ani zapisywane. Szczegóły są w polityce prywatności."],
+  ["Co z terminem i kosztem dostawy?", "W prawdziwej kwiaciarni ustalałaby je obsługa po otrzymaniu wiadomości. W tym demie to tylko przykład."],
 ];
 const steps = [
   ["Ty opowiadasz.", "Cztery pytania o osobę, okazję, nastrój i budżet. Nie musisz znać nazw kwiatów."],
-  ["My dobieramy.", "Reguły dopasowują odpowiedzi do bukietów z kolekcji i pokazują wynik od razu."],
+  ["My dobieramy.", "Dobieramy bukiet z kolekcji do Twoich odpowiedzi i pokazujemy go od razu."],
   ["Wiążemy ręcznie.", "Florystka układa bukiet i pakuje go w papier, razem z Twoim bilecikiem."],
   ["Dostarczamy.", "Kurier doręcza bukiet w wybranym terminie (w demie: przykładowy czas)."],
 ];
@@ -68,7 +75,7 @@ const steps = [
     <div class="wrap">
       <div class="head">
         <div><p class="label">Najczęściej wybierane</p><h2 id="h-bq">Bukiety układane rano</h2></div>
-        <p>Mała kolekcja zamiast katalogu. Każdy bukiet można zamówić jednym kliknięciem.</p>
+        <p>Mała kolekcja bestsellerów. Wybierz bukiet, a przygotujemy wiadomość do zamówienia.</p>
       </div>
       <div class="bq">
         <article class="big">
@@ -103,8 +110,8 @@ const steps = [
     <div class="wrap grid">
       <h2 id="h-pitch">Nie wiesz, jakie kwiaty wybrać? To normalne.</h2>
       <ol>
-        <li><b>01</b><span>Cztery pytania, jedna minuta<small>Dla kogo, jaka okazja, jaki nastrój i ile chcesz wydać.</small></span></li>
-        <li><b>02</b><span>Bukiet dopasowany do osoby, nie do katalogu<small>Najlepszy wybór widzisz już po pierwszej odpowiedzi.</small></span></li>
+        <li><b>01</b><span>Cztery pytania, dwie minuty<small>Dla kogo, jaka okazja, jaki nastrój i ile chcesz wydać.</small></span></li>
+        <li><b>02</b><span>Bukiet dopasowany do osoby<small>Najlepszy wybór widzisz już po pierwszej odpowiedzi.</small></span></li>
         <li><b>03</b><span>Zdanie na bilecik do poprawienia<small>Proponujemy tekst, a Ty zmieniasz go albo piszesz własny.</small></span></li>
       </ol>
     </div>
@@ -124,7 +131,7 @@ const steps = [
           </div>
         </div>
         <aside class="prev" id="prev" aria-live="polite" aria-label="Podgląd rekomendacji">
-          <p class="label" id="plabel" style="color:rgba(244,239,230,.72)">Na razie najlepiej pasuje</p>
+          <p class="label" id="plabel" style="color:rgba(244,239,230,.72)">Przykładowy bukiet</p>
           <div class="ph" style="margin-top:14px">
             <Image id="pimg" src={img(first.image)} width={800} height={600} format="webp" alt={first.alt} loading="lazy" />
           </div>
@@ -140,7 +147,7 @@ const steps = [
   <section class="sec" id="okazje" aria-labelledby="h-occ">
     <div class="wrap">
       <div class="head">
-        <div><p class="label">Dopasowane do chwili</p><h2 id="h-occ">Bukiety na każdą okazję</h2></div>
+        <div><h2 id="h-occ">Bukiety na każdą okazję</h2></div>
         <p>Każde spotkanie ma inny nastrój. Wybierz okazję, a pokażemy bukiety, które do niej pasują.</p>
       </div>
       <ul class="occ">
@@ -161,7 +168,7 @@ const steps = [
 
   <section class="sec pr" aria-labelledby="h-pr">
     <div class="wrap">
-      <div class="head"><div><p class="label">Nasze zasady</p><h2 id="h-pr">Kwiaty bez sztuczności, plastiku i szablonów</h2></div></div>
+      <div class="head"><div><h2 id="h-pr">Kwiaty bez sztuczności, plastiku i szablonów</h2></div></div>
       <div class="prg">{principles.map(([h, p]) => <div><h3>{h}</h3><p>{p}</p></div>)}</div>
     </div>
   </section>
@@ -189,6 +196,15 @@ const steps = [
       <div class="two">
         <div><p>„Podpowiedź na bilecik była dokładnie tym, czego szukałam.”</p><cite class="mini">Aleksandra M. · opinia przykładowa</cite></div>
         <div><p>„Bukiet był dokładnie taki jak na zdjęciu. Wygodnie i bez zgadywania.”</p><cite class="mini">Michał W. · opinia przykładowa</cite></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec faq" id="faq" aria-labelledby="h-faq">
+    <div class="wrap">
+      <h2 id="h-faq" style="font-size:clamp(32px,4.2vw,56px);line-height:1.06;margin-bottom:32px">Najczęstsze pytania</h2>
+      <div class="qa">
+        {faqs.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
       </div>
     </div>
   </section>

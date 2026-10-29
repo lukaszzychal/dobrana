@@ -1,6 +1,6 @@
 // Jawna lista używanych zdjęć (Pexels, patrz docs/CREDITS.md): bez tego bundler wciągałby wszystkie pliki z katalogu.
 import type { ImageMetadata } from "astro";
-import bouquet_red_roses from "../../assets/photos/original/bouquet-red-roses.jpg";
+import bouquet_peony_black_wrap from "../../assets/photos/original/bouquet-peony-black-wrap.jpg";
 import bouquet_roses_lilac_wrap from "../../assets/photos/original/bouquet-roses-lilac-wrap.jpg";
 import bouquet_brown_paper from "../../assets/photos/original/bouquet-brown-paper.jpg";
 import bouquet_peony_white_wrap from "../../assets/photos/original/bouquet-peony-white-wrap.jpg";
@@ -16,7 +16,7 @@ import occasion_none_gypsophila from "../../assets/photos/original/occasion-none
 import process_wrapping from "../../assets/photos/original/process-wrapping.jpg";
 
 const images: Record<string, ImageMetadata> = {
-  "bouquet-red-roses": bouquet_red_roses,
+  "bouquet-peony-black-wrap": bouquet_peony_black_wrap,
   "bouquet-roses-lilac-wrap": bouquet_roses_lilac_wrap,
   "bouquet-brown-paper": bouquet_brown_paper,
   "bouquet-peony-white-wrap": bouquet_peony_white_wrap,

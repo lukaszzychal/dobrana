@@ -237,8 +237,37 @@ footer a:hover{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important}.occ a:hover picture img{transform:none}}
 .mini{display:block;margin-top:12px;font:500 13px/18px var(--sans);letter-spacing:.1em;text-transform:uppercase;font-style:normal;color:var(--mid)}
 .pick{display:inline-flex}
-.hero picture img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:2px}
+.hero picture img{width:100%;aspect-ratio:1/1;object-fit:cover;object-position:50% 12%;border-radius:2px}
 .steps picture img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:2px}
 .prev .ph img{width:100%;height:100%;object-fit:cover}
 
 .quiz .it,.final .it{color:inherit}
+
+/* menu mobilne */
+.top .right{display:flex;align-items:center;gap:8px}
+.top .right .btn{display:none}
+@media (min-width:640px){.top .right .btn{display:inline-flex}}
+.menu{position:relative}
+.menu summary{display:flex;align-items:center;min-height:44px;padding:0 8px;cursor:pointer;list-style:none;font:500 15px/20px var(--sans)}
+.menu summary::-webkit-details-marker{display:none}
+.menu nav{position:absolute;right:0;top:100%;z-index:60;display:grid;min-width:210px;padding:8px 16px;background:var(--paper);border:1px solid var(--rule);border-radius:4px}
+.menu nav a{display:flex;align-items:center;min-height:44px;text-decoration:none}
+@media (min-width:1024px){.menu{display:none}}
+/* FAQ */
+.qa{border-bottom:1px solid var(--rule);max-width:56rem}
+.qa details{border-top:1px solid var(--rule)}
+.qa summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;padding:8px 0;cursor:pointer;list-style:none;font:400 clamp(19px,2.2vw,24px)/1.25 var(--serif)}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"+";flex:none;color:var(--poppy);font:400 26px/1 var(--sans)}
+.qa details[open] summary::after{content:"\2212"}
+.qa p{padding:0 0 20px;color:var(--mid);max-width:60ch}
+/* podgląd kreatora na telefonie: zwarty pasek nad kartą pytań, widoczny podczas odpowiadania */
+@media (max-width:1023px){
+  .qgrid .prev{order:-1;display:grid;grid-template-columns:88px 1fr;gap:2px 16px;align-items:center;padding:14px}
+  .prev .label{grid-column:1/-1;margin:0 0 4px}
+  .prev .ph{grid-row:2/5;aspect-ratio:1/1;margin-top:0!important}
+  .prev .row{grid-column:2;margin:0}
+  .prev .row h3{margin:0;font-size:22px;line-height:28px}
+  .prev #pdesc{grid-column:2;font-size:14px;line-height:20px}
+  .prev .note{display:none}
+}

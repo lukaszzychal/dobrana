@@ -54,5 +54,26 @@ Strona jest czysta wizualnie (jedna dominanta, jeden akcent, brak gradientów, e
 ## Pytanie do autora
 Czy po 3 sekundach ktoś wie, że to kwiaciarnia, która dobiera bukiet, i co kliknąć? Zrób test z drugą osobą (na telefonie), a „jeden element ręcznie” wybierz sam.
 
-## Druga opinia modelu (Gemini 4 Argon przez `agy`): niedokończona
-Dwie próby (pełna z kreatorem oraz zawężona do wyglądu i tekstów) zakończyły się przekroczeniem limitu 9 minut bez wyniku. Przyczyny nie ustalono (wcześniej to samo narzędzie zadziałało dla Lumi). Do powtórzenia, np. po kolejnym starcie `agy` lub na wdrożonym adresie. Funkcjonalność kreatora sprawdzono własnym skryptem w Chrome (patrz `audit-2026-10-29.md`).
+## Druga opinia modelu (Gemini 4 Argon przez `agy`), 2026-10-29
+Dwie pierwsze próby przekroczyły 9 minut: blokował je wiszący proces `agy --hub` z przeglądarką Playwright (patrz `docs/SECOND-OPINION.md`). Po jego zatrzymaniu recenzja (mobile 390 i desktop 1440, bez klikania kreatora) przeszła. Wynik to dane: każde twierdzenie sprawdzono w kodzie przed zmianą.
+
+| Uwaga Argona | Weryfikacja | Decyzja |
+|---|---|---|
+| Brak nawigacji na mobile (`nav.main` ukryte poniżej 1024 px) | **prawda** (to był mój przeoczony punkt listy kontrolnej) | **naprawione**: menu mobilne (`details`), zamyka się po wyborze, Escape i kliknięciu poza; test kotwic |
+| Martwy link „FAQ” (kotwica na stopce) | **prawda** | **naprawione**: prawdziwa sekcja FAQ (5 pytań, tylko prawdziwe fakty o demie); test sprawdza, że każda kotwica ma cel |
+| Sprzeczności w tekstach: „jedna minuta” vs „dwie minuty”; „zamów jednym kliknięciem” vs kreator | **prawda** | **naprawione**: „dwie minuty”, „wybierz bukiet, a przygotujemy wiadomość” |
+| Opisy bukietów niezgodne ze zdjęciami (goździki, gerbery); „bez folii i błyszczących dodatków” vs satynowa wstążka | **prawda** | **naprawione**: opisy zgodne ze zdjęciami, zasada przeformułowana („Opakowanie z papieru: pakujemy w papier, bez folii”) |
+| Zdjęcie „Czerwona Nitka” z biurowym, niebieskim tłem | **prawda** | **naprawione**: nowy bukiet „Koralowy Wieczór” (koralowe piwonie w czarnym papierze) |
+| Hero pokazuje dżinsy i gumkę na nadgarstku | **prawda** | **naprawione**: kadr 1:1 z góry zdjęcia |
+| Podgląd rekomendacji pod formularzem na telefonie (nie widać go przy odpowiadaniu) | **prawda** | **naprawione**: zwarty pasek podglądu nad kartą pytań na mobile |
+| Etykieta „Na razie najlepiej pasuje” przed pierwszą odpowiedzią | **prawda** | **naprawione**: „Przykładowy bukiet” do czasu pierwszej odpowiedzi |
+| Zdublowany licznik postępu (tekst + „1 / 4” + pasek) | **prawda** | **naprawione**: bez „1 / 4” |
+| Powtarzalny wzór „etykieta + nagłówek z kursywą”; kursywa w 7 nagłówkach | **prawda** (zgodne z moim znaleziskiem #2/#3) | **częściowo**: kursywa tylko w hero i kreatorze; usunięto 2 etykiety (okazje, zasady); pozostałe 3 etykiety zostają |
+| Konstrukcje „X zamiast Y / X, nie Y” | **prawda** | **naprawione** w opisach i zasadach; nagłówek „Kwiaty bez sztuczności, plastiku i szablonów” zostaje (element wybrany przez autora) |
+| Kontrast przycisków nieaktywnych w kreatorze (2,3:1) | techniczna prawda, ale WCAG nie wymaga kontrastu dla nieaktywnych kontrolek | bez zmian |
+| Przekrzywiona karta kreatora (`rotate(-1deg)`) i zdjęcie hero wychodzące poza margines | zamierzone elementy zatwierdzonej makiety | **bez zmian** (decyzja autora) |
+| H1 98 px za duży; główne zdjęcie bukietu spycha cenę poza ekran | zamierzona skala zatwierdzonej makiety | bez zmian; do oceny autora na telefonie i desktopie |
+| Brak progu cenowego i terminu dostawy w pierwszych 3 sekundach | zasadne, ale obietnica dostawy w demie jest fikcyjna | **do decyzji autora** (czy dodać „od 149 zł” w hero) |
+| Zdjęcie „Urodziny” (poziome) przycięte do pionowego paska | zasadne, kadr nadal czytelny | bez zmian (drobiazg) |
+
+Po zmianach: testy 31 jednostkowych + 7 buildu zielone; Lighthouse mobile 99/100/100, desktop 100/100/100 (SEO 66 przez `noindex`).
