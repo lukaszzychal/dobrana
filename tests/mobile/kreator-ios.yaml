@@ -1,0 +1,36 @@
+appId: com.apple.mobilesafari
+---
+- launchApp
+- openLink: http://127.0.0.1:4398/
+- assertVisible: "Nie musisz znać się na kwiatach.*"
+- takeScreenshot: 01-hero
+- tapOn: "Pomóż mi wybrać"
+- assertVisible: "Dla kogo są kwiaty?"
+- scrollUntilVisible:
+    element: "Dla mamy lub babci"
+- tapOn: "Dla mamy lub babci"
+- takeScreenshot: 02-po-wyborze
+- tapOn: "Dalej"
+- assertVisible: "Jaka to okazja?"
+- scrollUntilVisible:
+    element: "Urodziny"
+- tapOn: "Urodziny"
+- tapOn: "Dalej"
+- assertVisible: "Jaki nastrój ma mieć bukiet?"
+- swipe:
+    start: 50%, 70%
+    end: 50%, 40%
+- scrollUntilVisible:
+    element: "Radosny"
+- tapOn: "Radosny"
+- tapOn: "Dalej"
+- assertVisible: "Ile chcesz wydać?"
+- takeScreenshot: 03a-przed-budzetem
+- waitForAnimationToEnd
+- tapOn: "Powyżej 250 zł"
+- waitForAnimationToEnd
+- takeScreenshot: 03-budzet
+- tapOn: "Pokaż bukiet"
+- waitForAnimationToEnd
+- assertVisible: ".* · od [0-9]+ zł"
+- takeScreenshot: 04-wynik

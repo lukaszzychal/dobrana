@@ -99,6 +99,8 @@ if (section) {
       `<button class="btn ghost" type="button" id="again">Zacznij od nowa</button></div>` +
       `<p class="small" id="status" role="status"></p><p class="small">To demo: numer jest przykładowy i nic nie zostanie wysłane.</p></div>`;
 
+    // Wynik zaczyna się od nazwy bukietu: przewiń do niego (na telefonie karta jest wyższa niż ekran).
+    $("rtitle").scrollIntoView({ block: "start" });
     const note = $<HTMLTextAreaElement>("note");
     const msg = $<HTMLTextAreaElement>("msg");
     note.value = noteFor(answers.occasion, noteIndex);
