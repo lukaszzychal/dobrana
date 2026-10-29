@@ -45,7 +45,7 @@ Z koncepcji B przejmujemy jeden detal: gotowa podpowiedź na bilecik jako zapami
 2. „Nie musisz znać się na kwiatach. Wystarczy, że kogoś lubisz.” (ludzkie, wprost uzasadnia kreator, podoba mi się, że nikogo nie pouczą)
 3. „Kwiaty, które trafiają w sedno.” (bezpieczne, ale generyczne)
 
-Rekomendowałem 2 i autor ją wybrał (2026-10-29). **Korekta:** po obejrzeniu zrzutów (klatka 18) pierwsze zdanie „Nie musisz znać się na kwiatach.” jest praktycznie identyczne z nagłówkiem hero w referencji („Nie musisz znać się na kwiatach. Wystarczy, że znasz tę osobę.”). Mój wcześniejszy opis („nie powtarza haseł z zrzutów”) był błędny. Do ustalenia przy bramce 1 (rekomendacja: **wariant a**); w wariantach wizualnych używamy na razie wybranego tekstu:
+Rekomendowałem 2 i autor ją wybrał (2026-10-29). **Korekta:** po obejrzeniu zrzutów (klatka 18) pierwsze zdanie „Nie musisz znać się na kwiatach.” jest praktycznie identyczne z nagłówkiem hero w referencji („Nie musisz znać się na kwiatach. Wystarczy, że znasz tę osobę.”). Mój wcześniejszy opis („nie powtarza haseł z zrzutów”) był błędny. **Rozstrzygnięte (bramka 1, 2026-10-29): autor zostawia wybrany nagłówek** (świadomie, mimo podobieństwa pierwszego zdania do referencji). Alternatywy zachowane na wypadek zmiany zdania:
 - a) „Wystarczy, że kogoś lubisz.” + podtytuł „Resztę dobierzemy my: cztery pytania i bukiet gotowy.” (zachowuje najlepszą połowę, bez zdania z referencji)
 - b) „Nie znasz się na kwiatach? Wystarczy, że kogoś lubisz.” (ten sam sens, inna konstrukcja, nadal blisko referencji)
 - c) „Kogoś lubisz? Resztę wybierzemy my.” (krótsze, inny rytm)

@@ -2,14 +2,14 @@
 
 > Prowadzony przez `/run-flow`. Źródło prawdy o postępie; nowa sesja wznawia od tego pliku (`/run-flow K1`).
 
-- Aktualny etap: **3 gotowy: 3 warianty + hybryda (Stitch i makieta lokalna); czeka BRAMKA 1 (zatwierdzenie hybrydy przez autora)**; `docs/variants/README.md`, `docs/variants/hybrid/`
+- Aktualny etap: **4 gotowy (ADR 0001–0003); czeka BRAMKA 2 (autor zatwierdza makietę + ADR)**; makieta: `docs/variants/hybrid/`, ADR: `docs/adr/`
 - Ostatnia aktualizacja: 2026-10-29
 
 ## Bramki (decyzje autora)
 | Bramka | Stan | Data | Decyzja / uwagi |
 |---|---|---|---|
-| 1 Kierunek (warianty) | **czeka na autora** | 2026-10-29 | autor wskazał elementy z V1, V2 i V3 do hybrydy (mapa w `docs/variants/README.md`); hybryda złożona lokalnie i w Stitchu; do zatwierdzenia + decyzja o nagłówku |
-| 2 Makiety + ADR | oczekuje | | |
+| 1 Kierunek (warianty) | **zaliczona** | 2026-10-29 | autor zatwierdził hybrydę (makieta `docs/variants/hybrid/`, „podoba mi się wygląd”) i zostawił nagłówek „Nie musisz znać się na kwiatach. Wystarczy, że kogoś lubisz.” mimo podobieństwa pierwszego zdania do referencji |
+| 2 Makiety + ADR | **czeka na autora** | | makieta hybrydy zatwierdzona wizualnie na bramce 1; do akceptacji: ADR 0001 (Astro + TS), 0002 (punktacja z wagami; wagi i tagi pisze autor), 0003 (zamówienie jako wiadomość); pola „własnymi słowami” do uzupełnienia |
 | 3 Jakość (audyt, test 3 s, ręczny element) | oczekuje | | |
 | 4 Publikacja | oczekuje | | |
 
@@ -20,7 +20,7 @@
 | 1 Brief | gotowe | `BRIEF.md`: koncepcja A „Dobrana” (wybór autora 2026-10-29), tylko PL |
 | 2 System designu + referencje | gotowe | `DESIGN.md`, `.stitch/DESIGN.md`, `.stitch/SITE.md`, `docs/references/analysis.md` (47 klatek), jasne hero `bouquet-lush-garden` |
 | 3 Warianty | gotowe (desktop; mobile obejrzany tylko dla V2) | projekt Stitch `projects/7628097229055369980`; 3 ekrany desktop + 1 dodatkowy; `docs/variants/README.md` |
-| 4 Architektura + makiety | | |
+| 4 Architektura + makiety | gotowe | `docs/adr/0001–0003` (wybory autora 2026-10-29, wszystkie zgodne z rekomendacją), makieta `docs/variants/hybrid/` |
 | 5 Implementacja | | |
 | 6 Materiały | | |
 | 7 Audyt | | |
