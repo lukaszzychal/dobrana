@@ -1,0 +1,208 @@
+---
+import { Image, Picture, getImage } from "astro:assets";
+import bouquetData from "../data/bouquets.json";
+import { best, type Bouquet } from "../lib/matcher";
+import { shop } from "../config";
+import { img } from "../lib/images";
+
+const bouquets = bouquetData as Bouquet[];
+const byId = (id: string) => bouquets.find((b) => b.id === id)!;
+
+const featured = [byId("mala-wiosna"), byId("cieply-papier"), byId("biala-karta")];
+const first = best(bouquets, {});
+
+// Adresy zoptymalizowanych zdjęć do podglądu w kreatorze (podmiana po stronie klienta).
+const previewUrls: Record<string, string> = {};
+for (const b of bouquets) previewUrls[b.id] = (await getImage({ src: img(b.image), width: 800, format: "webp" })).src;
+
+const occasions = [
+  { key: "urodziny", name: "Urodziny", line: "Jasne kolory i lekkość.", image: "occasion-birthday-gerbera", alt: "Różowe gerbery i kwiaty obok pustej kartki" },
+  { key: "rocznica", name: "Rocznica", line: "Spokojnie i z klasą.", image: "occasion-anniversary-hands", alt: "Dłonie z obrączką trzymające bukiet" },
+  { key: "randka", name: "Randka", line: "Lekki bukiet do niesienia.", image: "occasion-date-handover", alt: "Przekazywanie pomarańczowych gerber w ciepłym świetle" },
+  { key: "podziekowanie", name: "Podziękowanie", line: "Ciepło i wdzięczność.", image: "occasion-thanks-carnations", alt: "Czerwone goździki trzymane przy drewnianych drzwiach" },
+  { key: "bez", name: "Bez okazji", line: "Bo czwartek też się nadaje.", image: "occasion-none-gypsophila", alt: "Dłoń z bukietem białych i żółtych kwiatów" },
+];
+const principles = [
+  ["Świeże, nie z magazynu", "Układamy bukiety na zamówienie, z kwiatów dostępnych w danym tygodniu."],
+  ["Z lokalnych upraw, kiedy się da", "Sezon decyduje o tym, co trafia do bukietu. Podajemy, co jest w środku."],
+  ["Papier zamiast celofanu", "Naturalny papier i sznurek. Bez folii i błyszczących dodatków."],
+  ["Bilecik, który coś mówi", "Proponujemy zdanie na kartkę. Możesz je zmienić albo napisać własne."],
+];
+const steps = [
+  ["Ty opowiadasz.", "Cztery pytania o osobę, okazję, nastrój i budżet. Nie musisz znać nazw kwiatów."],
+  ["My dobieramy.", "Reguły dopasowują odpowiedzi do bukietów z kolekcji i pokazują wynik od razu."],
+  ["Wiążemy ręcznie.", "Florystka układa bukiet i pakuje go w papier, razem z Twoim bilecikiem."],
+  ["Dostarczamy.", "Kurier doręcza bukiet w wybranym terminie (w demie: przykładowy czas)."],
+];
+---
+
+<main id="tresc">
+  <section class="hero">
+    <div class="wrap grid">
+      <div>
+        <p class="label">Kwiaciarnia z dostawą w {shop.city === "Warszawa" ? "Warszawie" : shop.city}</p>
+        <h1>Nie musisz znać się na kwiatach. Wystarczy, że kogoś <span class="it">lubisz</span>.</h1>
+        <p class="sub">Odpowiedz na cztery pytania, a dobierzemy bukiet i podpowiemy, co napisać na bileciku.</p>
+        <div class="cta">
+          <a class="btn" href="#kreator">Pomóż mi wybrać bukiet</a>
+          <a class="link" href="#bukiety">Zobacz bukiety</a>
+        </div>
+      </div>
+      <figure>
+        <Picture
+          src={img("bouquet-lush-garden")}
+          formats={["avif"]} fallbackFormat="webp"
+          widths={[480, 800, 1200]}
+          sizes="(min-width: 1024px) 40vw, 100vw"
+          alt="Bukiet z różowych piwonii, brzoskwiniowych ranunkulusów i eukaliptusa"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        />
+        <figcaption><span>Kompozycja dnia</span><span>przykład</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec" id="bukiety" aria-labelledby="h-bq">
+    <div class="wrap">
+      <div class="head">
+        <div><p class="label">Najczęściej wybierane</p><h2 id="h-bq">Bukiety układane <span class="it">rano</span></h2></div>
+        <p>Mała kolekcja zamiast katalogu. Każdy bukiet można zamówić jednym kliknięciem.</p>
+      </div>
+      <div class="bq">
+        <article class="big">
+          <div class="ph">
+            <Picture src={img(featured[0].image)} formats={["avif"]} fallbackFormat="webp" widths={[480, 800, 1050]} sizes="(min-width: 1024px) 55vw, 100vw" alt={featured[0].alt} loading="lazy" />
+            <span class="tag">Wybór florystki</span>
+          </div>
+          <div class="meta"><h3>{featured[0].name}</h3><span class="price">od {featured[0].price} zł</span></div>
+          <p>{featured[0].description}</p>
+          <a class="pick" href="#kreator" data-pick={featured[0].id}>Wybierz ten bukiet →</a>
+        </article>
+        <div class="stack">
+          {
+            featured.slice(1).map((b) => (
+              <article class="small">
+                <div class="ph">
+                  <Picture src={img(b.image)} formats={["avif"]} fallbackFormat="webp" widths={[480, 800]} sizes="(min-width: 1024px) 38vw, 100vw" alt={b.alt} loading="lazy" />
+                </div>
+                <div class="meta"><h3>{b.name}</h3><span class="price">od {b.price} zł</span></div>
+                <p>{b.description}</p>
+                <a class="pick" href="#kreator" data-pick={b.id}>Wybierz ten bukiet →</a>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+      <p class="note">Nazwy i ceny są przykładowe (strona demonstracyjna).</p>
+    </div>
+  </section>
+
+  <section class="sec pitch" aria-labelledby="h-pitch">
+    <div class="wrap grid">
+      <h2 id="h-pitch">Nie wiesz, jakie kwiaty wybrać? <span class="it">To normalne.</span></h2>
+      <ol>
+        <li><b>01</b><span>Zamiast zgadywania: cztery proste pytania<small>Pytamy o osobę, okazję, nastrój i budżet.</small></span></li>
+        <li><b>02</b><span>Zamiast setek zdjęć: jeden trafiony bukiet<small>Podgląd pojawia się już po pierwszej odpowiedzi.</small></span></li>
+        <li><b>03</b><span>Zamiast pustego bileciku: gotowa podpowiedź<small>Zdanie na kartkę, które możesz zmienić.</small></span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec quiz" id="kreator" aria-labelledby="h-quiz" data-whatsapp={shop.whatsapp}>
+    <div class="wrap">
+      <p class="label">Kreator bukietu</p>
+      <h2 id="h-quiz">Znajdźmy bukiet w <span style="font-style:italic">dwie minuty</span></h2>
+      <div class="qgrid">
+        <div class="qcard" id="qcard">
+          <span class="chip" id="chip"><span id="chipt"></span><button type="button" id="chipx" aria-label="Usuń wybraną okazję">×</button></span>
+          <div id="qbody">
+            <noscript>
+              <p>Kreator wymaga włączonego JavaScriptu. Obejrzyj bukiety powyżej albo napisz do nas na <a style="text-decoration:underline" href={`https://wa.me/${shop.whatsapp}`}>WhatsAppie</a> (numer przykładowy).</p>
+            </noscript>
+          </div>
+        </div>
+        <aside class="prev" id="prev" aria-live="polite" aria-label="Podgląd rekomendacji">
+          <p class="label" id="plabel" style="color:rgba(244,239,230,.72)">Na razie najlepiej pasuje</p>
+          <div class="ph" style="margin-top:14px">
+            <Image id="pimg" src={img(first.image)} width={800} height={600} format="webp" alt={first.alt} loading="lazy" />
+          </div>
+          <div class="row"><h3 id="pname">{first.name}</h3><span class="pp" id="pprice">od {first.price} zł</span></div>
+          <p id="pdesc">{first.description}</p>
+          <p class="note" id="pnote">Wszystkie nazwy i ceny są przykładowe.</p>
+        </aside>
+      </div>
+      <script type="application/json" id="bouquet-images" set:html={JSON.stringify(previewUrls)} />
+    </div>
+  </section>
+
+  <section class="sec" id="okazje" aria-labelledby="h-occ">
+    <div class="wrap">
+      <div class="head">
+        <div><p class="label">Dopasowane do chwili</p><h2 id="h-occ">Bukiety na każdą <span class="it">okazję</span></h2></div>
+        <p>Każde spotkanie ma inny nastrój. Wybierz okazję, a pokażemy bukiety, które do niej pasują.</p>
+      </div>
+      <ul class="occ">
+        {
+          occasions.map((o) => (
+            <li>
+              <a href="#kreator" data-occ={o.key}>
+                <div class="tx"><h3>{o.name}</h3><p>{o.line}</p></div>
+                <Picture src={img(o.image)} formats={["avif"]} fallbackFormat="webp" widths={[240, 480, 700]} sizes="(min-width: 1024px) 18vw, 96px" alt={o.alt} loading="lazy" />
+                <span class="ar" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec pr" aria-labelledby="h-pr">
+    <div class="wrap">
+      <div class="head"><div><p class="label">Nasze zasady</p><h2 id="h-pr">Kwiaty bez sztuczności, plastiku i <span class="it">szablonów</span></h2></div></div>
+      <div class="prg">{principles.map(([h, p]) => <div><h3>{h}</h3><p>{p}</p></div>)}</div>
+    </div>
+  </section>
+
+  <section class="sec steps" id="jak" aria-labelledby="h-st">
+    <div class="wrap grid">
+      <div>
+        <p class="label">Rzemiosło i dostawa</p>
+        <h2 id="h-st" style="font-size:clamp(34px,4.6vw,60px);line-height:1.06;margin:12px 0 32px">Z pracowni do Twoich <span class="it">rąk</span></h2>
+        <ol class="st">
+          {steps.map(([h, p], i) => <li><b>{i + 1}.</b><div><h3>{h}</h3><p>{p}</p></div></li>)}
+        </ol>
+      </div>
+      <figure>
+        <Picture src={img("process-wrapping")} formats={["avif"]} fallbackFormat="webp" widths={[480, 800, 1050]} sizes="(min-width: 1024px) 40vw, 100vw" alt="Dwie kobiety pakujące bukiet w kwiaciarni" loading="lazy" />
+        <figcaption><span>Pracownia</span><span>Ręczne wiązanie</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec rev" id="opinie" aria-labelledby="h-rev">
+    <div class="wrap">
+      <p class="label" id="h-rev">Przykładowe opinie</p>
+      <blockquote>„Nie wiedziałem, co kupić. Cztery pytania i od razu wiedziałem, który bukiet wybrać.”<cite>Jan K. · opinia przykładowa</cite></blockquote>
+      <div class="two">
+        <div><p>„Podpowiedź na bilecik była dokładnie tym, czego szukałam.”</p><cite class="mini">Aleksandra M. · opinia przykładowa</cite></div>
+        <div><p>„Bukiet był dokładnie taki jak na zdjęciu. Wygodnie i bez zgadywania.”</p><cite class="mini">Michał W. · opinia przykładowa</cite></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec final" aria-labelledby="h-fin">
+    <div class="wrap">
+      <p class="label">Dobrana · {shop.city}</p>
+      <h2 id="h-fin">Znajdźmy bukiet dla Twojej osoby.</h2>
+      <p>Odpowiedz na cztery proste pytania. Dobierzemy kompozycję pasującą do nastroju.</p>
+      <a class="btn" href="#kreator">Pomóż mi wybrać bukiet</a>
+    </div>
+  </section>
+</main>
+
+<script>
+  import "../scripts/quiz";
+</script>

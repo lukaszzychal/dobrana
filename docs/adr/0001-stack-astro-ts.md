@@ -11,7 +11,7 @@ K1 to statyczny landing z kreatorem bukietu: bez bazy, panelu i płatności (BRI
 - Kreator jako mała wyspa w czystym TS/DOM (bez React/Svelte). Silnik reguł w osobnym module (`src/lib/`, patrz ADR 0002), widok w osobnym pliku.
 - Zdjęcia przez `astro:assets` (AVIF/WebP, wymiary jawne), fonty lokalnie (Fontsource: Newsreader, Hanken Grotesk), bez CDN i bez zewnętrznych skryptów.
 - Testy: Vitest dla modułów TS, testy buildu (`node --test`) jak w Lumi A1 v2; Lighthouse przez `make perf`.
-- Stylowanie: Tailwind v4 z tokenami z `DESIGN.md` jak w Lumi A1 v2 (**domyślny wybór agenta**, zmienialny na życzenie).
+- Stylowanie: ~~Tailwind v4~~ **czysty CSS z tokenami** z `DESIGN.md` (zmiana względem domyślnego wyboru agenta, 2026-10-29: zatwierdzona makieta była w czystym CSS i przeniosła się 1:1; mniej zależności i mniejszy build).
 - Wdrożenie: Cloudflare Pages (Direct Upload), subdomena w schemacie płaskim; dopiero za zgodą autora (etap 8).
 
 ## Konsekwencje
@@ -29,3 +29,7 @@ K1 to statyczny landing z kreatorem bukietu: bez bazy, panelu i płatności (BRI
 
 ## Własnymi słowami (do uzupełnienia przez autora; przygotowanie do rozmowy)
 -
+
+## Zmiany w trakcie implementacji (2026-10-29)
+- **Czysty CSS zamiast Tailwinda** (patrz wyżej).
+- **Fonty przycięte lokalnie** (Newsreader z osią optyczną i Hanken Grotesk, licencja OFL 1.1, bez zastrzeżonej nazwy) do znaków używanych na stronie: ok. 110 KB zamiast ok. 330 KB z pakietów Fontsource; skrypt `scripts/subset-fonts.sh`. Powód: Lighthouse mobile 94 → 99 (LCP 3,1 s → 2,2 s).

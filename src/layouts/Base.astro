@@ -1,0 +1,84 @@
+---
+import "../styles/global.css";
+import nLatin from "../assets/fonts/newsreader-latin.woff2?url";
+import nExt from "../assets/fonts/newsreader-ext.woff2?url";
+import hLatin from "../assets/fonts/hanken-latin.woff2?url";
+import hExt from "../assets/fonts/hanken-ext.woff2?url";
+import { allowIndexing, shop, shopJsonLd, siteUrl } from "../config";
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+}
+const { title, description, path } = Astro.props;
+const canonical = new URL(path, siteUrl).toString();
+---
+
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f4efe6" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {[nLatin, nExt, hLatin, hExt].map((href) => <link rel="preload" as="font" type="font/woff2" crossorigin href={href} />)}
+    {
+      allowIndexing ? (
+        <>
+          <link rel="canonical" href={canonical} />
+          <meta property="og:type" content="website" />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={description} />
+          <meta property="og:url" content={canonical} />
+          <meta property="og:locale" content="pl_PL" />
+          <script type="application/ld+json" set:html={JSON.stringify(shopJsonLd())} />
+        </>
+      ) : (
+        <meta name="robots" content="noindex, nofollow" />
+      )
+    }
+  </head>
+  <body>
+    <a class="skip" href="#tresc">Przejdź do treści</a>
+    <div class="demo-bar">Strona demonstracyjna: fikcyjna kwiaciarnia, dane i opinie przykładowe</div>
+    <header class="top">
+      <div class="wrap">
+        <a class="logo" href="/">{shop.name}</a>
+        <nav class="main" aria-label="Główna">
+          <a href="/#bukiety">Bukiety</a>
+          <a href="/#okazje">Okazje</a>
+          <a href="/#jak">Jak to działa</a>
+          <a href="/#opinie">Opinie</a>
+          <a href="/#faq">FAQ</a>
+        </nav>
+        <a class="btn" href="/#kreator">Pomóż mi wybrać</a>
+      </div>
+    </header>
+    <slot />
+    <footer id="faq">
+      <div class="wrap">
+        <div class="g">
+          <div>
+            <a class="logo" href="/">{shop.name}</a>
+            <p style="margin-top:12px;max-width:34ch">Fikcyjna kwiaciarnia z dostawą, projekt demonstracyjny.</p>
+          </div>
+          <div>
+            <h3>Godziny</h3>
+            <p>Pn–Pt: przykładowe godziny<br />Sob: przykładowe godziny</p>
+          </div>
+          <div>
+            <h3>Informacje</h3>
+            <ul>
+              <li><a href="/#kreator">Kreator bukietu</a></li>
+              <li><a href="/polityka-prywatnosci/">Polityka prywatności</a></li>
+            </ul>
+          </div>
+        </div>
+        <p class="demo">Strona demonstracyjna. Nazwy, ceny, opinie i dane kontaktowe są przykładowe. Zdjęcia: Pexels (patrz docs/CREDITS.md).</p>
+      </div>
+    </footer>
+  </body>
+</html>

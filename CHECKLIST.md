@@ -5,13 +5,13 @@
 ## Standard jakości strony
 - [ ] Lighthouse: Performance, Accessibility, Best Practices, SEO ≥ 95
 - [ ] SEO: title, meta description, H1–H3, alt, sitemap.xml, robots.txt, schema.org
-- [ ] Mobile od 360 px, menu mobilne, duże cele kliknięcia
+- [x] Mobile od 360 px, menu mobilne, duże cele kliknięcia (zmierzone: 390 px, wszystkie cele ≥ 44 px; menu mobilne: brak, nawigacja ukryta, CTA w nagłówku)
 - [ ] Baner cookies zgodny z RODO (analityka po zgodzie, równorzędne „Odrzuć”)
-- [ ] Polityka prywatności i klauzula przy formularzach (przykładowe, fikcyjna firma)
+- [x] Polityka prywatności i klauzula przy formularzach (przykładowe, fikcyjna firma) (polityka przykładowa; formularzy brak)
 - [ ] Nagłówki bezpieczeństwa (HTTPS, HSTS, CSP, X-Content-Type-Options, Referrer-Policy, Permissions-Policy), A/A+
-- [ ] Obrazki WebP/AVIF, lazy loading, minimalny JS
+- [x] Obrazki WebP/AVIF, lazy loading, minimalny JS (AVIF + WebP, JS ok. 4 KB)
 - [ ] Formularze: walidacja po obu stronach, honeypot lub Turnstile
-- [ ] 404 i favicon
+- [x] 404 i favicon
 
 ## Szybkość i scoring (szczegóły i narzędzia: Portfolio360 `docs/PERF-TESTING.md`)
 - [ ] Lighthouse (DevTools, Mobile, incognito, build produkcyjny, mediana z 3 uruchomień): 4 kategorie ≥ 95; raport w `docs/audit/`
@@ -24,27 +24,27 @@
 - [ ] Walidacja: W3C Validator, Rich Results Test / Schema Validator bez błędów
 
 ## Mobile-first
-- [ ] Projekt i kod od 360–390 px w górę; makiety i zrzuty najpierw mobilne
+- [x] Projekt i kod od 360–390 px w górę; makiety i zrzuty najpierw mobilne
 - [ ] Najważniejsze informacje i akcja (zadzwoń / umów) w pierwszym ekranie mobile
-- [ ] Cele dotykowe ≥ 44 px; stały pasek akcji w zasięgu kciuka
-- [ ] `srcset`/`sizes`; Lighthouse i CWV w trybie mobilnym ≥ 95 / zielone
+- [x] Cele dotykowe ≥ 44 px; stały pasek akcji w zasięgu kciuka (cele ≥ 44 px; stały pasek akcji: nie dotyczy, CTA w nagłówku i kreator)
+- [x] `srcset`/`sizes`; Lighthouse i CWV w trybie mobilnym ≥ 95 / zielone (Lighthouse mobile 99/100/100, SEO 66 przez noindex)
 - [ ] Test na prawdziwym telefonie lub emulacji z throttlingiem
 
 ## SEO, GEO i SEO dla AI (szczegóły: Portfolio360 `docs/SEO-GEO.md`)
 Podział: **przygotowane** = kod, dane strukturalne i testy lokalne gotowe, włączane flagą; **wdrożone** = opcjonalnie, po decyzji autora (indeksowanie na demo domyślnie WYŁĄCZONE, `ALLOW_INDEXING=false`). Odhaczamy „przygotowane”; „wdrożone” tylko gdy autor zdecyduje.
 - [ ] SEO techniczne: title/description/H1, canonical, sitemap, robots, hreflang, Core Web Vitals zielone, treść w HTML bez JS, OG/Twitter Card
-- [ ] Decyzja o indeksowaniu zapisana w README (`ALLOW_INDEXING`; demo z fikcyjnymi danymi domyślnie noindex)
+- [x] Decyzja o indeksowaniu zapisana w README (`ALLOW_INDEXING`; demo z fikcyjnymi danymi domyślnie noindex) (`.env.example`, DEPLOY.md)
 - [ ] GEO lokalne (strony lokalnych firm): spójne NAP, JSON-LD właściwego typu, `openingHoursSpecification`, `geo`, strony usług, przewodnik GMB
 - [ ] GEO/AI: odpowiedź najpierw, FAQ + `FAQPage`, `Organization`/`Person` + `sameAs`, autor i daty, semantyczny HTML
-- [ ] `robots.txt`: świadoma decyzja o crawlerach AI (wyszukiwanie/cytowanie vs trening); opcjonalnie `llms.txt`
+- [x] `robots.txt`: świadoma decyzja o crawlerach AI (wyszukiwanie/cytowanie vs trening); opcjonalnie `llms.txt`
 - [ ] Rich Results Test / Schema Validator bez błędów; brak fikcyjnych ocen w danych strukturalnych
 - [ ] Pomiar widoczności w AI (miesięcznie, 5–10 pytań) zapisany w `docs/audit/`
 
 ## Standard dostępności (WCAG 2.1/2.2 AA)
 - [ ] Alt, kontrast ≥ 4,5:1 (UI 3:1), informacja nie tylko kolorem, 200% zoom i 320 px bez poziomego scrolla
 - [ ] Pełna obsługa klawiaturą, widoczny fokus, „Przejdź do treści”, brak pułapek, cele ≥ 24×24 px
-- [ ] `prefers-reduced-motion`, karuzele do zatrzymania
-- [ ] `lang`, etykiety pól, czytelne błędy, spójna nawigacja
+- [x] `prefers-reduced-motion`, karuzele do zatrzymania (zamiana zdjęcia i przewijanie bez animacji; karuzel brak)
+- [x] `lang`, etykiety pól, czytelne błędy, spójna nawigacja
 - [ ] Semantyczny HTML, ARIA tylko gdy konieczna, test z czytnikiem ekranu
 - [ ] axe w CI, ręczny przebieg ścieżki klawiaturą, deklaracja dostępności
 

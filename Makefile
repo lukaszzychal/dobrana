@@ -1,19 +1,12 @@
-.PHONY: up down lint test audit perf perf-ci check-template shots
+.PHONY: lint test audit perf perf-ci check-template shots deploy
 
 REQUIRED := README.md CLAUDE.md STATUS.md BRIEF.md DESIGN.md STYLE.md CHECKLIST.md .editorconfig .gitignore .env.example docs/adr/0000-template.md docs/references docs/audit
 
-up:
-	docker compose up -d --build
-
-down:
-	docker compose down
-
-# Replace the echo lines with the project's real commands (npm run lint, composer lint, ...).
 lint:
-	@echo "no lint configured"
+	npx astro check
 
 test:
-	@echo "no tests configured"
+	npm test
 
 # Local security/dependency audit; each tool is optional and skipped when missing.
 audit:
@@ -40,3 +33,9 @@ shots:
 check-template:
 	@missing=0; for f in $(REQUIRED); do [ -e "$$f" ] || { echo "missing: $$f"; missing=1; }; done; \
 	[ $$missing -eq 0 ] && echo "template OK" || exit 1
+
+# Wdrożenie na Cloudflare Pages (RĘCZNIE, po `npx wrangler login`; agent nie uruchamia tego bez zgody autora). Patrz docs/DEPLOY.md.
+# Produkcyjny build demo: indeksowanie WYŁĄCZONE (noindex).
+deploy:
+	ALLOW_INDEXING=false SITE_URL=https://dobrana-kwiaciarnia.lukaszzychal.dev npm run build
+	npx wrangler pages deploy dist --project-name dobrana-kwiaciarnia --branch main

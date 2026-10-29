@@ -3,12 +3,11 @@
 Sub-project of Portfolio 360. Plan and process: Portfolio360 `docs/PLAN-REALIZACJI.md`, `docs/AI-FLOW.md`.
 
 ## Stack
-Astro + TypeScript, Tailwind (propozycja, do ADR); logika kreatora jako testowany moduł TS
+Astro (statyczny) + TypeScript ścisły, czysty CSS z tokenami (bez Tailwinda); kreator bez frameworka, logika w testowanych modułach `src/lib/` (ADR 0001–0003)
 
 ## Commands
-- `make up` / `make down` — Docker Compose
 - `make lint`, `make test`, `make audit` — quality gates (replace placeholders in `Makefile` with real commands)
-- Run locally: po etapie 5 (`npm install && npm run dev`)
+- Run locally: `npm install && npm run dev` (build: `npm run build && npm run preview`)
 
 ## Read at the start of every session
 `BRIEF.md`, `DESIGN.md` (esp. "Zakazy"), `STYLE.md`, `docs/adr/`, `CHECKLIST.md`.
