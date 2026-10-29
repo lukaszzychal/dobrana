@@ -48,3 +48,4 @@
 
 ## 2026-10-29: wdrożenie demo
 Strona wdrożona na https://dobrana-kwiaciarnia.pages.dev (noindex). Weryfikacja na żywo przeszła (nagłówki, kreator bez błędów CSP, Lighthouse mobile 100/100/100). Zostaje: bramka 3 na prawdziwym telefonie (adres wyżej), test 3 sekund, zatwierdzenie wag i tagów, decyzja o domenie własnej.
+Domena własna dodana: https://dobrana-kwiaciarnia.lukaszzychal.dev (CNAME + domena w projekcie Pages, aktywna).

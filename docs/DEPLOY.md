@@ -1,6 +1,6 @@
 # Wdrożenie: Dobrana K1 na Cloudflare Pages
 
-Stan (2026-10-29): **wdrożone na `https://dobrana-kwiaciarnia.pages.dev`** (projekt założony przez API za zgodą autora, pliki wgrał autor przez `make deploy`). Domena własna i DNS: jeszcze nie. Wdrożenie wymaga zgody autora; `wrangler login` i `make deploy` uruchamia autor (jak przy Lumi). `wrangler login` został już wykonany 2026-10-29.
+Stan (2026-10-29): **wdrożone na `https://dobrana-kwiaciarnia.pages.dev`** (projekt założony przez API za zgodą autora, pliki wgrał autor przez `make deploy`). Domena własna `https://dobrana-kwiaciarnia.lukaszzychal.dev` dodana 2026-10-29 (projekt Pages + CNAME proxied w strefie `lukaszzychal.dev`, status `active`, HTTP 200, `noindex`). Wdrożenie wymaga zgody autora; `wrangler login` i `make deploy` uruchamia autor (jak przy Lumi). `wrangler login` został już wykonany 2026-10-29.
 
 ## Docelowa konfiguracja (propozycja)
 | Element | Wartość |
