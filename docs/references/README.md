@@ -16,4 +16,4 @@ Klatki z cudzego polskiego filmu na YouTube („Jak zbudować stronę z Claude O
 ## Zasady użycia
 - Tylko inspiracja do prywatnej analizy. To cudza praca: **nie kopiujemy nazwy „Pąk”, sloganów, nazw bukietów ani układu 1:1**, nie publikujemy zrzutów.
 - Na klatkach jest twarz autora filmu: repo zostaje prywatne, zrzutów nie używamy w README, case study ani postach.
-- Oglądano 10 z 47 klatek (próbka rozłożona na całej serii: 01, 06, 11, 16, 21, 26, 31, 36, 41, 47). Pozostałe nie są jeszcze przeanalizowane.
+- Obejrzano wszystkie 47 klatek: 11 w pełnej rozdzielczości, resztę w miniaturach (patrz `analysis.md`).

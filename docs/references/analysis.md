@@ -1,6 +1,6 @@
 # Analiza: prompt i zrzuty (2026-10-29)
 
-Zakres: prompt z `prompt-original.md` oraz 10 z 47 zrzutów (patrz `README.md`). To, czego nie widziałem (pozostałe 37 klatek: m.in. analityka, hosting, reklamy), nie jest tu opisane.
+Zakres: prompt z `prompt-original.md` oraz **wszystkie 47 zrzutów** (11 w pełnej rozdzielczości: 01, 06, 11, 16, 18, 21, 26, 31, 36, 41, 47; reszta w miniaturach, więc drobny tekst mógł mi umknąć). Klatki 1–16: powstawanie promptu w asystencie (struktura strony, pomysł „quizu”, lista zasobów), 17–40: gotowa strona „Pąk” (ciemna), 41–42: Magic UI i Motion Primitives, 43–47: jasny wariant `?wariant=c`.
 
 ## 1. Co widać na zrzutach (obserwacje)
 - **Marka „Pąk”**, hasło „kwiaty, które dobierzemy za Ciebie”. Ciemna paleta (prawie czarna zieleń/bakłażan), kremowy tekst, jeden ciepły akcent (czerwono-pomarańczowy przycisk). Druga wersja (`?wariant=c`): jasna, różowo-burgundowa, pływający pasek nawigacji.
@@ -11,6 +11,15 @@ Zakres: prompt z `prompt-original.md` oraz 10 z 47 zrzutów (patrz `README.md`).
 - **Okazje:** poziomy „akordeon” wysokich pasków zdjęć; aktywny rozwija się i pokazuje trzy bukiety z nazwami i cenami „od … zł”.
 - **Ruch:** elementy wchodzą z rozmyciem (blur-in) przy przewijaniu.
 - **Kontekst filmu:** ten sam prompt, skill uruchamiany w Claude (Opus 5.5), potem przegląd stron z promptu, a w kartach przeglądarki także analityka (GA, PostHog), hosting i reklamy.
+
+### Dodatkowe obserwacje z klatek 17–47
+- **Hero alternatywne (klatka 18):** nagłówek „Nie musisz znać się na kwiatach.” + „Wystarczy, że znasz tę osobę.”, tekst po lewej, wysokie zdjęcie bukietu w dłoni po prawej z mniejszą nakładką. **Ten nagłówek pokrywa się z naszym wyborem**, patrz korekta w `BRIEF.md`.
+- **Szczegół bukietu („Mamy to.”, kl. 24):** duże zdjęcie, nazwa, cena „od”, lista cech, dwa przyciski, polecane obok.
+- **Panel zamówienia (kl. 27–30):** wysuwany z prawej: wielkość (3 opcje), data i godzina dostawy, bilecik, dane, podsumowanie kosztów, potwierdzenie „Dziękujemy”.
+- **Dowód społeczny (kl. 35, 37):** duża ocena (4,5 / 4,9) z liczbą opinii i cytatem, poniżej rząd krótkich opinii.
+- **„Jak to działa” (kl. 33):** kafel z godziną graniczną („do 14:00”) na akcentowym kolorze, zdjęcia florystki przy pracy.
+- **Jasny wariant (kl. 43–47):** pływający zaokrąglony pasek nawigacji, hero „Ty wybierasz osobę. My dobieramy kwiaty.”, kolekcje z filtrami-chipami (Wszystkie, Romantyczne, Delikatne, Naturalne, Eleganckie, Radosne).
+- **Narzędzia (kl. 41–42):** Magic UI (biblioteka React/Tailwind), Motion Primitives (ciemna strona z animowanymi komponentami).
 
 ## 2. Co z tego bierzemy (pomysły, nie kopie)
 1. **Zasada „strona jako doradca”**: landing + kreator zamiast katalogu. Sedno promptu i dobre pozycjonowanie.

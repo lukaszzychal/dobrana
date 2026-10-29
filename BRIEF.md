@@ -33,7 +33,7 @@ Z koncepcji B przejmujemy jeden detal: gotowa podpowiedź na bilecik jako zapami
 | Element | Status |
 |---|---|
 | Nazwa „Dobrana” | robocza, fikcyjna; sprawdzić zajętość przed publikacją |
-| Zdjęcia | są: 34 z Pexels (`assets/photos/`), źródła w `docs/CREDITS.md`; **uwaga:** 4 ciemne zdjęcia „hero” pasują do koncepcji C, dla A potrzebne jasne hero (kadr z bukietów, np. peonie/rozeta), do wyboru w etapie 2 |
+| Zdjęcia | są: 34 z Pexels (`assets/photos/`), źródła w `docs/CREDITS.md`; hero jasne wybrane w etapie 2: `bouquet-lush-garden` (`crops/hero-bright-*`), zapasowe `bouquet-roses-lilac-wrap`; ciemne zdjęcia hero nie są używane w koncepcji A |
 | Bukiety (8–10: nazwa, opis, cena „od”, nastrój, okazja, budżet) | do napisania przez agenta, zastępnik demo |
 | Teksty (nagłówki, CTA, FAQ, „jak to działa”) | do napisania przez agenta w 3 opcjach z rekomendacją; autor wybiera |
 | Opinie klientów | zastępnik demo, oznaczone jako przykładowe, bez zmyślonych statystyk |
@@ -45,7 +45,10 @@ Z koncepcji B przejmujemy jeden detal: gotowa podpowiedź na bilecik jako zapami
 2. „Nie musisz znać się na kwiatach. Wystarczy, że kogoś lubisz.” (ludzkie, wprost uzasadnia kreator, podoba mi się, że nikogo nie pouczą)
 3. „Kwiaty, które trafiają w sedno.” (bezpieczne, ale generyczne)
 
-Rekomenduję 2: łączy emocję z obietnicą wygody i nie powtarza haseł z zrzutów. Wybór autora przy bramce 1.
+Rekomendowałem 2 i autor ją wybrał (2026-10-29). **Korekta:** po obejrzeniu zrzutów (klatka 18) pierwsze zdanie „Nie musisz znać się na kwiatach.” jest praktycznie identyczne z nagłówkiem hero w referencji („Nie musisz znać się na kwiatach. Wystarczy, że znasz tę osobę.”). Mój wcześniejszy opis („nie powtarza haseł z zrzutów”) był błędny. Do ustalenia przy bramce 1 (rekomendacja: **wariant a**); w wariantach wizualnych używamy na razie wybranego tekstu:
+- a) „Wystarczy, że kogoś lubisz.” + podtytuł „Resztę dobierzemy my: cztery pytania i bukiet gotowy.” (zachowuje najlepszą połowę, bez zdania z referencji)
+- b) „Nie znasz się na kwiatach? Wystarczy, że kogoś lubisz.” (ten sam sens, inna konstrukcja, nadal blisko referencji)
+- c) „Kogoś lubisz? Resztę wybierzemy my.” (krótsze, inny rytm)
 
 ## Metryki sukcesu
 - Lighthouse ≥ 95 (Performance, Accessibility, Best Practices, SEO; SEO < 100 tylko przez `noindex`), mobile najpierw.

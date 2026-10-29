@@ -7,6 +7,8 @@ Pliki:
 - `assets/photos/web/`: ta sama treść, WebP, maks. 1400 px.
 - `assets/photos/crops/`: kadry pod role na stronie (hero 16:9, bukiety 4:5, okazje 3:4, bilecik/proces 4:3, kreator 1:1). Modyfikacja: tylko kadrowanie i zmiana rozmiaru, bez retuszu treści ani koloru.
 
+Wybór hero (koncepcja A, jasne): `bouquet-lush-garden` (kadry `hero-bright-*`, autor secret-garden-333350), zapasowy `bouquet-roses-lilac-wrap` (`hero-bright-alt-*`). Ciemne `hero-*` pasują do koncepcji C i nie są używane.
+
 Wyłączone z wyboru świadomie: zdjęcia z widocznymi markami (etykieta kwiaciarni, loga samochodów, napisy na opakowaniach).
 Uwaga: `process-courier` pokazuje rozpoznawalną osobę; używać tylko w neutralnym kontekście dostawy, z oznaczeniem strony jako demo (bez sugerowania, że to nasz pracownik).
 
