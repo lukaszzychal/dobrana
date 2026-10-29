@@ -28,7 +28,7 @@ Zakres: prompt z `prompt-original.md` oraz 10 z 47 zrzutów (patrz `README.md`).
 ## 4. Napięcia między promptem a naszymi regułami
 | Prompt mówi | Nasze reguły | Rozstrzygnięcie |
 |---|---|---|
-| „Samodzielnie opracuj nazwę, nagłówki, teksty” | nagłówki pisze autor | agent proponuje 3 nazwy i szkice tekstów, autor przepisuje (jak w Lumi) |
+| „Samodzielnie opracuj nazwę, nagłówki, teksty” | agent pisze 3 warianty z rekomendacją, autor wybiera | zgodne: agent pisze, autor wybiera lub poprawia (nie pisze sam) |
 | „Taste Skill v2” | decyzja autora 2026-10-29: **nie instalować** | tylko idei (losowanie kierunków), bez instalacji |
 | Magic UI, Motion Primitives (React) | stack Astro, cel Lighthouse mobile ≥ 95 | inspiracja; efekty portujemy do CSS/vanilla (`docs/INSPIRATION-TOOLS.md`) |
 | Pexels lub Unsplash | Pexels sprawdzony; Unsplash nie | Pexels; licencję Unsplash sprawdzić osobno, jeśli będzie potrzebny |
