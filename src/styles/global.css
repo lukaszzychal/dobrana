@@ -271,3 +271,5 @@ footer a:hover{color:var(--ink)}
   .prev #pdesc{grid-column:2;font-size:14px;line-height:20px}
   .prev .note{display:none}
 }
+
+.hero .facts{margin-top:18px;font:500 13px/18px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mid)}

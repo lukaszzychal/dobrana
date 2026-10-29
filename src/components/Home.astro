@@ -10,6 +10,7 @@ const byId = (id: string) => bouquets.find((b) => b.id === id)!;
 
 const featured = [byId("mala-wiosna"), byId("cieply-papier"), byId("biala-karta")];
 const first = best(bouquets, {});
+const fromPrice = Math.min(...bouquets.map((b) => b.price));
 
 // Adresy zoptymalizowanych zdjęć do podglądu w kreatorze (podmiana po stronie klienta).
 const previewUrls: Record<string, string> = {};
@@ -50,6 +51,7 @@ const steps = [
         <p class="label">Kwiaciarnia z dostawą w {shop.city === "Warszawa" ? "Warszawie" : shop.city}</p>
         <h1>Nie musisz znać się na kwiatach. Wystarczy, że kogoś <span class="it">lubisz</span>.</h1>
         <p class="sub">Odpowiedz na cztery pytania, a dobierzemy bukiet i podpowiemy, co napisać na bileciku.</p>
+        <p class="facts">Bukiety od {fromPrice} zł · dostawa w {shop.city === "Warszawa" ? "Warszawie" : shop.city} · przykładowe dane</p>
         <div class="cta">
           <a class="btn" href="#kreator">Pomóż mi wybrać bukiet</a>
           <a class="link" href="#bukiety">Zobacz bukiety</a>
