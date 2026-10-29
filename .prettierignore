@@ -1,0 +1,6 @@
+dist/
+dist-indexable/
+.astro/
+node_modules/
+docs/references/
+assets/photos/

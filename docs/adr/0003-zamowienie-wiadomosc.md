@@ -1,6 +1,6 @@
 # 0003. Zamówienie jako gotowa wiadomość (WhatsApp/e-mail), bez backendu
 
-- Status: accepted (wybór autora 2026-10-29), do potwierdzenia na bramce 2
+- Status: accepted (wybór autora 2026-10-29; zatwierdzone na bramce 2, 2026-10-29)
 - Data: 2026-10-29
 
 ## Kontekst

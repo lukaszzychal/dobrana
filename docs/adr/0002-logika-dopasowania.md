@@ -1,6 +1,6 @@
 # 0002. Dopasowanie bukietu: punktacja z wagami w czystym module TypeScript
 
-- Status: accepted (wybór autora 2026-10-29), do potwierdzenia na bramce 2
+- Status: accepted (wybór autora 2026-10-29; zatwierdzone na bramce 2, 2026-10-29)
 - Data: 2026-10-29
 
 ## Kontekst

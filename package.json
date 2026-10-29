@@ -1,0 +1,32 @@
+{
+  "name": "dobrana-kwiaciarnia",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "check": "astro check",
+    "format": "prettier --check .",
+    "test:unit": "vitest run",
+    "test": "vitest run && node --test tests/build.test.mjs",
+    "build:indexable": "ALLOW_INDEXING=true astro build --outDir dist-indexable"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.4",
+    "@fontsource-variable/hanken-grotesk": "^5.2.0",
+    "@fontsource-variable/newsreader": "^5.2.0",
+    "astro": "^7.3.8"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "prettier": "^3.9.10",
+    "typescript": "^6.0.3",
+    "vitest": "^5.0.5"
+  }
+}

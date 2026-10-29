@@ -2,14 +2,14 @@
 
 > Prowadzony przez `/run-flow`. Źródło prawdy o postępie; nowa sesja wznawia od tego pliku (`/run-flow K1`).
 
-- Aktualny etap: **4 gotowy (ADR 0001–0003); czeka BRAMKA 2 (autor zatwierdza makietę + ADR)**; makieta: `docs/variants/hybrid/`, ADR: `docs/adr/`
+- Aktualny etap: **bramka 2 zaliczona; etap 5 (implementacja) w toku**; makieta: `docs/variants/hybrid/index.html`, ADR: `docs/adr/`
 - Ostatnia aktualizacja: 2026-10-29
 
 ## Bramki (decyzje autora)
 | Bramka | Stan | Data | Decyzja / uwagi |
 |---|---|---|---|
 | 1 Kierunek (warianty) | **zaliczona** | 2026-10-29 | autor zatwierdził hybrydę (makieta `docs/variants/hybrid/`, „podoba mi się wygląd”) i zostawił nagłówek „Nie musisz znać się na kwiatach. Wystarczy, że kogoś lubisz.” mimo podobieństwa pierwszego zdania do referencji |
-| 2 Makiety + ADR | **czeka na autora** | | makieta hybrydy zatwierdzona wizualnie na bramce 1; do akceptacji: ADR 0001 (Astro + TS), 0002 (punktacja z wagami; wagi i tagi pisze autor), 0003 (zamówienie jako wiadomość); pola „własnymi słowami” do uzupełnienia |
+| 2 Makiety + ADR | **zaliczona** | 2026-10-29 | autor zatwierdził ADR 0001–0003 i makietę (stronę HTML `docs/variants/hybrid/index.html`) |
 | 3 Jakość (audyt, test 3 s, ręczny element) | oczekuje | | |
 | 4 Publikacja | oczekuje | | |
 

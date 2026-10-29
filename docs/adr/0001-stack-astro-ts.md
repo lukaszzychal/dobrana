@@ -1,6 +1,6 @@
 # 0001. Stack strony K1: Astro + TypeScript, kreator bez frameworka
 
-- Status: accepted (wybór autora 2026-10-29), do potwierdzenia na bramce 2
+- Status: accepted (wybór autora 2026-10-29; zatwierdzone na bramce 2, 2026-10-29)
 - Data: 2026-10-29
 
 ## Kontekst

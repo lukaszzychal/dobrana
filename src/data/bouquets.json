@@ -1,0 +1,90 @@
+[
+  {
+    "id": "czerwona-nitka",
+    "name": "Czerwona Nitka",
+    "price": 279,
+    "image": "bouquet-red-roses",
+    "alt": "Czerwone róże w koralowym papierze",
+    "description": "Czerwone róże w koralowym papierze. Wprost i bez pomyłki.",
+    "who": ["partner"],
+    "occasions": ["rocznica", "randka"],
+    "moods": ["romantyczny", "elegancki"]
+  },
+  {
+    "id": "mala-wiosna",
+    "name": "Mała Wiosna",
+    "price": 249,
+    "image": "bouquet-roses-lilac-wrap",
+    "alt": "Różowe róże w liliowym papierze",
+    "description": "Różowe róże, goździki i eukaliptus w liliowym papierze.",
+    "who": ["partner", "przyjaciolka"],
+    "occasions": ["urodziny", "randka", "rocznica"],
+    "moods": ["delikatny", "romantyczny"]
+  },
+  {
+    "id": "cieply-papier",
+    "name": "Ciepły Papier",
+    "price": 189,
+    "image": "bouquet-brown-paper",
+    "alt": "Bukiet pomarańczowych i białych kwiatów w brązowym papierze",
+    "description": "Chryzantemy i gerbery w papierze pakowym.",
+    "who": ["mama", "praca", "przyjaciolka"],
+    "occasions": ["urodziny", "podziekowanie", "bez"],
+    "moods": ["radosny", "naturalny"]
+  },
+  {
+    "id": "biala-karta",
+    "name": "Biała Karta",
+    "price": 159,
+    "image": "bouquet-peony-white-wrap",
+    "alt": "Różowe piwonie zawinięte w biały papier",
+    "description": "Piwonie w czystym, białym papierze.",
+    "who": ["mama", "praca"],
+    "occasions": ["podziekowanie", "bez", "urodziny"],
+    "moods": ["delikatny", "elegancki"]
+  },
+  {
+    "id": "rozowy-wiatr",
+    "name": "Różowy Wiatr",
+    "price": 219,
+    "image": "bouquet-pink-wrap",
+    "alt": "Kolorowy bukiet w różowym papierze",
+    "description": "Mieszanka kwiatów w różowym papierze.",
+    "who": ["przyjaciolka", "mama"],
+    "occasions": ["urodziny", "bez"],
+    "moods": ["radosny", "romantyczny"]
+  },
+  {
+    "id": "gesty-ogrod",
+    "name": "Gęsty Ogród",
+    "price": 269,
+    "image": "bouquet-lush-garden",
+    "alt": "Bogaty bukiet piwonii, ranunkulusów i zieleni",
+    "description": "Piwonie, ranunkulusy i zieleń, ułożone hojnie.",
+    "who": ["partner", "mama"],
+    "occasions": ["rocznica", "podziekowanie"],
+    "moods": ["elegancki", "naturalny"]
+  },
+  {
+    "id": "polna-laka",
+    "name": "Polna Łąka",
+    "price": 169,
+    "image": "bouquet-wild-held",
+    "alt": "Polny bukiet z trawami i ostem",
+    "description": "Polne kwiaty i trawy, luźno związane.",
+    "who": ["przyjaciolka", "partner"],
+    "occasions": ["bez", "randka"],
+    "moods": ["naturalny", "radosny"]
+  },
+  {
+    "id": "sloneczna",
+    "name": "Słoneczna",
+    "price": 149,
+    "image": "bouquet-sunflowers",
+    "alt": "Bukiet słoneczników",
+    "description": "Słoneczniki, które poprawiają dzień.",
+    "who": ["mama", "praca", "przyjaciolka"],
+    "occasions": ["urodziny", "podziekowanie", "bez"],
+    "moods": ["radosny", "naturalny"]
+  }
+]
