@@ -7,6 +7,12 @@ Złożona z elementów wskazanych przez autora (mapa w `../README.md`), z naszym
 ## Co jest w środku (kolejność)
 Nagłówek (stały, bez rozmycia) → hero (nagłówek do 98 px, wysokie zdjęcie wychodzące poza margines) → bukiety (1 duży + 2 mniejsze, z V1) → „Nie wiesz, jakie kwiaty wybrać?” → **kreator** na zieleni: papierowa karta lekko obrócona (V3) + **działający żywy podgląd** (V1): zmiana odpowiedzi zmienia zdjęcie, nazwę, cenę i podpowiedź na bilecik → okazje (5 wysokich pasków na desktopie, wiersze z miniaturą na mobile) → „Kwiaty bez sztuczności…” (V2) → „Z pracowni do Twoich rąk” (V3) → opinie (oznaczone jako przykładowe) → końcowe CTA na zieleni → stopka.
 
+## Działanie (przetestowane w Chrome, bez błędów w konsoli)
+- **Kreator:** 4 kroki (dla kogo, okazja, nastrój, budżet), „Dalej” aktywny po wyborze odpowiedzi, „Wstecz”, żywy podgląd po każdej odpowiedzi (reguły punktowe na 8 bukietach), wynik: bukiet + edytowalna podpowiedź na bilecik („Inna podpowiedź”) + gotowa wiadomość do zamówienia (kopiowanie, link do WhatsApp z przykładowym numerem), „Zacznij od nowa”.
+- **Okazje:** kliknięcie okazji ustawia ją w kreatorze (chip „Okazja: …”, krótszy kreator: 3 pytania, chip można usunąć).
+- **Bukiety:** „Wybierz ten bukiet” przechodzi od razu do wyniku z wiadomością.
+- Reguły dopasowania są prototypem (do opisania w ADR i zatwierdzenia przez autora przed implementacją).
+
 ## Zmierzone (puppeteer + Chrome)
 - Brak przewijania poziomego przy 1440 i 390 px.
 - Kontrast tekstu: najniższy 5,8:1 (stopka i podpisy), przyciski 5,9:1, tekst na zieleni 10,8:1.

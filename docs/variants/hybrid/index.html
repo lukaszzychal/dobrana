@@ -136,6 +136,25 @@ legend{font:400 clamp(28px,3.4vw,40px)/1.15 var(--serif);letter-spacing:-.02em;p
 @media (prefers-reduced-motion:no-preference){.prev .ph img{transition:opacity .4s var(--ease)}.prev.swap .ph img{opacity:0}}
 @media (min-width:1024px){.qgrid{grid-template-columns:7fr 5fr;gap:56px;align-items:center}}
 
+
+/* kreator: kroki, wynik, wiadomość */
+.chip{display:none;align-items:center;gap:8px;margin:0 0 16px;padding:6px 6px 6px 12px;background:var(--paper);border-radius:2px;font-size:14px}
+.chip.on{display:inline-flex}
+.chip button{min-height:32px;min-width:32px;border:0;background:transparent;cursor:pointer;font-size:18px;line-height:1;color:var(--mid)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--rule)}
+.btn.ghost:hover{background:var(--paper)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.qnav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;padding-top:18px;border-top:1px solid var(--rule)}
+.qnav .hint{font-size:14px;color:var(--mid)}
+.res h3{font:400 clamp(26px,3vw,34px)/1.15 var(--serif);margin:0 0 6px}
+.res .lead{color:var(--mid);margin-bottom:20px}
+.res label.t{display:block;font:500 12px/16px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--mid);margin:18px 0 8px}
+.res textarea{width:100%;min-height:84px;padding:12px 14px;border:1px solid var(--rule);border-radius:2px;background:#fff9ee;font:400 16px/24px var(--sans);color:var(--ink);resize:vertical}
+.res .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.res .small{font-size:13px;color:var(--mid);margin-top:10px}
+.pick{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;font:500 15px/20px var(--sans);text-decoration:underline;text-underline-offset:5px;text-decoration-color:rgba(168,47,28,.5);color:var(--poppy)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
 /* occasions */
 .occ{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
 .occ li{border-bottom:1px solid var(--rule)}
@@ -245,18 +264,18 @@ footer a:hover{color:var(--ink)}
       <article class="big">
         <div class="ph"><img src="../../../assets/photos/web/bouquet-roses-lilac-wrap.webp" width="1050" height="1400" loading="lazy" alt="Bukiet różowych róż w liliowym papierze, leżący na szarym kocu"><span class="tag">Wybór florystki</span></div>
         <div class="meta"><h3>Mała Wiosna</h3><span class="price">od 249 zł</span></div>
-        <p>Różowe róże, goździki i eukaliptus w liliowym papierze.</p>
+        <p>Różowe róże, goździki i eukaliptus w liliowym papierze.</p><a class="pick" href="#kreator" data-pick="mala-wiosna">Wybierz ten bukiet →</a>
       </article>
       <div class="stack">
         <article class="small">
           <div class="ph"><img src="../../../assets/photos/web/bouquet-brown-paper.webp" width="1050" height="1867" loading="lazy" alt="Bukiet pomarańczowych i białych kwiatów w brązowym papierze"></div>
           <div class="meta"><h3>Ciepły Papier</h3><span class="price">od 189 zł</span></div>
-          <p>Chryzantemy i gerbery w papierze pakowym.</p>
+          <p>Chryzantemy i gerbery w papierze pakowym.</p><a class="pick" href="#kreator" data-pick="cieply-papier">Wybierz ten bukiet →</a>
         </article>
         <article class="small">
           <div class="ph"><img src="../../../assets/photos/web/bouquet-peony-white-wrap.webp" width="1050" height="1400" loading="lazy" alt="Różowe piwonie zawinięte w biały papier"></div>
           <div class="meta"><h3>Biała Karta</h3><span class="price">od 159 zł</span></div>
-          <p>Piwonie w czystym, białym papierze.</p>
+          <p>Piwonie w czystym, białym papierze.</p><a class="pick" href="#kreator" data-pick="biala-karta">Wybierz ten bukiet →</a>
         </article>
       </div>
     </div>
@@ -280,24 +299,16 @@ footer a:hover{color:var(--ink)}
     <p class="label">Kreator bukietu</p>
     <h2 id="h-quiz">Znajdźmy bukiet w <span style="font-style:italic">dwie minuty</span></h2>
     <div class="qgrid">
-      <form class="qcard" onsubmit="return false">
-        <div class="qtop"><span class="label">Pytanie 1 z 4</span><span class="n">1 / 4</span></div>
-        <div class="bar" aria-hidden="true"><i></i></div>
-        <fieldset>
-          <legend>Dla kogo są kwiaty?</legend>
-          <label class="opt"><input type="radio" name="q1" value="0" checked><span>Dla partnerki lub partnera</span></label>
-          <label class="opt"><input type="radio" name="q1" value="1"><span>Dla mamy lub babci</span></label>
-          <label class="opt"><input type="radio" name="q1" value="2"><span>Dla bliskiej przyjaciółki</span></label>
-          <label class="opt"><input type="radio" name="q1" value="3"><span>W ramach podziękowania</span></label>
-        </fieldset>
-        <div class="qfoot"><span>Dalej: okazja, nastrój, budżet</span><button class="btn" type="button">Dalej</button></div>
-      </form>
+      <div class="qcard" id="qcard">
+        <span class="chip" id="chip"><span id="chipt"></span><button type="button" id="chipx" aria-label="Usuń wybraną okazję">×</button></span>
+        <div id="qbody"></div>
+      </div>
       <aside class="prev" id="prev" aria-live="polite" aria-label="Podgląd rekomendacji">
-        <p class="label" style="color:rgba(244,239,230,.72)">Na razie najlepiej pasuje</p>
+        <p class="label" id="plabel" style="color:rgba(244,239,230,.72)">Na razie najlepiej pasuje</p>
         <div class="ph" style="margin-top:14px"><img id="pimg" src="../../../assets/photos/web/bouquet-red-roses.webp" width="1050" height="1400" alt="Czerwone róże w koralowym papierze"></div>
         <div class="row"><h3 id="pname">Czerwona Nitka</h3><span class="pp" id="pprice">od 279 zł</span></div>
         <p id="pdesc">Czerwone róże w koralowym papierze. Wprost i bez pomyłki.</p>
-        <p class="note">Podpowiedź na bilecik: „Dobrze, że jesteś.”</p>
+        <p class="note" id="pnote">Wszystkie nazwy i ceny są przykładowe.</p>
       </aside>
     </div>
   </div>
@@ -310,11 +321,11 @@ footer a:hover{color:var(--ink)}
       <p>Każde spotkanie ma inny nastrój. Wybierz okazję, a pokażemy trzy bukiety.</p>
     </div>
     <ul class="occ">
-      <li><a href="#kreator"><div class="tx"><h3>Urodziny</h3><p>Jasne kolory i lekkość.</p></div><img src="../../../assets/photos/crops/occasion-birthday-gerbera-700x933.webp" width="700" height="933" loading="lazy" alt="Różowe gerbery i kwiaty obok pustej kartki"><span class="ar" aria-hidden="true">→</span></a></li>
-      <li><a href="#kreator"><div class="tx"><h3>Rocznica</h3><p>Spokojnie i z klasą.</p></div><img src="../../../assets/photos/crops/occasion-anniversary-hands-700x933.webp" width="700" height="933" loading="lazy" alt="Dłonie z obrączką trzymające bukiet"><span class="ar" aria-hidden="true">→</span></a></li>
-      <li><a href="#kreator"><div class="tx"><h3>Randka</h3><p>Lekki bukiet do niesienia.</p></div><img src="../../../assets/photos/crops/occasion-date-handover-700x933.webp" width="700" height="933" loading="lazy" alt="Przekazywanie pomarańczowych gerber w ciepłym świetle"><span class="ar" aria-hidden="true">→</span></a></li>
-      <li><a href="#kreator"><div class="tx"><h3>Podziękowanie</h3><p>Ciepło i wdzięczność.</p></div><img src="../../../assets/photos/crops/occasion-thanks-carnations-700x933.webp" width="700" height="933" loading="lazy" alt="Czerwone goździki trzymane przy drewnianych drzwiach"><span class="ar" aria-hidden="true">→</span></a></li>
-      <li><a href="#kreator"><div class="tx"><h3>Bez okazji</h3><p>Bo czwartek też się nadaje.</p></div><img src="../../../assets/photos/crops/occasion-none-gypsophila-700x933.webp" width="700" height="933" loading="lazy" alt="Dłoń z bukietem białych i żółtych kwiatów"><span class="ar" aria-hidden="true">→</span></a></li>
+      <li><a href="#kreator" data-occ="urodziny"><div class="tx"><h3>Urodziny</h3><p>Jasne kolory i lekkość.</p></div><img src="../../../assets/photos/crops/occasion-birthday-gerbera-700x933.webp" width="700" height="933" loading="lazy" alt="Różowe gerbery i kwiaty obok pustej kartki"><span class="ar" aria-hidden="true">→</span></a></li>
+      <li><a href="#kreator" data-occ="rocznica"><div class="tx"><h3>Rocznica</h3><p>Spokojnie i z klasą.</p></div><img src="../../../assets/photos/crops/occasion-anniversary-hands-700x933.webp" width="700" height="933" loading="lazy" alt="Dłonie z obrączką trzymające bukiet"><span class="ar" aria-hidden="true">→</span></a></li>
+      <li><a href="#kreator" data-occ="randka"><div class="tx"><h3>Randka</h3><p>Lekki bukiet do niesienia.</p></div><img src="../../../assets/photos/crops/occasion-date-handover-700x933.webp" width="700" height="933" loading="lazy" alt="Przekazywanie pomarańczowych gerber w ciepłym świetle"><span class="ar" aria-hidden="true">→</span></a></li>
+      <li><a href="#kreator" data-occ="podziekowanie"><div class="tx"><h3>Podziękowanie</h3><p>Ciepło i wdzięczność.</p></div><img src="../../../assets/photos/crops/occasion-thanks-carnations-700x933.webp" width="700" height="933" loading="lazy" alt="Czerwone goździki trzymane przy drewnianych drzwiach"><span class="ar" aria-hidden="true">→</span></a></li>
+      <li><a href="#kreator" data-occ="bez"><div class="tx"><h3>Bez okazji</h3><p>Bo czwartek też się nadaje.</p></div><img src="../../../assets/photos/crops/occasion-none-gypsophila-700x933.webp" width="700" height="933" loading="lazy" alt="Dłoń z bukietem białych i żółtych kwiatów"><span class="ar" aria-hidden="true">→</span></a></li>
     </ul>
   </div>
 </section>
@@ -385,27 +396,136 @@ footer a:hover{color:var(--ink)}
 <script>
 (function(){
   var base='../../../assets/photos/web/';
-  var data=[
-    {img:'bouquet-red-roses.webp',alt:'Czerwone róże w koralowym papierze',n:'Czerwona Nitka',p:'od 279 zł',d:'Czerwone róże w koralowym papierze. Wprost i bez pomyłki.',t:'Dobrze, że jesteś.'},
-    {img:'bouquet-peony-white-wrap.webp',alt:'Różowe piwonie w białym papierze',n:'Biała Karta',p:'od 159 zł',d:'Piwonie w czystym, białym papierze. Ciepło i wdzięczność.',t:'Dziękuję za wszystko.'},
-    {img:'bouquet-pink-wrap.webp',alt:'Kolorowy bukiet w różowym papierze',n:'Różowy Wiatr',p:'od 219 zł',d:'Mieszanka kwiatów w różowym papierze. Radość i wsparcie.',t:'Cieszę się, że Cię mam.'},
-    {img:'bouquet-brown-paper.webp',alt:'Bukiet w brązowym papierze',n:'Ciepły Papier',p:'od 189 zł',d:'Chryzantemy i gerbery w papierze pakowym. Elegancko i z szacunkiem.',t:'Dziękuję za dobrą współpracę.'}
+  var B=[
+   {id:'czerwona-nitka',n:'Czerwona Nitka',p:279,img:'bouquet-red-roses.webp',alt:'Czerwone róże w koralowym papierze',d:'Czerwone róże w koralowym papierze. Wprost i bez pomyłki.',who:['partner'],occ:['rocznica','randka'],mood:['romantyczny','elegancki']},
+   {id:'mala-wiosna',n:'Mała Wiosna',p:249,img:'bouquet-roses-lilac-wrap.webp',alt:'Różowe róże w liliowym papierze',d:'Różowe róże, goździki i eukaliptus w liliowym papierze.',who:['partner','przyjaciolka'],occ:['urodziny','randka','rocznica'],mood:['delikatny','romantyczny']},
+   {id:'cieply-papier',n:'Ciepły Papier',p:189,img:'bouquet-brown-paper.webp',alt:'Bukiet w brązowym papierze',d:'Chryzantemy i gerbery w papierze pakowym.',who:['mama','praca','przyjaciolka'],occ:['urodziny','podziekowanie','bez'],mood:['radosny','naturalny']},
+   {id:'biala-karta',n:'Biała Karta',p:159,img:'bouquet-peony-white-wrap.webp',alt:'Różowe piwonie w białym papierze',d:'Piwonie w czystym, białym papierze.',who:['mama','praca'],occ:['podziekowanie','bez','urodziny'],mood:['delikatny','elegancki']},
+   {id:'rozowy-wiatr',n:'Różowy Wiatr',p:219,img:'bouquet-pink-wrap.webp',alt:'Kolorowy bukiet w różowym papierze',d:'Mieszanka kwiatów w różowym papierze.',who:['przyjaciolka','mama'],occ:['urodziny','bez'],mood:['radosny','romantyczny']},
+   {id:'gesty-ogrod',n:'Gęsty Ogród',p:269,img:'bouquet-lush-garden.webp',alt:'Bogaty bukiet piwonii i ranunkulusów',d:'Piwonie, ranunkulusy i zieleń, ułożone hojnie.',who:['partner','mama'],occ:['rocznica','podziekowanie'],mood:['elegancki','naturalny']},
+   {id:'polna-laka',n:'Polna Łąka',p:169,img:'bouquet-wild-held.webp',alt:'Polny bukiet z trawami i ostem',d:'Polne kwiaty i trawy, luźno związane.',who:['przyjaciolka','partner'],occ:['bez','randka'],mood:['naturalny','radosny']},
+   {id:'sloneczna',n:'Słoneczna',p:149,img:'bouquet-sunflowers.webp',alt:'Bukiet słoneczników',d:'Słoneczniki, które poprawiają dzień.',who:['mama','praca','przyjaciolka'],occ:['urodziny','podziekowanie','bez'],mood:['radosny','naturalny']}
   ];
-  var prev=document.getElementById('prev'),img=document.getElementById('pimg');
-  document.querySelectorAll('input[name=q1]').forEach(function(r){
-    r.addEventListener('change',function(){
-      var d=data[+r.value];
-      prev.classList.add('swap');
-      setTimeout(function(){
-        img.src=base+d.img;img.alt=d.alt;
-        document.getElementById('pname').textContent=d.n;
-        document.getElementById('pprice').textContent=d.p;
-        document.getElementById('pdesc').textContent=d.d;
-        prev.querySelector('.note').textContent='Podpowiedź na bilecik: „'+d.t+'”';
-        prev.classList.remove('swap');
-      },window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:250);
+  var S=[
+   {k:'who',q:'Dla kogo są kwiaty?',o:[['partner','Dla partnerki lub partnera'],['mama','Dla mamy lub babci'],['przyjaciolka','Dla bliskiej przyjaciółki'],['praca','Dla kogoś z pracy lub w ramach podziękowania']]},
+   {k:'occ',q:'Jaka to okazja?',o:[['urodziny','Urodziny'],['rocznica','Rocznica'],['randka','Randka'],['podziekowanie','Podziękowanie'],['bez','Bez okazji']]},
+   {k:'mood',q:'Jaki nastrój ma mieć bukiet?',o:[['romantyczny','Romantyczny'],['delikatny','Delikatny'],['naturalny','Naturalny, polny'],['elegancki','Elegancki'],['radosny','Radosny']]},
+   {k:'budget',q:'Ile chcesz wydać?',o:[['low','Do 180 zł'],['mid','180–250 zł'],['high','Powyżej 250 zł']]}
+  ];
+  var WHO={partner:'partnerki lub partnera',mama:'mamy lub babci',przyjaciolka:'bliskiej przyjaciółki',praca:'osoby z pracy'};
+  var OCC={urodziny:'urodziny',rocznica:'rocznicę',randka:'randkę',podziekowanie:'podziękowanie',bez:'bez okazji'};
+  var NOTE={
+   urodziny:['Wszystkiego dobrego, niech ten rok będzie lekki.','Urodzinowe życzenia i trochę kwiatów od serca.','Żeby cały rok pachniał tak jak ten bukiet.'],
+   rocznica:['Dobrze, że jesteśmy razem.','Za każdy wspólny rok. Dziękuję.','Kocham Cię tak samo jak pierwszego dnia.'],
+   randka:['Do zobaczenia wieczorem.','Cieszę się na dzisiaj.','Zaczynamy?'],
+   podziekowanie:['Dziękuję za wszystko, co dla mnie zrobiłeś.','Dziękuję. To dużo dla mnie znaczyło.','Dziękuję za pomoc i życzliwość.'],
+   bez:['Bo o Tobie pomyślałem.','Dobrze, że jesteś.','Bez powodu, po prostu dla Ciebie.']
+  };
+  var el=function(id){return document.getElementById(id)};
+  var body=el('qbody'),prev=el('prev'),chip=el('chip');
+  var A={},step=0,noteIdx=0,picked=null,done=false;
+
+  function budgetOf(p){return p<=180?'low':(p<=250?'mid':'high')}
+  function score(b){
+    var s=0;
+    if(A.who&&b.who.indexOf(A.who)>-1)s+=2;
+    if(A.occ&&b.occ.indexOf(A.occ)>-1)s+=3;
+    if(A.mood&&b.mood.indexOf(A.mood)>-1)s+=2;
+    if(A.budget){var o=['low','mid','high'],d=Math.abs(o.indexOf(A.budget)-o.indexOf(budgetOf(b.p)));s+=d===0?3:(d===1?1:0)}
+    return s;
+  }
+  function best(){
+    if(picked)return B.filter(function(b){return b.id===picked})[0];
+    var r=B.slice().sort(function(a,b){return score(b)-score(a)});
+    return r[0];
+  }
+  function stepsLeft(){return S.filter(function(x){return !A[x.k]})}
+  function setPrev(b,final){
+    var swap=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var apply=function(){
+      el('pimg').src=base+b.img;el('pimg').alt=b.alt;el('pname').textContent=b.n;
+      el('pprice').textContent='od '+b.p+' zł';el('pdesc').textContent=b.d;
+      el('plabel').textContent=final?'Ten bukiet pasuje':'Na razie najlepiej pasuje';
+      if(swap)prev.classList.remove('swap');
+    };
+    if(swap){prev.classList.add('swap');setTimeout(apply,220)}else apply();
+  }
+  function noteText(){var a=NOTE[A.occ||'bez'];return a[noteIdx%a.length]}
+  function message(b,note){
+    var L=['Dzień dobry, chciałbym zamówić bukiet „'+b.n+'” (od '+b.p+' zł).'];
+    if(A.who)L.push('Kwiaty są dla '+WHO[A.who]+'.');
+    if(A.occ)L.push('Okazja: '+OCC[A.occ]+'.');
+    L.push('Bilecik: „'+note+'”');
+    L.push('Proszę o informację o terminie i koszcie dostawy.');
+    return L.join('\n');
+  }
+  function renderStep(){
+    var left=stepsLeft();
+    if(!left.length){return renderResult()}
+    var pre=(chip.classList.contains('on')&&A.occ)?1:0;
+    var s=left[0],total=S.length-pre,n=(S.length-left.length-pre)+1;
+    body.innerHTML='<div class="qtop"><span class="label">Pytanie '+n+' z '+total+'</span><span class="n">'+n+' / '+total+'</span></div>'+
+     '<div class="bar" aria-hidden="true"><i style="width:'+(n/total*100)+'%"></i></div>'+
+     '<form onsubmit="return false"><fieldset><legend tabindex="-1" id="leg">'+s.q+'</legend>'+
+     s.o.map(function(o){return '<label class="opt"><input type="radio" name="'+s.k+'" value="'+o[0]+'"'+(A[s.k]===o[0]?' checked':'')+'><span>'+o[1]+'</span></label>'}).join('')+
+     '</fieldset><div class="qnav"><button class="btn ghost" type="button" id="back"'+(n===1?' disabled':'')+'>Wstecz</button><button class="btn" type="button" id="next" disabled>'+(left.length===1?'Pokaż bukiet':'Dalej')+'</button></div></form>';
+    var next=el('next'),radios=body.querySelectorAll('input[type=radio]');
+    radios.forEach(function(r){r.addEventListener('change',function(){
+      A[s.k]=r.value;next.disabled=false;
+      var b=best();setPrev(b,false);
+    })});
+    if(A[s.k])next.disabled=false;
+    next.addEventListener('click',function(){
+      if(!A[s.k])return;
+      var rest=stepsLeft();
+      if(!rest.length){done=true}
+      renderStep();focusLegend();
     });
-  });
+    el('back').addEventListener('click',function(){
+      var asked=S.filter(function(x){return A[x.k]&&!(x.k==='occ'&&chip.classList.contains('on'))});
+      if(!asked.length)return;
+      var last=asked[asked.length-1];delete A[last.k];renderStep();focusLegend();setPrev(best(),false);
+    });
+  }
+  function focusLegend(){var l=el('leg')||el('rtitle');if(l)l.focus({preventScroll:true})}
+  function renderResult(){
+    var b=best();setPrev(b,true);
+    var note=noteText();
+    body.innerHTML='<div class="res"><h3 id="rtitle" tabindex="-1">'+b.n+' · od '+b.p+' zł</h3><p class="lead">'+b.d+'</p>'+
+     '<label class="t" for="note">Podpowiedź na bilecik (możesz zmienić)</label><textarea id="note" rows="2">'+note+'</textarea>'+
+     '<button class="btn ghost" type="button" id="othernote" style="margin-top:10px">Inna podpowiedź</button>'+
+     '<label class="t" for="msg">Wiadomość do zamówienia</label><textarea id="msg" rows="6" readonly></textarea>'+
+     '<div class="acts"><button class="btn" type="button" id="copy">Kopiuj wiadomość</button><a class="btn ghost" id="wa" href="#" target="_blank" rel="noopener">Otwórz WhatsApp (demo)</a><button class="btn ghost" type="button" id="again">Zacznij od nowa</button></div>'+
+     '<p class="small" id="status" role="status"></p><p class="small">To demo: numer jest przykładowy i nic nie zostanie wysłane.</p></div>';
+    var msg=el('msg'),nt=el('note');
+    function upd(){msg.value=message(b,nt.value);el('wa').href='https://wa.me/48000000000?text='+encodeURIComponent(msg.value)}
+    nt.addEventListener('input',upd);upd();
+    el('othernote').addEventListener('click',function(){noteIdx++;nt.value=noteText();upd()});
+    el('copy').addEventListener('click',function(){
+      var st=el('status');
+      (navigator.clipboard?navigator.clipboard.writeText(msg.value):Promise.reject()).then(function(){st.textContent='Skopiowano wiadomość.'},function(){msg.removeAttribute('readonly');msg.select();st.textContent='Zaznaczono tekst: skopiuj go ręcznie (Ctrl/Cmd+C).'});
+    });
+    el('again').addEventListener('click',function(){reset(true)});
+    focusLegend();
+  }
+  function reset(clearAll){
+    picked=null;noteIdx=0;
+    var occ=A.occ&&chip.classList.contains('on')&&!clearAll?A.occ:null;
+    A={};if(occ)A.occ=occ;else chip.classList.remove('on');
+    renderStep();setPrev(best(),false);
+  }
+  function setOcc(k){
+    picked=null;A={occ:k};noteIdx=0;
+    var o=S[1].o.filter(function(x){return x[0]===k})[0];
+    el('chipt').textContent='Okazja: '+o[1];chip.classList.add('on');
+    renderStep();setPrev(best(),false);
+  }
+  el('chipx').addEventListener('click',function(){delete A.occ;chip.classList.remove('on');renderStep();setPrev(best(),false)});
+  document.querySelectorAll('[data-occ]').forEach(function(a){a.addEventListener('click',function(){
+    setOcc(a.getAttribute('data-occ'));setTimeout(focusLegend,350)})});
+  document.querySelectorAll('[data-pick]').forEach(function(a){a.addEventListener('click',function(){
+    A={};chip.classList.remove('on');picked=a.getAttribute('data-pick');noteIdx=0;renderResult();setTimeout(focusLegend,350)})});
+  renderStep();
 })();
 </script>
 </body>
