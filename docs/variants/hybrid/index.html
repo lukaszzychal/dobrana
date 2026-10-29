@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Dobrana: hybryda (makieta)</title>
+<!-- Makieta projektowa (etap 3). Fonty z Google Fonts tylko na potrzeby podglądu; w produkcji lokalnie (Fontsource). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ivory:#f4efe6; --paper:#ebe4d6; --card:#f9f5ec; --ink:#17211c; --green:#1f3a2e; --green-deep:#172b22;
+  --mid:#4a5a4f; --poppy:#a82f1c; --rule:rgba(23,33,28,.16);
+  --serif:"Newsreader",Georgia,serif; --sans:"Hanken Grotesk",system-ui,sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --pad:20px;
+}
+@media (min-width:768px){:root{--pad:32px}}
+@media (min-width:1024px){:root{--pad:64px}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:5rem}
+body{margin:0;background:var(--ivory);color:var(--ink);font:400 17px/26px var(--sans);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%;height:auto}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;letter-spacing:-.02em;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--poppy);outline-offset:3px}
+::selection{background:var(--green);color:var(--ivory)}
+.wrap{max-width:1312px;margin:0 auto;padding-inline:var(--pad)}
+.label{font:500 12px/16px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--mid)}
+.it{font-style:italic;color:var(--poppy)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:4px;background:var(--poppy);color:var(--ivory);font:500 15px/20px var(--sans);text-decoration:none;border:0;cursor:pointer;transition:background .3s var(--ease)}
+.btn:hover{background:#8c2515}
+.link{display:inline-flex;align-items:center;min-height:48px;font:500 15px/20px var(--sans);text-decoration:underline;text-underline-offset:6px;text-decoration-color:rgba(31,58,46,.4)}
+.sec{padding-block:72px}
+@media (min-width:1024px){.sec{padding-block:112px}}
+.head{display:grid;gap:12px;margin-bottom:40px}
+.head .label{display:block;margin-bottom:10px}
+.head h2{font-size:clamp(32px,4.2vw,56px);line-height:1.06}
+.head>p{color:var(--mid);max-width:34ch}
+@media (min-width:1024px){.head{grid-template-columns:1fr 1fr;align-items:end;margin-bottom:56px}.head>p{justify-self:end}}
+
+/* header */
+header.top{position:sticky;top:0;z-index:50;background:var(--ivory);border-bottom:1px solid var(--rule)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:68px;gap:16px}
+.logo{display:inline-flex;align-items:center;min-height:44px;font:400 28px/1 var(--serif);letter-spacing:-.02em;text-decoration:none}
+nav.main{display:none;gap:36px;font-size:15px}
+nav.main a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--mid)}
+nav.main a:hover{color:var(--ink)}
+@media (min-width:1024px){nav.main{display:flex}}
+.top .btn{min-height:44px;padding:0 18px}
+
+/* hero */
+.hero{padding-block:40px 64px;overflow:hidden}
+.hero .grid{display:grid;gap:40px}
+.hero h1{font-size:clamp(42px,7.4vw,98px);line-height:1.02;margin:16px 0 24px}
+.hero .sub{color:var(--mid);font-size:19px;line-height:28px;max-width:44ch}
+.hero .cta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;margin-top:32px}
+.hero figure{margin:0;position:relative}
+.hero figure img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:2px}
+.hero figcaption{margin-top:10px;display:flex;justify-content:space-between;font:italic 400 15px/20px var(--serif);color:var(--mid)}
+@media (min-width:1024px){
+  .hero{padding-block:72px 112px}
+  .hero .grid{grid-template-columns:7fr 5fr;gap:48px;align-items:start}
+  .hero figure{margin-right:calc(var(--pad) * -1);margin-top:12px}
+}
+
+/* bouquets */
+.bq{display:grid;gap:40px}
+.bq article{display:flex;flex-direction:column}
+.bq .ph{position:relative;overflow:hidden;border-radius:2px;background:var(--paper)}
+.bq img{width:100%;height:100%;object-fit:cover}
+.bq .big .ph{aspect-ratio:4/5}
+.bq .big img{object-position:50% 78%}
+.bq .stack .small:first-child img{object-position:50% 22%}
+.bq .small .ph{aspect-ratio:4/3}
+.tag{position:absolute;top:14px;right:14px;background:var(--green);color:var(--ivory);font:500 11px/14px var(--sans);letter-spacing:.1em;text-transform:uppercase;padding:8px 12px;border-radius:2px}
+.meta{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:16px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.meta h3{font-size:26px;line-height:32px}
+.big .meta h3{font-size:34px;line-height:40px}
+.price{font:400 22px/28px var(--serif);white-space:nowrap}
+.big .price{color:var(--poppy)}
+.bq p{color:var(--mid);font-size:15px;line-height:22px;margin-top:10px}
+.bq .small{margin-bottom:0}
+.note{margin-top:28px;font-size:13px;color:var(--mid)}
+@media (min-width:1024px){
+  .bq{grid-template-columns:7fr 5fr;gap:56px;align-items:start}
+  .bq .stack{display:grid;gap:48px;padding-top:56px}
+  .bq .stack .small:nth-child(2){margin-left:48px}
+}
+
+/* pitch */
+.pitch{background:var(--paper)}
+.pitch .grid{display:grid;gap:40px}
+.pitch h2{font-size:clamp(34px,4.4vw,60px);line-height:1.06}
+.pitch ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.pitch li{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:22px 0;border-bottom:1px solid var(--rule)}
+.pitch li b{font:italic 400 24px/30px var(--serif);color:var(--poppy)}
+.pitch li span{font:400 24px/30px var(--serif);letter-spacing:-.01em}
+.pitch li small{display:block;font:400 14px/22px var(--sans);color:var(--mid);margin-top:4px}
+@media (min-width:1024px){.pitch .grid{grid-template-columns:6fr 6fr;gap:80px;align-items:start}}
+
+/* quiz */
+.quiz{background:var(--green);color:var(--ivory)}
+.quiz h2{font-size:clamp(34px,4.6vw,60px);line-height:1.06;margin-bottom:40px}
+.quiz .label{color:rgba(244,239,230,.72)}
+.qgrid{display:grid;gap:32px}
+.qcard{background:var(--card);color:var(--ink);border-radius:2px;padding:24px 20px;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+@media (min-width:1024px){.qcard{padding:48px;transform:rotate(-1deg)}}
+.qtop{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:16px;border-bottom:1px solid var(--rule)}
+.qcard .label{color:var(--mid)}
+.qtop .n{font:italic 400 20px/26px var(--serif);color:var(--poppy)}
+.bar{height:2px;background:var(--rule);margin-top:-1px}
+.bar i{display:block;height:2px;width:25%;background:var(--poppy)}
+fieldset{border:0;margin:0;padding:0}
+legend{font:400 clamp(28px,3.4vw,40px)/1.15 var(--serif);letter-spacing:-.02em;padding:28px 0 24px}
+.opt{position:relative;display:block}
+.opt input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.opt span{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:12px 16px;border:1px solid var(--rule);border-radius:2px;margin-bottom:10px;font-size:17px;transition:border-color .3s var(--ease),background .3s var(--ease)}
+.opt span::after{content:"";width:18px;height:18px;flex:none;border-radius:50%;border:1.5px solid var(--mid)}
+.opt input:checked + span{border-color:var(--poppy);background:#fff9ee}
+.opt input:checked + span::after{border-color:var(--poppy);background:radial-gradient(circle,var(--poppy) 0 5px,transparent 6px)}
+.opt input:focus-visible + span{outline:2px solid var(--poppy);outline-offset:2px}
+.qfoot{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:18px;padding-top:18px;border-top:1px solid var(--rule);font-size:14px;color:var(--mid)}
+.prev{background:var(--green-deep);border:1px solid rgba(244,239,230,.12);border-radius:2px;padding:20px}
+@media (min-width:1024px){.prev{padding:32px}}
+.prev .ph{aspect-ratio:4/3;overflow:hidden;border-radius:2px;background:var(--green)}
+.prev .ph img{width:100%;height:100%;object-fit:cover}
+.prev h3{font-size:28px;line-height:34px;margin:20px 0 4px}
+.prev p{color:rgba(244,239,230,.82);font-size:15px;line-height:22px}
+.prev .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.prev .pp{font:400 22px/28px var(--serif);white-space:nowrap}
+.prev .note{color:rgba(244,239,230,.7);margin-top:16px;padding-top:14px;border-top:1px solid rgba(244,239,230,.12)}
+@media (prefers-reduced-motion:no-preference){.prev .ph img{transition:opacity .4s var(--ease)}.prev.swap .ph img{opacity:0}}
+@media (min-width:1024px){.qgrid{grid-template-columns:7fr 5fr;gap:56px;align-items:center}}
+
+/* occasions */
+.occ{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.occ li{border-bottom:1px solid var(--rule)}
+.occ a{display:grid;grid-template-columns:1fr 96px 24px;align-items:center;gap:16px;padding:20px 0;text-decoration:none}
+.occ img{width:96px;height:72px;object-fit:cover;border-radius:2px;grid-column:2;grid-row:1}
+.occ .tx{grid-column:1;grid-row:1}
+.occ h3{font-size:28px;line-height:34px}
+.occ .tx p{color:var(--mid);font-size:15px;line-height:22px;margin-top:2px}
+.occ .ar{grid-column:3;color:var(--poppy);font-size:20px}
+@media (min-width:1024px){
+  .occ{display:grid;grid-template-columns:repeat(5,1fr);gap:24px;border:0}
+  .occ li{border:0}
+  .occ a{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0}
+  .occ img{order:-1;width:100%;height:auto;aspect-ratio:3/4;grid-row:auto;margin-bottom:16px;transition:transform .5s var(--ease)}
+  .occ a:hover img{transform:scale(1.015)}
+  .occ .ar{display:none}
+  .occ h3{font-size:30px}
+}
+
+/* principles */
+.pr{background:var(--paper)}
+.prg{display:grid;gap:36px}
+.prg div{border-left:2px solid var(--green);padding-left:20px}
+.prg h3{font:500 22px/28px var(--serif);margin-bottom:8px}
+.prg p{color:var(--mid);font-size:16px;line-height:25px}
+@media (min-width:768px){.prg{grid-template-columns:1fr 1fr;gap:48px 80px}}
+
+/* steps */
+.steps .grid{display:grid;gap:40px}
+.st{list-style:none;margin:0;padding:0}
+.st li{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:24px 0;border-bottom:1px solid var(--rule)}
+.st li:first-child{border-top:1px solid var(--rule)}
+.st b{font:italic 400 32px/32px var(--serif);color:var(--poppy)}
+.st h3{font:500 20px/26px var(--sans);letter-spacing:0;margin-bottom:6px}
+.st p{color:var(--mid);font-size:16px;line-height:25px}
+.steps figure{margin:0}
+.steps figure img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:2px}
+.steps figcaption{display:flex;justify-content:space-between;margin-top:10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mid)}
+@media (min-width:1024px){.steps .grid{grid-template-columns:6fr 5fr;gap:96px;align-items:start}.steps figure{position:sticky;top:96px}}
+
+/* reviews */
+.rev{background:var(--paper)}
+.rev blockquote{margin:24px 0 0;font:italic 400 clamp(26px,3.6vw,46px)/1.22 var(--serif);letter-spacing:-.015em;max-width:26em;text-wrap:balance}
+.rev cite{display:block;margin-top:20px;font:500 13px/18px var(--sans);letter-spacing:.1em;text-transform:uppercase;font-style:normal;color:var(--mid)}
+.rev .two{display:grid;gap:32px;margin-top:56px;padding-top:40px;border-top:1px solid var(--rule)}
+.rev .two p{font:400 22px/30px var(--serif)}
+@media (min-width:768px){.rev .two{grid-template-columns:1fr 1fr;gap:64px}}
+
+/* final */
+.final{background:var(--green);color:var(--ivory);text-align:center}
+.final h2{font-size:clamp(38px,6vw,84px);line-height:1.04;max-width:14em;margin:16px auto 24px}
+.final .label{color:rgba(244,239,230,.72)}
+.final p{color:rgba(244,239,230,.86);max-width:36em;margin:0 auto 32px;font-size:19px;line-height:28px}
+
+/* footer */
+footer{background:var(--paper);border-top:1px solid var(--rule);padding-block:56px 40px}
+footer .g{display:grid;gap:32px}
+footer h4{font:500 12px/16px var(--sans);letter-spacing:.1em;text-transform:uppercase;margin:0 0 12px}
+footer p,footer li{font-size:15px;line-height:24px;color:var(--mid)}
+footer ul{list-style:none;margin:0;padding:0}
+footer a{display:inline-flex;min-height:44px;align-items:center;text-decoration:none}
+footer a:hover{color:var(--ink)}
+.demo{margin-top:32px;padding-top:20px;border-top:1px solid var(--rule);font-size:13px;color:var(--mid)}
+@media (min-width:768px){footer .g{grid-template-columns:5fr 3fr 4fr}}
+.skip{position:absolute;left:8px;top:-60px;background:var(--green);color:var(--ivory);padding:12px 16px;z-index:100}
+.skip:focus{top:8px}
+</style>
+</head>
+<body>
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#">Dobrana</a>
+    <nav class="main" aria-label="Główna">
+      <a href="#bukiety">Bukiety</a><a href="#okazje">Okazje</a><a href="#jak">Jak to działa</a><a href="#opinie">Opinie</a><a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn" href="#kreator">Pomóż mi wybrać</a>
+  </div>
+</header>
+
+<main id="tresc">
+<section class="hero">
+  <div class="wrap grid">
+    <div>
+      <p class="label">Kwiaciarnia z dostawą w Warszawie</p>
+      <h1>Nie musisz znać się na kwiatach. Wystarczy, że kogoś <span class="it">lubisz</span>.</h1>
+      <p class="sub">Odpowiedz na cztery pytania, a dobierzemy bukiet i podpowiemy, co napisać na bileciku.</p>
+      <div class="cta">
+        <a class="btn" href="#kreator">Pomóż mi wybrać bukiet</a>
+        <a class="link" href="#bukiety">Zobacz bukiety</a>
+      </div>
+    </div>
+    <figure>
+      <img src="../../../assets/photos/crops/hero-bright-1200x1500.webp" width="1200" height="1500" alt="Bukiet z różowych piwonii, brzoskwiniowych ranunkulusów i eukaliptusa">
+      <figcaption><span>Kompozycja dnia</span><span>przykład</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="sec" id="bukiety" aria-labelledby="h-bq">
+  <div class="wrap">
+    <div class="head">
+      <div><p class="label">Najczęściej wybierane</p><h2 id="h-bq">Bukiety układane <span class="it">rano</span></h2></div>
+      <p>Mała kolekcja zamiast katalogu. Każdy bukiet można zamówić jednym kliknięciem.</p>
+    </div>
+    <div class="bq">
+      <article class="big">
+        <div class="ph"><img src="../../../assets/photos/web/bouquet-roses-lilac-wrap.webp" width="1050" height="1400" loading="lazy" alt="Bukiet różowych róż w liliowym papierze, leżący na szarym kocu"><span class="tag">Wybór florystki</span></div>
+        <div class="meta"><h3>Mała Wiosna</h3><span class="price">od 249 zł</span></div>
+        <p>Różowe róże, goździki i eukaliptus w liliowym papierze.</p>
+      </article>
+      <div class="stack">
+        <article class="small">
+          <div class="ph"><img src="../../../assets/photos/web/bouquet-brown-paper.webp" width="1050" height="1867" loading="lazy" alt="Bukiet pomarańczowych i białych kwiatów w brązowym papierze"></div>
+          <div class="meta"><h3>Ciepły Papier</h3><span class="price">od 189 zł</span></div>
+          <p>Chryzantemy i gerbery w papierze pakowym.</p>
+        </article>
+        <article class="small">
+          <div class="ph"><img src="../../../assets/photos/web/bouquet-peony-white-wrap.webp" width="1050" height="1400" loading="lazy" alt="Różowe piwonie zawinięte w biały papier"></div>
+          <div class="meta"><h3>Biała Karta</h3><span class="price">od 159 zł</span></div>
+          <p>Piwonie w czystym, białym papierze.</p>
+        </article>
+      </div>
+    </div>
+    <p class="note">Nazwy i ceny są przykładowe (strona demonstracyjna).</p>
+  </div>
+</section>
+
+<section class="sec pitch" aria-labelledby="h-pitch">
+  <div class="wrap grid">
+    <h2 id="h-pitch">Nie wiesz, jakie kwiaty wybrać? <span class="it">To normalne.</span></h2>
+    <ol>
+      <li><b>01</b><span>Zamiast zgadywania: cztery proste pytania<small>Pytamy o osobę, okazję, nastrój i budżet.</small></span></li>
+      <li><b>02</b><span>Zamiast setek zdjęć: jeden trafiony bukiet<small>Podgląd pojawia się już po pierwszej odpowiedzi.</small></span></li>
+      <li><b>03</b><span>Zamiast pustego bileciku: gotowa podpowiedź<small>Zdanie na kartkę, które możesz zmienić.</small></span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec quiz" id="kreator" aria-labelledby="h-quiz">
+  <div class="wrap">
+    <p class="label">Kreator bukietu</p>
+    <h2 id="h-quiz">Znajdźmy bukiet w <span style="font-style:italic">dwie minuty</span></h2>
+    <div class="qgrid">
+      <form class="qcard" onsubmit="return false">
+        <div class="qtop"><span class="label">Pytanie 1 z 4</span><span class="n">1 / 4</span></div>
+        <div class="bar" aria-hidden="true"><i></i></div>
+        <fieldset>
+          <legend>Dla kogo są kwiaty?</legend>
+          <label class="opt"><input type="radio" name="q1" value="0" checked><span>Dla partnerki lub partnera</span></label>
+          <label class="opt"><input type="radio" name="q1" value="1"><span>Dla mamy lub babci</span></label>
+          <label class="opt"><input type="radio" name="q1" value="2"><span>Dla bliskiej przyjaciółki</span></label>
+          <label class="opt"><input type="radio" name="q1" value="3"><span>W ramach podziękowania</span></label>
+        </fieldset>
+        <div class="qfoot"><span>Dalej: okazja, nastrój, budżet</span><button class="btn" type="button">Dalej</button></div>
+      </form>
+      <aside class="prev" id="prev" aria-live="polite" aria-label="Podgląd rekomendacji">
+        <p class="label" style="color:rgba(244,239,230,.72)">Na razie najlepiej pasuje</p>
+        <div class="ph" style="margin-top:14px"><img id="pimg" src="../../../assets/photos/web/bouquet-red-roses.webp" width="1050" height="1400" alt="Czerwone róże w koralowym papierze"></div>
+        <div class="row"><h3 id="pname">Czerwona Nitka</h3><span class="pp" id="pprice">od 279 zł</span></div>
+        <p id="pdesc">Czerwone róże w koralowym papierze. Wprost i bez pomyłki.</p>
+        <p class="note">Podpowiedź na bilecik: „Dobrze, że jesteś.”</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="okazje" aria-labelledby="h-occ">
+  <div class="wrap">
+    <div class="head">
+      <div><p class="label">Dopasowane do chwili</p><h2 id="h-occ">Bukiety na każdą <span class="it">okazję</span></h2></div>
+      <p>Każde spotkanie ma inny nastrój. Wybierz okazję, a pokażemy trzy bukiety.</p>
+    </div>
+    <ul class="occ">
+      <li><a href="#kreator"><div class="tx"><h3>Urodziny</h3><p>Jasne kolory i lekkość.</p></div><img src="../../../assets/photos/crops/occasion-birthday-gerbera-700x933.webp" width="700" height="933" loading="lazy" alt="Różowe gerbery i kwiaty obok pustej kartki"><span class="ar" aria-hidden="true">→</span></a></li>
+      <li><a href="#kreator"><div class="tx"><h3>Rocznica</h3><p>Spokojnie i z klasą.</p></div><img src="../../../assets/photos/crops/occasion-anniversary-hands-700x933.webp" width="700" height="933" loading="lazy" alt="Dłonie z obrączką trzymające bukiet"><span class="ar" aria-hidden="true">→</span></a></li>
+      <li><a href="#kreator"><div class="tx"><h3>Randka</h3><p>Lekki bukiet do niesienia.</p></div><img src="../../../assets/photos/crops/occasion-date-handover-700x933.webp" width="700" height="933" loading="lazy" alt="Przekazywanie pomarańczowych gerber w ciepłym świetle"><span class="ar" aria-hidden="true">→</span></a></li>
+      <li><a href="#kreator"><div class="tx"><h3>Podziękowanie</h3><p>Ciepło i wdzięczność.</p></div><img src="../../../assets/photos/crops/occasion-thanks-carnations-700x933.webp" width="700" height="933" loading="lazy" alt="Czerwone goździki trzymane przy drewnianych drzwiach"><span class="ar" aria-hidden="true">→</span></a></li>
+      <li><a href="#kreator"><div class="tx"><h3>Bez okazji</h3><p>Bo czwartek też się nadaje.</p></div><img src="../../../assets/photos/crops/occasion-none-gypsophila-700x933.webp" width="700" height="933" loading="lazy" alt="Dłoń z bukietem białych i żółtych kwiatów"><span class="ar" aria-hidden="true">→</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec pr" aria-labelledby="h-pr">
+  <div class="wrap">
+    <div class="head"><div><p class="label">Nasze zasady</p><h2 id="h-pr">Kwiaty bez sztuczności, plastiku i <span class="it">szablonów</span></h2></div></div>
+    <div class="prg">
+      <div><h3>Świeże, nie z magazynu</h3><p>Układamy bukiety na zamówienie, z kwiatów dostępnych w danym tygodniu.</p></div>
+      <div><h3>Z lokalnych upraw, kiedy się da</h3><p>Sezon decyduje o tym, co trafia do bukietu. Podajemy, co jest w środku.</p></div>
+      <div><h3>Papier zamiast celofanu</h3><p>Naturalny papier i sznurek. Bez folii i błyszczących dodatków.</p></div>
+      <div><h3>Bilecik, który coś mówi</h3><p>Proponujemy zdanie na kartkę. Możesz je zmienić albo napisać własne.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec steps" id="jak" aria-labelledby="h-st">
+  <div class="wrap grid">
+    <div>
+      <p class="label">Rzemiosło i dostawa</p>
+      <h2 id="h-st" style="font-size:clamp(34px,4.6vw,60px);line-height:1.06;margin:12px 0 32px">Z pracowni do Twoich <span class="it">rąk</span></h2>
+      <ol class="st">
+        <li><b>1.</b><div><h3>Ty opowiadasz.</h3><p>Cztery pytania o osobę, okazję, nastrój i budżet. Nie musisz znać nazw kwiatów.</p></div></li>
+        <li><b>2.</b><div><h3>My dobieramy.</h3><p>Reguły dopasowują odpowiedzi do bukietów z kolekcji i pokazują wynik od razu.</p></div></li>
+        <li><b>3.</b><div><h3>Wiążemy ręcznie.</h3><p>Florystka układa bukiet i pakuje go w papier, razem z Twoim bilecikiem.</p></div></li>
+        <li><b>4.</b><div><h3>Dostarczamy.</h3><p>Kurier doręcza bukiet w wybranym terminie (w demie: przykładowy czas).</p></div></li>
+      </ol>
+    </div>
+    <figure>
+      <img src="../../../assets/photos/web/process-wrapping.webp" width="1050" height="1573" loading="lazy" alt="Dwie kobiety pakujące bukiet w kwiaciarni">
+      <figcaption><span>Pracownia</span><span>Ręczne wiązanie</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="sec rev" id="opinie" aria-labelledby="h-rev">
+  <div class="wrap">
+    <p class="label" id="h-rev">Przykładowe opinie</p>
+    <blockquote>„Nie wiedziałem, co kupić. Cztery pytania i od razu wiedziałem, który bukiet wybrać.”<cite>Jan K. · opinia przykładowa</cite></blockquote>
+    <div class="two">
+      <div><p>„Podpowiedź na bilecik była dokładnie tym, czego szukałam.”</p><cite style="display:block;margin-top:12px;font:500 13px/18px var(--sans);letter-spacing:.1em;text-transform:uppercase;font-style:normal;color:var(--mid)">Aleksandra M. · opinia przykładowa</cite></div>
+      <div><p>„Bukiet był dokładnie taki jak na zdjęciu. Wygodnie i bez zgadywania.”</p><cite style="display:block;margin-top:12px;font:500 13px/18px var(--sans);letter-spacing:.1em;text-transform:uppercase;font-style:normal;color:var(--mid)">Michał W. · opinia przykładowa</cite></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec final" aria-labelledby="h-fin">
+  <div class="wrap">
+    <p class="label">Dobrana · Warszawa</p>
+    <h2 id="h-fin">Znajdźmy bukiet dla Twojej osoby.</h2>
+    <p>Odpowiedz na cztery proste pytania. Dobierzemy kompozycję pasującą do nastroju.</p>
+    <a class="btn" href="#kreator">Pomóż mi wybrać bukiet</a>
+  </div>
+</section>
+</main>
+
+<footer id="faq">
+  <div class="wrap">
+    <div class="g">
+      <div><a class="logo" href="#">Dobrana</a><p style="margin-top:12px;max-width:34ch">Fikcyjna kwiaciarnia z dostawą, projekt demonstracyjny.</p></div>
+      <div><h4>Godziny</h4><p>Pn–Pt: przykładowe godziny<br>Sob: przykładowe godziny</p></div>
+      <div><h4>Informacje</h4><ul><li><a href="#">Dostawa i strefy</a></li><li><a href="#">FAQ</a></li><li><a href="#">Polityka prywatności</a></li></ul></div>
+    </div>
+    <p class="demo">Strona demonstracyjna. Nazwy, ceny, opinie i dane kontaktowe są przykładowe. Zdjęcia: Pexels (patrz docs/CREDITS.md).</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var base='../../../assets/photos/web/';
+  var data=[
+    {img:'bouquet-red-roses.webp',alt:'Czerwone róże w koralowym papierze',n:'Czerwona Nitka',p:'od 279 zł',d:'Czerwone róże w koralowym papierze. Wprost i bez pomyłki.',t:'Dobrze, że jesteś.'},
+    {img:'bouquet-peony-white-wrap.webp',alt:'Różowe piwonie w białym papierze',n:'Biała Karta',p:'od 159 zł',d:'Piwonie w czystym, białym papierze. Ciepło i wdzięczność.',t:'Dziękuję za wszystko.'},
+    {img:'bouquet-pink-wrap.webp',alt:'Kolorowy bukiet w różowym papierze',n:'Różowy Wiatr',p:'od 219 zł',d:'Mieszanka kwiatów w różowym papierze. Radość i wsparcie.',t:'Cieszę się, że Cię mam.'},
+    {img:'bouquet-brown-paper.webp',alt:'Bukiet w brązowym papierze',n:'Ciepły Papier',p:'od 189 zł',d:'Chryzantemy i gerbery w papierze pakowym. Elegancko i z szacunkiem.',t:'Dziękuję za dobrą współpracę.'}
+  ];
+  var prev=document.getElementById('prev'),img=document.getElementById('pimg');
+  document.querySelectorAll('input[name=q1]').forEach(function(r){
+    r.addEventListener('change',function(){
+      var d=data[+r.value];
+      prev.classList.add('swap');
+      setTimeout(function(){
+        img.src=base+d.img;img.alt=d.alt;
+        document.getElementById('pname').textContent=d.n;
+        document.getElementById('pprice').textContent=d.p;
+        document.getElementById('pdesc').textContent=d.d;
+        prev.querySelector('.note').textContent='Podpowiedź na bilecik: „'+d.t+'”';
+        prev.classList.remove('swap');
+      },window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:250);
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -2,13 +2,13 @@
 
 > Prowadzony przez `/run-flow`. Źródło prawdy o postępie; nowa sesja wznawia od tego pliku (`/run-flow K1`).
 
-- Aktualny etap: **3 gotowy: 3 warianty w Stitchu; czeka BRAMKA 1 (wybór autora)**; podsumowanie i rekomendacja: `docs/variants/README.md`
+- Aktualny etap: **3 gotowy: 3 warianty + hybryda (Stitch i makieta lokalna); czeka BRAMKA 1 (zatwierdzenie hybrydy przez autora)**; `docs/variants/README.md`, `docs/variants/hybrid/`
 - Ostatnia aktualizacja: 2026-10-29
 
 ## Bramki (decyzje autora)
 | Bramka | Stan | Data | Decyzja / uwagi |
 |---|---|---|---|
-| 1 Kierunek (warianty) | **czeka na autora** | | wybór: V1 Rozmowa / V2 Quiz od razu (rekomendacja) / V3 Magazyn; plus decyzja o nagłówku |
+| 1 Kierunek (warianty) | **czeka na autora** | 2026-10-29 | autor wskazał elementy z V1, V2 i V3 do hybrydy (mapa w `docs/variants/README.md`); hybryda złożona lokalnie i w Stitchu; do zatwierdzenia + decyzja o nagłówku |
 | 2 Makiety + ADR | oczekuje | | |
 | 3 Jakość (audyt, test 3 s, ręczny element) | oczekuje | | |
 | 4 Publikacja | oczekuje | | |
