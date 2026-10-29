@@ -32,6 +32,13 @@ a{color:inherit}
 .link{display:inline-flex;align-items:center;min-height:48px;font:500 15px/20px var(--sans);text-decoration:underline;text-underline-offset:6px;text-decoration-color:rgba(31,58,46,.4)}
 .sec{padding-block:72px}
 @media (min-width:1024px){.sec{padding-block:112px}}
+/* Zróżnicowany rytm sekcji (slop-audit P2): gęstsze zasady i pitch, przestronniejszy kreator i zakończenie. */
+.pitch{padding-block:56px}
+.pr{padding-block:56px 64px}
+.quiz{padding-block:88px}
+.rev{padding-block:64px}
+.final{padding-block:104px}
+@media (min-width:1024px){.pitch{padding-block:88px}.pr{padding-block:88px 80px}.quiz{padding-block:136px}.rev{padding-block:96px}.final{padding-block:168px}}
 .head{display:grid;gap:12px;margin-bottom:40px}
 .head .label{display:block;margin-bottom:10px}
 .head h2{font-size:clamp(32px,4.2vw,56px);line-height:1.06}
@@ -233,3 +240,5 @@ footer a:hover{color:var(--ink)}
 .hero picture img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:2px}
 .steps picture img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:2px}
 .prev .ph img{width:100%;height:100%;object-fit:cover}
+
+.quiz .it,.final .it{color:inherit}

@@ -67,7 +67,7 @@ const steps = [
   <section class="sec" id="bukiety" aria-labelledby="h-bq">
     <div class="wrap">
       <div class="head">
-        <div><p class="label">Najczęściej wybierane</p><h2 id="h-bq">Bukiety układane <span class="it">rano</span></h2></div>
+        <div><p class="label">Najczęściej wybierane</p><h2 id="h-bq">Bukiety układane rano</h2></div>
         <p>Mała kolekcja zamiast katalogu. Każdy bukiet można zamówić jednym kliknięciem.</p>
       </div>
       <div class="bq">
@@ -101,11 +101,11 @@ const steps = [
 
   <section class="sec pitch" aria-labelledby="h-pitch">
     <div class="wrap grid">
-      <h2 id="h-pitch">Nie wiesz, jakie kwiaty wybrać? <span class="it">To normalne.</span></h2>
+      <h2 id="h-pitch">Nie wiesz, jakie kwiaty wybrać? To normalne.</h2>
       <ol>
-        <li><b>01</b><span>Zamiast zgadywania: cztery proste pytania<small>Pytamy o osobę, okazję, nastrój i budżet.</small></span></li>
-        <li><b>02</b><span>Zamiast setek zdjęć: jeden trafiony bukiet<small>Podgląd pojawia się już po pierwszej odpowiedzi.</small></span></li>
-        <li><b>03</b><span>Zamiast pustego bileciku: gotowa podpowiedź<small>Zdanie na kartkę, które możesz zmienić.</small></span></li>
+        <li><b>01</b><span>Cztery pytania, jedna minuta<small>Dla kogo, jaka okazja, jaki nastrój i ile chcesz wydać.</small></span></li>
+        <li><b>02</b><span>Bukiet dopasowany do osoby, nie do katalogu<small>Najlepszy wybór widzisz już po pierwszej odpowiedzi.</small></span></li>
+        <li><b>03</b><span>Zdanie na bilecik do poprawienia<small>Proponujemy tekst, a Ty zmieniasz go albo piszesz własny.</small></span></li>
       </ol>
     </div>
   </section>
@@ -113,7 +113,7 @@ const steps = [
   <section class="sec quiz" id="kreator" aria-labelledby="h-quiz" data-whatsapp={shop.whatsapp}>
     <div class="wrap">
       <p class="label">Kreator bukietu</p>
-      <h2 id="h-quiz">Znajdźmy bukiet w <span style="font-style:italic">dwie minuty</span></h2>
+      <h2 id="h-quiz">Znajdźmy bukiet w <span class="it">dwie minuty</span></h2>
       <div class="qgrid">
         <div class="qcard" id="qcard">
           <span class="chip" id="chip"><span id="chipt"></span><button type="button" id="chipx" aria-label="Usuń wybraną okazję">×</button></span>
@@ -140,7 +140,7 @@ const steps = [
   <section class="sec" id="okazje" aria-labelledby="h-occ">
     <div class="wrap">
       <div class="head">
-        <div><p class="label">Dopasowane do chwili</p><h2 id="h-occ">Bukiety na każdą <span class="it">okazję</span></h2></div>
+        <div><p class="label">Dopasowane do chwili</p><h2 id="h-occ">Bukiety na każdą okazję</h2></div>
         <p>Każde spotkanie ma inny nastrój. Wybierz okazję, a pokażemy bukiety, które do niej pasują.</p>
       </div>
       <ul class="occ">
@@ -161,7 +161,7 @@ const steps = [
 
   <section class="sec pr" aria-labelledby="h-pr">
     <div class="wrap">
-      <div class="head"><div><p class="label">Nasze zasady</p><h2 id="h-pr">Kwiaty bez sztuczności, plastiku i <span class="it">szablonów</span></h2></div></div>
+      <div class="head"><div><p class="label">Nasze zasady</p><h2 id="h-pr">Kwiaty bez sztuczności, plastiku i szablonów</h2></div></div>
       <div class="prg">{principles.map(([h, p]) => <div><h3>{h}</h3><p>{p}</p></div>)}</div>
     </div>
   </section>
@@ -170,7 +170,7 @@ const steps = [
     <div class="wrap grid">
       <div>
         <p class="label">Rzemiosło i dostawa</p>
-        <h2 id="h-st" style="font-size:clamp(34px,4.6vw,60px);line-height:1.06;margin:12px 0 32px">Z pracowni do Twoich <span class="it">rąk</span></h2>
+        <h2 id="h-st" style="font-size:clamp(34px,4.6vw,60px);line-height:1.06;margin:12px 0 32px">Z pracowni do Twoich rąk</h2>
         <ol class="st">
           {steps.map(([h, p], i) => <li><b>{i + 1}.</b><div><h3>{h}</h3><p>{p}</p></div></li>)}
         </ol>
