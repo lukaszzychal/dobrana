@@ -4,7 +4,7 @@ import nLatin from "../assets/fonts/newsreader-latin.woff2?url";
 import nExt from "../assets/fonts/newsreader-ext.woff2?url";
 import hLatin from "../assets/fonts/hanken-latin.woff2?url";
 import hExt from "../assets/fonts/hanken-ext.woff2?url";
-import { allowIndexing, shop, shopJsonLd, siteUrl } from "../config";
+import { allowIndexing, hubUrl, shop, shopJsonLd, siteUrl } from "../config";
 
 interface Props {
   title: string;
@@ -87,6 +87,7 @@ const canonical = new URL(path, siteUrl).toString();
               <li><a href="/#kreator">Kreator bukietu</a></li>
               <li><a href="/#faq">FAQ</a></li>
               <li><a href="/polityka-prywatnosci/">Polityka prywatności</a></li>
+              <li><a href={hubUrl}>Wszystkie etapy projektu Dobrana</a></li>
             </ul>
           </div>
         </div>

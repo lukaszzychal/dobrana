@@ -52,3 +52,6 @@ Domena własna dodana: https://dobrana-kwiaciarnia.lukaszzychal.dev (CNAME + dom
 
 ## 2026-10-29: bramka 3 zatwierdzona przez autora
 Autor zatwierdził: sprawdzenie na telefonie, test 3 sekund, wagi i tagi dopasowania (8 bukietów, ADR 0002) oraz „jeden ręczny element”. Następny etap: 8 (pakowanie, retro) i decyzja o publikacji (bramka 4, push i wdrożenie tylko z wyraźną zgodą).
+
+## 2026-11-04: nazwy i hub
+K1 przeniesione na `https://dobrana-wizytowka.lukaszzychal.dev/` (stary `dobrana-kwiaciarnia` usunięty), hub `https://dobrana.lukaszzychal.dev/` wdrożony (`projects/kwiaciarnia/hub`). Link K1 -> hub w stopce, hub -> K1 w etapie 01. Zostaje: karta `dobrana` w `data/business-demos.ts` na stronie autora (demoUrl = hub), iPhone 16 Pro i Android w testach mobilnych.

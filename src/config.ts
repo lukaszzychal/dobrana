@@ -1,5 +1,6 @@
 // Dane fikcyjnej kwiaciarni (demo). Żadnych prawdziwych firm, adresów, opinii ani numerów.
 export const allowIndexing = process.env.ALLOW_INDEXING === "true";
+export const hubUrl = "https://dobrana.lukaszzychal.dev/";
 export const siteUrl = process.env.SITE_URL ?? "https://dobrana.example.dev";
 
 export const shop = {

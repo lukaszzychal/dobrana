@@ -37,5 +37,5 @@ check-template:
 # Wdrożenie na Cloudflare Pages (RĘCZNIE, po `npx wrangler login`; agent nie uruchamia tego bez zgody autora). Patrz docs/DEPLOY.md.
 # Produkcyjny build demo: indeksowanie WYŁĄCZONE (noindex).
 deploy:
-	ALLOW_INDEXING=false SITE_URL=https://dobrana-kwiaciarnia.lukaszzychal.dev npm run build
-	npx wrangler pages deploy dist --project-name dobrana-kwiaciarnia --branch main
+	ALLOW_INDEXING=false SITE_URL=https://dobrana-wizytowka.lukaszzychal.dev npm run build
+	npx wrangler pages deploy dist --project-name dobrana-wizytowka --branch main

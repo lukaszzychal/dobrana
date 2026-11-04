@@ -1,0 +1,39 @@
+---
+import Base from "../layouts/Base.astro";
+import { authorUrl, stages, text } from "../content";
+---
+<Base title={text.title} description={text.description}>
+  <div class="demo-bar">{text.banner}</div>
+  <main id="tresc">
+    <section class="hero wrap">
+      <p class="label">Dobrana</p>
+      <h1>Od wizytówki <span class="it">do SaaS</span></h1>
+      <p class="lead">Jedna fikcyjna kwiaciarnia rośnie z etapu na etap. Za każdym razem inna technologia, ten sam cel: strona, która działa i da się ją utrzymać.</p>
+    </section>
+    <section class="wrap stages" aria-labelledby="h-st">
+      <h2 id="h-st">Cztery etapy</h2>
+      <p class="sub">Pierwszy etap jest gotowy i można go obejrzeć. Pozostałe są w planie, więc bez linków.</p>
+      <ol>
+        {stages.map((s) => (
+          <li class={s.status}>
+            <span class="n">{s.n}</span>
+            <div>
+              <h3>{s.title}</h3>
+              <p class="stack">{s.stack}</p>
+              <p>{s.text}</p>
+              {s.href ? <a class="btn" href={s.href}>Zobacz wizytówkę</a> : null}
+            </div>
+            <span class="badge">{s.status === "live" ? "Gotowe" : "W planie"}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+    <section class="wrap about" aria-labelledby="h-ab">
+      <h2 id="h-ab">Co to jest</h2>
+      <p>To demonstracje moich umiejętności na wymyślonej firmie. Nie są to realizacje dla klientów, a dane (adres, telefon, ceny) są przykładowe.</p>
+      <p>Prawdziwe zrealizowane prace znajdziesz na stronie autora, w sekcji „Projekty”.</p>
+      <p><a href={authorUrl}>Strona autora: lukaszzychal.dev</a></p>
+    </section>
+  </main>
+  <footer class="wrap"><p>Strona nie zbiera danych i nie używa cookies. Indeksowanie wyłączone.</p></footer>
+</Base>

@@ -89,3 +89,8 @@ test("nawigacja: menu mobilne, prawdziwa sekcja FAQ i brak martwych kotwic", () 
   assert.doesNotMatch(text, /jednym kliknięciem/);
   assert.doesNotMatch(text, /Zamiast zgadywania/);
 });
+
+test("stopka: link do huba projektu Dobrana", () => {
+  const html = read("dist/index.html");
+  assert.match(html, /href="https:\/\/dobrana\.lukaszzychal\.dev\/"[^>]*>Wszystkie etapy projektu Dobrana</);
+});
