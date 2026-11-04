@@ -60,3 +60,9 @@ K1 przeniesione na `https://dobrana-wizytowka.lukaszzychal.dev/` (stary `dobrana
 - iPhone SE i iPhone 16 Pro (Safari, Maestro, `tests/mobile/kreator-ios.yaml` i `kreator-ios-duzy.yaml`): pełny przepływ kreatora przechodzi.
 - Znaleziony i naprawiony problem: na 16 Pro piąta opcja kroku „nastrój” była całkowicie schowana pod przyklejonym paskiem „Wstecz / Dalej”. Krótkie opcje (<= 16 znaków) są teraz w dwóch kolumnach na telefonach; etykiety budżetu mają twardą spację przed „zł”.
 - Android: emulator `Medium_Phone_API_35` nie startuje (`No initial system image for this configuration!`, brak kompletnego obrazu systemu arm64). Wymaga pobrania obrazu (kilka GB) przez `sdkmanager`; niewykonane bez zgody autora.
+
+## 2026-11-04 (wieczór): Android
+- Obraz systemu `android-35 google_apis_playstore arm64-v8a` był niekompletny (brak `system.img` i innych); usunięty i pobrany od nowa (`sdkmanager`). Emulator `Medium_Phone_API_35` startuje, ma Chrome.
+- K1 wdrożony z poprawką dwóch kolumn (200, `noindex`).
+- Przepływ `tests/mobile/kreator-android.yaml` (Chrome, adres na żywo, obsługa ekranów startowych Chrome: „Use without an account”, „Got it”): przechodzi kroki 1-2 (hero, „Dla kogo”, „Jaka to okazja”); krok 3 przerwany, bo Chrome zaznaczył tekst przycisku „Dalej” (pasek Copy/Share). Dodano `user-select:none` na `.btn`, `.opt span` i `.qnav button`; **wymaga wdrożenia i ponownego uruchomienia testu Androida**.
+- Obserwacja: dwie kolumny działają też w kroku „okazja” (etykiety krótkie), na Androidzie wyglądają dobrze.

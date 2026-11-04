@@ -1,0 +1,50 @@
+# Przepływ kreatora w Chrome na emulatorze Androida (adres na żywo, bez lokalnego serwera).
+# Uruchom: maestro test tests/mobile/kreator-android.yaml (emulator Medium_Phone_API_35 musi działać)
+appId: com.android.chrome
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      visible: "Accept & continue"
+    commands:
+      - tapOn: "Accept & continue"
+- runFlow:
+    when:
+      visible: "Use without an account"
+    commands:
+      - tapOn: "Use without an account"
+- runFlow:
+    when:
+      visible: "No thanks"
+    commands:
+      - tapOn: "No thanks"
+- runFlow:
+    when:
+      visible: "Got it"
+    commands:
+      - tapOn: "Got it"
+- openLink: https://dobrana-wizytowka.pages.dev/
+- assertVisible: "Pomóż mi wybrać bukiet"
+- takeScreenshot: android-hero
+- tapOn: "Pomóż mi wybrać"
+- assertVisible: "Dla kogo są kwiaty?"
+- tapOn: "Dla mamy lub babci"
+- waitForAnimationToEnd
+- tapOn: "Dalej"
+- assertVisible: "Jaka to okazja?"
+- tapOn: "Urodziny"
+- waitForAnimationToEnd
+- tapOn: "Dalej"
+- assertVisible: "Jaki nastrój ma mieć bukiet?"
+- takeScreenshot: android-nastroj
+- tapOn: "Radosny"
+- waitForAnimationToEnd
+- tapOn: "Dalej"
+- assertVisible: "Ile chcesz wydać?"
+- tapOn: "Do 180.zł"
+- waitForAnimationToEnd
+- tapOn: "Pokaż bukiet"
+- waitForAnimationToEnd
+- assertVisible: ".* · od [0-9]+ zł"
+- takeScreenshot: android-wynik

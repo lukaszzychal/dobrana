@@ -305,3 +305,6 @@ footer a:hover{color:var(--ink)}
   .opts.short .opt span{gap:8px;padding:10px 12px;font-size:16px;line-height:22px;overflow-wrap:anywhere}
   .opts.short .opt span::after{width:16px;height:16px}
 }
+
+/* przyciski i opcje kreatora: dotknięcie nie zaznacza tekstu (Chrome na Androidzie pokazywał pasek Copy/Share) */
+.btn,.opt span,.qnav button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
