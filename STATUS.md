@@ -55,3 +55,8 @@ Autor zatwierdził: sprawdzenie na telefonie, test 3 sekund, wagi i tagi dopasow
 
 ## 2026-11-04: nazwy i hub
 K1 przeniesione na `https://dobrana-wizytowka.lukaszzychal.dev/` (stary `dobrana-kwiaciarnia` usunięty), hub `https://dobrana.lukaszzychal.dev/` wdrożony (`projects/kwiaciarnia/hub`). Link K1 -> hub w stopce, hub -> K1 w etapie 01. Zostaje: karta `dobrana` w `data/business-demos.ts` na stronie autora (demoUrl = hub), iPhone 16 Pro i Android w testach mobilnych.
+
+## 2026-11-04: testy mobilne domknięte (iOS), Android niewykonalny lokalnie
+- iPhone SE i iPhone 16 Pro (Safari, Maestro, `tests/mobile/kreator-ios.yaml` i `kreator-ios-duzy.yaml`): pełny przepływ kreatora przechodzi.
+- Znaleziony i naprawiony problem: na 16 Pro piąta opcja kroku „nastrój” była całkowicie schowana pod przyklejonym paskiem „Wstecz / Dalej”. Krótkie opcje (<= 16 znaków) są teraz w dwóch kolumnach na telefonach; etykiety budżetu mają twardą spację przed „zł”.
+- Android: emulator `Medium_Phone_API_35` nie startuje (`No initial system image for this configuration!`, brak kompletnego obrazu systemu arm64). Wymaga pobrania obrazu (kilka GB) przez `sdkmanager`; niewykonane bez zgody autora.

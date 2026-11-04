@@ -48,9 +48,9 @@ export const STEPS: readonly Step[] = [
     key: "budget",
     question: "Ile chcesz wydać?",
     options: [
-      { value: "low", label: "Do 180 zł" },
-      { value: "mid", label: "180–250 zł" },
-      { value: "high", label: "Powyżej 250 zł" },
+      { value: "low", label: "Do 180 zł" },
+      { value: "mid", label: "180–250 zł" },
+      { value: "high", label: "Powyżej 250 zł" },
     ],
   },
 ];

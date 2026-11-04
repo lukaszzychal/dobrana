@@ -1,0 +1,31 @@
+# Przepływ kreatora na dużym iPhonie (16 Pro): wszystkie opcje mieszczą się na ekranie, bez przewijania.
+# Uruchom: npm run preview -- --host 127.0.0.1 --port 4398, potem maestro --device <UDID> test tests/mobile/kreator-ios-duzy.yaml
+appId: com.apple.mobilesafari
+---
+- launchApp
+- openLink: http://127.0.0.1:4398/
+- assertVisible: "Nie musisz znać się na kwiatach.*"
+- tapOn: "Pomóż mi wybrać"
+- assertVisible: "Dla kogo są kwiaty?"
+- tapOn: "Dla mamy lub babci"
+- waitForAnimationToEnd
+- tapOn: "Dalej"
+- assertVisible: "Jaka to okazja?"
+- tapOn: "Urodziny"
+- waitForAnimationToEnd
+- tapOn: "Dalej"
+- assertVisible: "Jaki nastrój ma mieć bukiet?"
+- scrollUntilVisible:
+    element: "Radosny"
+- tapOn: "Radosny"
+- waitForAnimationToEnd
+- tapOn: "Dalej"
+- assertVisible: "Ile chcesz wydać?"
+- waitForAnimationToEnd
+- tapOn: "Do 180.zł"
+- waitForAnimationToEnd
+- takeScreenshot: pro-budzet-zaznaczony
+- tapOn: "Pokaż bukiet"
+- waitForAnimationToEnd
+- assertVisible: ".* · od [0-9]+ zł"
+- takeScreenshot: pro-wynik

@@ -27,7 +27,7 @@ appId: com.apple.mobilesafari
 - assertVisible: "Ile chcesz wydać?"
 - takeScreenshot: 03a-przed-budzetem
 - waitForAnimationToEnd
-- tapOn: "Powyżej 250 zł"
+- tapOn: "Powyżej 250.zł"
 - waitForAnimationToEnd
 - takeScreenshot: 03-budzet
 - tapOn: "Pokaż bukiet"

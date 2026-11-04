@@ -55,10 +55,11 @@ if (section) {
       `<div class="qtop"><span class="label">Pytanie ${n} z ${total}</span></div>` +
       `<div class="bar" aria-hidden="true"><i style="width:${(n / total) * 100}%"></i></div>` +
       `<form><fieldset><legend tabindex="-1" id="leg">${step.question}</legend>` +
+      `<div class="opts${step.options.every((o) => o.label.length <= 16) ? " short" : ""}">` +
       step.options
         .map((o) => `<label class="opt"><input type="radio" name="${step.key}" value="${o.value}"><span>${o.label}</span></label>`)
         .join("") +
-      `</fieldset><div class="qnav"><button class="btn ghost" type="button" id="back"${n === 1 ? " disabled" : ""}>Wstecz</button>` +
+      `</div></fieldset><div class="qnav"><button class="btn ghost" type="button" id="back"${n === 1 ? " disabled" : ""}>Wstecz</button>` +
       `<button class="btn" type="button" id="next" disabled>${left.length === 1 ? "Pokaż bukiet" : "Dalej"}</button></div></form>`;
 
     body.querySelector("form")!.addEventListener("submit", (e) => e.preventDefault());

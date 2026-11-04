@@ -298,3 +298,10 @@ footer a:hover{color:var(--ink)}
 }
 
 .res h3{scroll-margin-top:112px}
+
+/* telefon: krótkie opcje w dwóch kolumnach, żeby wszystkie były widoczne nad przyklejonym paskiem */
+@media (max-width:639px){
+  .opts.short{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
+  .opts.short .opt span{gap:8px;padding:10px 12px;font-size:16px;line-height:22px;overflow-wrap:anywhere}
+  .opts.short .opt span::after{width:16px;height:16px}
+}
