@@ -66,3 +66,4 @@ K1 przeniesione na `https://dobrana-wizytowka.lukaszzychal.dev/` (stary `dobrana
 - K1 wdrożony z poprawką dwóch kolumn (200, `noindex`).
 - Przepływ `tests/mobile/kreator-android.yaml` (Chrome, adres na żywo, obsługa ekranów startowych Chrome: „Use without an account”, „Got it”): przechodzi kroki 1-2 (hero, „Dla kogo”, „Jaka to okazja”); krok 3 przerwany, bo Chrome zaznaczył tekst przycisku „Dalej” (pasek Copy/Share). Dodano `user-select:none` na `.btn`, `.opt span` i `.qnav button`; **wymaga wdrożenia i ponownego uruchomienia testu Androida**.
 - Obserwacja: dwie kolumny działają też w kroku „okazja” (etykiety krótkie), na Androidzie wyglądają dobrze.
+- **2026-11-04: Android domknięty.** K1 z `user-select:none` wdrożony (200); `tests/mobile/kreator-android.yaml` (Chrome, emulator `Medium_Phone_API_35`, adres na żywo) przechodzi cały przepływ do wyniku. Testy mobilne: iPhone SE, iPhone 16 Pro i Android: wszystkie zielone.

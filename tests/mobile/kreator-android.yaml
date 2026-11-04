@@ -2,8 +2,7 @@
 # Uruchom: maestro test tests/mobile/kreator-android.yaml (emulator Medium_Phone_API_35 musi działać)
 appId: com.android.chrome
 ---
-- launchApp:
-    clearState: true
+- launchApp
 - runFlow:
     when:
       visible: "Accept & continue"
@@ -25,6 +24,22 @@ appId: com.android.chrome
     commands:
       - tapOn: "Got it"
 - openLink: https://dobrana-wizytowka.pages.dev/
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "Use without an account"
+    commands:
+      - tapOn: "Use without an account"
+- runFlow:
+    when:
+      visible: "Got it"
+    commands:
+      - tapOn: "Got it"
+- runFlow:
+    when:
+      visible: "No thanks"
+    commands:
+      - tapOn: "No thanks"
 - assertVisible: "Pomóż mi wybrać bukiet"
 - takeScreenshot: android-hero
 - tapOn: "Pomóż mi wybrać"
