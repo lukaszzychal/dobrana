@@ -1,0 +1,43 @@
+---
+import { dict, paths, type Lang } from "../content";
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = dict[lang];
+---
+<div class="demo-bar">{t.banner}</div>
+<nav class="lang wrap" aria-label={t.langNav}>
+  <a href={paths.pl} lang="pl" aria-current={lang === "pl" ? "page" : undefined}>PL</a>
+  <span aria-hidden="true">/</span>
+  <a href={paths.en} lang="en" aria-current={lang === "en" ? "page" : undefined}>EN</a>
+</nav>
+<main id="tresc">
+  <section class="hero wrap">
+    <p class="label">{t.eyebrow}</p>
+    <h1>{t.h1[0]}<span class="it">{t.h1[1]}</span></h1>
+    <p class="lead">{t.lead}</p>
+  </section>
+  <section class="wrap stages" aria-labelledby="h-st">
+    <h2 id="h-st">{t.stagesTitle}</h2>
+    <p class="sub">{t.stagesLead}</p>
+    <ol>
+      {t.stages.map((s) => (
+        <li class={s.status}>
+          <span class="n">{s.n}</span>
+          <div>
+            <h3>{s.title}</h3>
+            <p class="stack">{s.stack}</p>
+            <p>{s.text}</p>
+            {s.href ? <a class="btn" href={s.href}>{t.open}</a> : null}
+          </div>
+          <span class="badge">{s.status === "live" ? t.live : t.planned}</span>
+        </li>
+      ))}
+    </ol>
+  </section>
+  <section class="wrap about" aria-labelledby="h-ab">
+    <h2 id="h-ab">{t.aboutTitle}</h2>
+    {t.about.map((p) => <p>{p}</p>)}
+    <p><a href={t.authorUrl}>{t.authorLink}</a></p>
+  </section>
+</main>
+<footer class="wrap"><p>{t.footer}</p></footer>

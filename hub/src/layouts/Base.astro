@@ -1,12 +1,13 @@
 ---
 import "../styles/global.css";
-import { siteUrl } from "../content";
-interface Props { title: string; description: string }
-const { title, description } = Astro.props;
+import { dict, paths, siteUrl, type Lang } from "../content";
+interface Props { title: string; description: string; lang?: Lang; showSwitch?: boolean }
+const { title, description, lang = "pl", showSwitch = false } = Astro.props;
+const t = dict[lang];
 const canonical = new URL(Astro.url.pathname, siteUrl).toString();
 ---
 <!doctype html>
-<html lang="pl">
+<html lang={t.htmlLang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -14,10 +15,12 @@ const canonical = new URL(Astro.url.pathname, siteUrl).toString();
     <meta name="description" content={description} />
     <meta name="robots" content="noindex, nofollow" />
     <link rel="canonical" href={canonical} />
+    {showSwitch && <link rel="alternate" hreflang="pl" href={new URL(paths.pl, siteUrl).toString()} />}
+    {showSwitch && <link rel="alternate" hreflang="en" href={new URL(paths.en, siteUrl).toString()} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
-    <a class="skip" href="#tresc">Przejdź do treści</a>
+    <a class="skip" href="#tresc">{t.skip}</a>
     <slot />
   </body>
 </html>
