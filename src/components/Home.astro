@@ -17,7 +17,7 @@ const previewUrls: Record<string, string> = {};
 for (const b of bouquets) previewUrls[b.id] = (await getImage({ src: img(b.image), width: 800, format: "webp" })).src;
 
 const occasions = [
-  { key: "urodziny", name: "Urodziny", line: "Jasne kolory i lekkość.", image: "occasion-birthday-gerbera", alt: "Różowe gerbery i kwiaty obok pustej kartki" },
+  { key: "urodziny", name: "Urodziny", line: "Jasne kolory i lekkość.", image: "occasion-birthday-gerbera", pos: "58% 60%", alt: "Różowe gerbery i kwiaty obok pustej kartki" },
   { key: "rocznica", name: "Rocznica", line: "Spokojnie i z klasą.", image: "occasion-anniversary-hands", alt: "Dłonie z obrączką trzymające bukiet" },
   { key: "randka", name: "Randka", line: "Lekki bukiet do niesienia.", image: "occasion-date-handover", alt: "Przekazywanie pomarańczowych gerber w ciepłym świetle" },
   { key: "podziekowanie", name: "Podziękowanie", line: "Ciepło i wdzięczność.", image: "occasion-thanks-carnations", alt: "Czerwone goździki trzymane przy drewnianych drzwiach" },
@@ -76,7 +76,7 @@ const steps = [
   <section class="sec" id="bukiety" aria-labelledby="h-bq">
     <div class="wrap">
       <div class="head">
-        <div><p class="label">Najczęściej wybierane</p><h2 id="h-bq">Bukiety układane rano</h2></div>
+        <div><h2 id="h-bq">Bukiety układane rano</h2></div>
         <p>Mała kolekcja bestsellerów. Wybierz bukiet, a przygotujemy wiadomość do zamówienia.</p>
       </div>
       <div class="bq">
@@ -158,7 +158,7 @@ const steps = [
             <li>
               <a href="#kreator" data-occ={o.key}>
                 <div class="tx"><h3>{o.name}</h3><p>{o.line}</p></div>
-                <Picture src={img(o.image)} formats={["avif"]} fallbackFormat="webp" widths={[240, 480, 700]} sizes="(min-width: 1024px) 18vw, 96px" alt={o.alt} loading="lazy" />
+                <Picture src={img(o.image)} formats={["avif"]} fallbackFormat="webp" widths={[240, 480, 700]} sizes="(min-width: 1024px) 18vw, 96px" alt={o.alt} loading="lazy" style={"pos" in o && o.pos ? `object-position:${o.pos}` : undefined} />
                 <span class="ar" aria-hidden="true">→</span>
               </a>
             </li>
@@ -178,8 +178,7 @@ const steps = [
   <section class="sec steps" id="jak" aria-labelledby="h-st">
     <div class="wrap grid">
       <div>
-        <p class="label">Rzemiosło i dostawa</p>
-        <h2 id="h-st" style="font-size:clamp(34px,4.6vw,60px);line-height:1.06;margin:12px 0 32px">Z pracowni do Twoich rąk</h2>
+        <h2 id="h-st" style="font-size:clamp(34px,4.6vw,60px);line-height:1.06;margin:0 0 32px">Z pracowni do Twoich rąk</h2>
         <ol class="st">
           {steps.map(([h, p], i) => <li><b>{i + 1}.</b><div><h3>{h}</h3><p>{p}</p></div></li>)}
         </ol>
@@ -191,9 +190,8 @@ const steps = [
     </div>
   </section>
 
-  <section class="sec rev" id="opinie" aria-labelledby="h-rev">
+  <section class="sec rev" id="opinie" aria-label="Przykładowe opinie">
     <div class="wrap">
-      <p class="label" id="h-rev">Przykładowe opinie</p>
       <blockquote>„Nie wiedziałem, co kupić. Cztery pytania i od razu wiedziałem, który bukiet wybrać.”<cite>Jan K. · opinia przykładowa</cite></blockquote>
       <div class="two">
         <div><p>„Podpowiedź na bilecik była dokładnie tym, czego szukałam.”</p><cite class="mini">Aleksandra M. · opinia przykładowa</cite></div>
@@ -213,7 +211,6 @@ const steps = [
 
   <section class="sec final" aria-labelledby="h-fin">
     <div class="wrap">
-      <p class="label">Dobrana · {shop.city}</p>
       <h2 id="h-fin">Znajdźmy bukiet dla Twojej osoby.</h2>
       <p>Odpowiedz na cztery proste pytania. Dobierzemy kompozycję pasującą do nastroju.</p>
       <a class="btn" href="#kreator">Pomóż mi wybrać bukiet</a>

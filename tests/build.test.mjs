@@ -94,3 +94,11 @@ test("stopka: link do huba projektu Dobrana", () => {
   const html = read("dist/index.html");
   assert.match(html, /href="https:\/\/dobrana\.lukaszzychal\.dev\/"[^>]*>Wszystkie etapy projektu Dobrana</);
 });
+
+test("etykiety nad nagłówkami tylko w hero i kreatorze (bez powtarzalnego wzoru)", () => {
+  const html = read("dist/index.html");
+  const labels = [...html.matchAll(/<p class="label"[^>]*>([^<]*)<\/p>/g)].map((m) => m[1].trim());
+  const allowed = [/^Kwiaciarnia z dostawą/, /^Kreator bukietu$/, /^Przykładowy bukiet$/, /^Pytanie /];
+  const extra = labels.filter((l) => !allowed.some((a) => a.test(l)));
+  assert.deepEqual(extra, [], "dodatkowe etykiety: " + extra.join(" | "));
+});
