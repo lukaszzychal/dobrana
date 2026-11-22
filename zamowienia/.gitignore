@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+node_modules/
+vendor/
+dist/
+build/
+.DS_Store
+.idea/
+.vscode/
+*.log
+docs/audit/shots/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.wrangler/
