@@ -5,13 +5,25 @@ import { canBook, deliveryDays, minutesToCutoff, slotsFor, SLOT_CAPACITY, warsaw
 import { orderTotal } from "./domain/money";
 import { normalizeZip, zoneFor } from "./domain/zones";
 import { validateOrder } from "./validate";
+import { stripePayments, type Payments, type StripeEnv } from "./payments";
 
-export type Env = { DB: D1Database };
-export type Deps = { now: () => Date; id: () => string; token: () => string };
+export type Env = { DB: D1Database } & StripeEnv;
+export type Deps = { now: () => Date; id: () => string; token: () => string; payments: (env: Env) => Payments };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const randomHex = (bytes: number) => [...crypto.getRandomValues(new Uint8Array(bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
-export const defaultDeps: Deps = { now: () => new Date(), id: () => crypto.randomUUID(), token: () => randomHex(16) };
+export const defaultDeps: Deps = { now: () => new Date(), id: () => crypto.randomUUID(), token: () => randomHex(16), payments: stripePayments };
+export const CHECKOUT_MINUTES = 30; // minimum Stripe dla expires_at; po tym czasie okno wraca do puli
+
+const release = (db: D1Database, slot: string) => db.prepare("UPDATE slot_bookings SET used = used - 1 WHERE slot_id = ?1 AND used > 0").bind(slot).run();
+
+/** Anuluje zamówienie oczekujące na płatność i oddaje miejsce w oknie. Bezpieczne przy powtórzeniu (warunek na status). */
+async function cancelPending(db: D1Database, orderId: string): Promise<boolean> {
+  const row = await db.prepare("UPDATE orders SET status = 'cancelled' WHERE id = ?1 AND status = 'pending_payment' RETURNING slot_id").bind(orderId).first<{ slot_id: string }>();
+  if (!row) return false;
+  await release(db, row.slot_id);
+  return true;
+}
 
 async function bookedFor(db: D1Database, prefix: string): Promise<Record<string, number>> {
   const rows = await db.prepare("SELECT slot_id, used FROM slot_bookings WHERE slot_id LIKE ?1").bind(`${prefix}%`).all<{ slot_id: string; used: number }>();
@@ -68,7 +80,7 @@ export function createApp(deps: Deps = defaultDeps) {
 
     const id = deps.id();
     const token = deps.token();
-    const number = `DB-${o.slot.slice(5, 7)}${o.slot.slice(8, 10)}-${id.slice(0, 4).toUpperCase()}`;
+    const number = `DB-${o.slot.slice(5, 7)}${o.slot.slice(8, 10)}-${id.replace(/-/g, "").slice(-6).toUpperCase()}`; // 6 znaków losowych; UNIQUE w bazie pilnuje reszty
     try {
       await c.env.DB.batch([
         c.env.DB.prepare(
@@ -77,10 +89,26 @@ export function createApp(deps: Deps = defaultDeps) {
         ...lines.map((l) => c.env.DB.prepare("INSERT INTO order_items (order_id, bouquet_id, name, price_gr, qty) VALUES (?1, ?2, ?3, ?4, ?5)").bind(id, l.id, l.name, l.priceGr, l.qty)),
       ]);
     } catch (err) {
-      await c.env.DB.prepare("UPDATE slot_bookings SET used = used - 1 WHERE slot_id = ?1 AND used > 0").bind(o.slot).run();
+      await release(c.env.DB, o.slot);
       throw err;
     }
-    return c.json({ number, token, status: "pending_payment", ...total }, 201);
+
+    // Sesja płatności Stripe. Kwoty z serwera; e-mail kupującego wypełniony z góry.
+    let checkout: { id: string; url: string };
+    try {
+      checkout = await deps.payments(c.env).createCheckout({
+        orderId: id, number, token, email: o.buyer.email,
+        lines: lines.map((l) => ({ name: l.name, priceGr: l.priceGr, qty: l.qty })),
+        delivery: { label: `Dostawa, ${zone.name.toLowerCase()}, ${o.slot.slice(0, 10)} ${o.slot.slice(11)}:00`, priceGr: total.deliveryGr },
+        expiresAt: Math.floor(now.getTime() / 1000) + CHECKOUT_MINUTES * 60,
+      });
+    } catch (err) {
+      console.error(err);
+      await cancelPending(c.env.DB, id);
+      return c.json({ error: "Nie udało się rozpocząć płatności. Spróbuj ponownie." }, 502);
+    }
+    await c.env.DB.prepare("UPDATE orders SET stripe_session_id = ?1 WHERE id = ?2").bind(checkout.id, id).run();
+    return c.json({ number, token, status: "pending_payment", checkoutUrl: checkout.url, ...total }, 201);
   });
 
   // Publiczny podgląd statusu po niezgadywalnym tokenie: bez telefonów i pełnego adresu.
@@ -91,6 +119,38 @@ export function createApp(deps: Deps = defaultDeps) {
     if (!row) return c.json({ error: "Nie znaleziono zamówienia." }, 404);
     const items = await c.env.DB.prepare("SELECT name, qty FROM order_items WHERE order_id = ?1").bind(row.id).all<{ name: string; qty: number }>();
     return c.json({ number: row.number, status: row.status, slot: row.slot_id, totalGr: row.total_gr, recipient: row.recipient_name, items: items.results });
+  });
+
+  // Webhook Stripe: podpis weryfikowany na surowej treści; każde zdarzenie obsłużone najwyżej raz.
+  app.post("/stripe/webhook", async (c) => {
+    const signature = c.req.header("stripe-signature");
+    if (!signature) return c.json({ error: "Brak podpisu." }, 400);
+    const payload = await c.req.text();
+    let event;
+    try {
+      event = await deps.payments(c.env).verifyEvent(payload, signature);
+    } catch {
+      return c.json({ error: "Nieprawidłowy podpis." }, 400);
+    }
+    const db = c.env.DB;
+    if (await db.prepare("SELECT 1 FROM webhook_events WHERE id = ?1").bind(event.id).first()) return c.json({ received: true, duplicate: true });
+
+    if (event.type.startsWith("checkout.session.")) {
+      const s = event.data.object as { client_reference_id?: string | null; metadata?: Record<string, string> | null; payment_status?: string };
+      const orderId = s.client_reference_id ?? s.metadata?.order_id;
+      if (orderId) {
+        const paid = (event.type === "checkout.session.completed" && (s.payment_status === "paid" || s.payment_status === "no_payment_required"))
+          || event.type === "checkout.session.async_payment_succeeded";
+        if (paid) {
+          await db.prepare("UPDATE orders SET status = 'paid', paid_at = ?1 WHERE id = ?2 AND status = 'pending_payment'").bind(deps.now().toISOString(), orderId).run();
+        } else if (event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed") {
+          await cancelPending(db, orderId);
+        }
+        // checkout.session.completed z payment_status „unpaid” (płatność z opóźnieniem): czekamy na async_payment_*.
+      }
+    }
+    await db.prepare("INSERT INTO webhook_events (id, type, received_at) VALUES (?1, ?2, ?3) ON CONFLICT(id) DO NOTHING").bind(event.id, event.type, deps.now().toISOString()).run();
+    return c.json({ received: true });
   });
 
   app.notFound((c) => c.json({ error: "Nie ma takiego adresu." }, 404));

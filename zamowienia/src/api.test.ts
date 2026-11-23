@@ -2,13 +2,41 @@
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { getPlatformProxy } from "wrangler";
+import Stripe from "stripe";
 import { createApp, type Env } from "./app";
+import { stripePayments } from "./payments";
 
 let env: Env;
 let dispose: () => Promise<void>;
 let clock = new Date("2026-11-23T11:20:00+01:00"); // poniedziałek 11:20 w Warszawie
 let n = 0;
-const app = createApp({ now: () => clock, id: () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}`, token: () => String(n).padStart(32, "a") });
+let checkoutFails = false;
+const sessions: { orderId: string; email: string; total: number; expiresAt: number }[] = [];
+const SECRETS = { STRIPE_SECRET_KEY: "sk_test_dummy", STRIPE_WEBHOOK_SECRET: "whsec_test_secret", PUBLIC_URL: "https://dobrana-zamowienia.test" };
+const app = createApp({
+  now: () => clock,
+  id: () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}`,
+  token: () => String(n).padStart(32, "a"),
+  // Prawdziwa weryfikacja podpisu (SDK Stripe), udawane tworzenie sesji (bez sieci i kluczy).
+  payments: (e) => ({
+    ...stripePayments(e),
+    async createCheckout(i) {
+      if (checkoutFails) throw new Error("stripe down");
+      sessions.push({ orderId: i.orderId, email: i.email, total: i.lines.reduce((s, l) => s + l.priceGr * l.qty, 0) + i.delivery.priceGr, expiresAt: i.expiresAt });
+      return { id: `cs_test_${i.orderId.slice(-4)}`, url: `https://checkout.stripe.test/${i.orderId}` };
+    },
+  }),
+});
+const stripe = new Stripe("sk_test_dummy");
+const hook = (event: Record<string, unknown>, secret = SECRETS.STRIPE_WEBHOOK_SECRET) => {
+  const payload = JSON.stringify({ object: "event", api_version: "2026-01-01", created: 1, livemode: false, pending_webhooks: 1, request: null, ...event });
+  const sig = stripe.webhooks.generateTestHeaderString({ payload, secret });
+  return call("/stripe/webhook", { method: "POST", headers: { "stripe-signature": sig, "content-type": "application/json" }, body: payload });
+};
+const sessionEvent = (id: string, type: string, orderId: string, payment_status = "paid") =>
+  ({ id, type, data: { object: { object: "checkout.session", id: "cs_test_x", client_reference_id: orderId, metadata: { order_id: orderId }, payment_status } } });
+const statusOf = (orderId: string) => env.DB.prepare("SELECT status FROM orders WHERE id = ?1").bind(orderId).first("status");
+const usedOf = (slot: string) => env.DB.prepare("SELECT used FROM slot_bookings WHERE slot_id = ?1").bind(slot).first("used");
 const call = (path: string, init?: RequestInit) => app.request(`http://x/api${path}`, init, env);
 const post = (body: unknown) => call("/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 
@@ -20,14 +48,16 @@ const order = (over: Record<string, unknown> = {}) => ({
 
 beforeAll(async () => {
   const p = await getPlatformProxy<Env>({ configPath: "wrangler.jsonc", persist: false });
-  env = p.env; dispose = p.dispose;
-  const sql = readFileSync("migrations/0001_init.sql", "utf8").split("\n").filter((l) => l.trim() && !l.startsWith("--")).join("\n");
-  await env.DB.exec(sql);
+  env = { ...p.env, ...SECRETS }; dispose = p.dispose;
+  for (const f of ["migrations/0001_init.sql", "migrations/0002_webhook_events.sql"]) {
+    await env.DB.exec(readFileSync(f, "utf8").split("\n").filter((l) => l.trim() && !l.startsWith("--")).join("\n"));
+  }
 });
 afterAll(async () => dispose());
 beforeEach(async () => {
   clock = new Date("2026-11-23T11:20:00+01:00");
-  await env.DB.exec("DELETE FROM order_items;\nDELETE FROM orders;\nDELETE FROM slot_bookings;");
+  checkoutFails = false; sessions.length = 0;
+  await env.DB.exec("DELETE FROM order_items;\nDELETE FROM orders;\nDELETE FROM slot_bookings;\nDELETE FROM webhook_events;");
 });
 
 describe("API: strefy, dni i okna", () => {
@@ -81,5 +111,70 @@ describe("API: zamówienie", () => {
   it("status: zły i nieistniejący token", async () => {
     expect((await call("/orders/xyz")).status).toBe(404);
     expect((await call(`/orders/${"b".repeat(32)}`)).status).toBe(404);
+  });
+});
+
+describe("Stripe: sesja płatności i webhook", () => {
+  const create = async (slot = "2026-11-24T10") => {
+    const r = await post(order({ slot }));
+    const b = (await r.json()) as { checkoutUrl: string; token: string };
+    const id = (await env.DB.prepare("SELECT id FROM orders WHERE token = ?1").bind(b.token).first("id")) as string;
+    return { r, b, id };
+  };
+
+  it("zamówienie tworzy sesję Checkout z kwotą z serwera, e-mailem i ważnością 30 min", async () => {
+    const { r, b, id } = await create();
+    expect(r.status).toBe(201);
+    expect(b.checkoutUrl).toBe(`https://checkout.stripe.test/${id}`);
+    expect(sessions).toEqual([{ orderId: id, email: "jan@example.com", total: 20400, expiresAt: Math.floor(clock.getTime() / 1000) + 1800 }]);
+    expect(await env.DB.prepare("SELECT stripe_session_id FROM orders WHERE id = ?1").bind(id).first("stripe_session_id")).toMatch(/^cs_test_/);
+  });
+
+  it("błąd Stripe: 502, zamówienie anulowane, miejsce w oknie oddane", async () => {
+    checkoutFails = true;
+    const r = await post(order({ slot: "2026-11-24T10" }));
+    expect(r.status).toBe(502);
+    expect(await usedOf("2026-11-24T10")).toBe(0);
+    expect(await env.DB.prepare("SELECT status FROM orders").first("status")).toBe("cancelled");
+  });
+
+  it("odrzuca brak podpisu i zły podpis", async () => {
+    expect((await call("/stripe/webhook", { method: "POST", body: "{}" })).status).toBe(400);
+    const { id } = await create();
+    expect((await hook(sessionEvent("evt_bad", "checkout.session.completed", id), "whsec_inny")).status).toBe(400);
+    expect(await statusOf(id)).toBe("pending_payment");
+  });
+
+  it("checkout.session.completed (opłacone) oznacza zamówienie jako opłacone; ponowne doręczenie nic nie zmienia", async () => {
+    const { id } = await create();
+    expect((await hook(sessionEvent("evt_1", "checkout.session.completed", id))).status).toBe(200);
+    expect(await statusOf(id)).toBe("paid");
+    const again = await hook(sessionEvent("evt_1", "checkout.session.completed", id));
+    expect(await again.json()).toEqual({ received: true, duplicate: true });
+    expect(await usedOf("2026-11-24T10")).toBe(1);
+  });
+
+  it("płatność z opóźnieniem: najpierw nieopłacone, potem async_payment_succeeded", async () => {
+    const { id } = await create();
+    await hook(sessionEvent("evt_2", "checkout.session.completed", id, "unpaid"));
+    expect(await statusOf(id)).toBe("pending_payment");
+    await hook(sessionEvent("evt_3", "checkout.session.async_payment_succeeded", id));
+    expect(await statusOf(id)).toBe("paid");
+  });
+
+  it("wygaśnięcie lub nieudana płatność anuluje zamówienie i oddaje miejsce, ale nie rusza opłaconego", async () => {
+    const a = await create();
+    await hook(sessionEvent("evt_4", "checkout.session.expired", a.id, "unpaid"));
+    expect(await statusOf(a.id)).toBe("cancelled");
+    expect(await usedOf("2026-11-24T10")).toBe(0);
+    const b = await create();
+    await hook(sessionEvent("evt_5", "checkout.session.completed", b.id));
+    await hook(sessionEvent("evt_6", "checkout.session.async_payment_failed", b.id));
+    expect(await statusOf(b.id)).toBe("paid");
+    expect(await usedOf("2026-11-24T10")).toBe(1);
+  });
+
+  it("nieznane zdarzenia są potwierdzane bez zmian", async () => {
+    expect((await hook({ id: "evt_7", type: "customer.created", data: { object: { object: "customer" } } })).status).toBe(200);
   });
 });
