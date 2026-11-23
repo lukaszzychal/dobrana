@@ -14,3 +14,16 @@ Zrzuty: `shots/` (`*-m.png` telefon 390 px, `*-d.png` komputer 1440 px, `b-*-k2.
 Następny krok po wyborze: runda 2 = 3 bliskie warianty wybranego kierunku (gęstość, kolejność dostawy i bukietu, wygląd okien dostawy) + oś ruchu; potem bramka 2.
 
 Podgląd lokalny: `python3 -m http.server 4420 --bind 127.0.0.1` w `projects/kwiaciarnia`, adres `http://127.0.0.1:4420/zamowienia/docs/variants/a/index.html` (b/, c/).
+
+## Runda 2 (2026-11-23): bliskie warianty wybranej hybrydy
+Decyzja autora po rundzie 1: „hybryda, czyli B na telefonie i bilecik z C na komputerze”. Wszystkie trzy warianty: kroki na telefonie (pasek podsumowania u góry), na komputerze kroki po lewej i bilecik po prawej (treść bileciku aktualizuje się na żywo z pola tekstowego). Ostatni krok: pasek przycisków nieprzyklejony, żeby nie zasłaniał płatności.
+
+| Wariant | Różnica | Plusy | Minusy |
+|---|---|---|---|
+| **R2-1 standard** (`r2-1/`) | bukiet i bilecik → dostawa → płatność | naturalna kontynuacja K1 (bukiet już wybrany) | dopiero w kroku 2 widać, czy zdążymy dziś |
+| **R2-2 dostawa najpierw** (`r2-2/`) | dostawa (z „zamów do 14:00” na górze) → bukiet i bilecik → płatność | osoba „na ostatnią chwilę” od razu wie, czy dostawa dziś jest możliwa i czy okno jest wolne, zanim pisze bilecik | bukiet z K1 trafia do koszyka „w tle”, potwierdzenie dopiero w kroku 2 |
+| **R2-3 dwa kroki, gęściej** (`r2-3/`) | bukiet i bilecik → dostawa i płatność razem; okna w poziomym pasku; mniejsze odstępy | najmniej kliknięć | drugi krok długi na telefonie (problem wariantu A wraca), poziomy pasek okien chowa część godzin |
+
+**Rekomendacja agenta: R2-2 „dostawa najpierw”.** Główny klient zamawia na ostatnią chwilę; najpierw trzeba odpowiedzieć na pytanie „czy zdążycie dziś?”, a dopiero potem prosić o bilecik.
+Zrzuty: `shots/r2-*-m-k*.png` (telefon, każdy krok), `shots/r2-*-d-k2.png` (komputer z bilecikiem). Brak poziomego przewijania we wszystkich.
+Następnie: oś ruchu (przejście między krokami: brak / przesunięcie / zanikanie, porównanie GIF), potem bramka 2 (makieta + ADR).
