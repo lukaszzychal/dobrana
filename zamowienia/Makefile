@@ -10,10 +10,10 @@ down:
 
 # Replace the echo lines with the project's real commands (npm run lint, composer lint, ...).
 lint:
-	@echo "no lint configured"
+	npx tsc --noEmit
 
 test:
-	@echo "no tests configured"
+	npx vitest run
 
 # Local security/dependency audit; each tool is optional and skipped when missing.
 audit:
