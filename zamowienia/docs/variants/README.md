@@ -42,3 +42,5 @@ Autor zaakceptował makietę R2-2 z adresem i kontaktem („podoba mi się. krok
 | zanikanie | karta pojawia się z lekkim uniesieniem o 10 px (0,32 s) | spokojnie, krótko, pasuje do łagodnej podmiany zdjęcia w K1 | nie pokazuje kierunku |
 
 **Rekomendacja agenta: zanikanie.** Formularz zamówienia ma być spokojny i szybki; kierunek pokazują już numer kroku i pasek postępu.
+
+**Decyzja autora (2026-11-23):** „zrób rekomendację”, czyli **zanikanie** (0,32 s, krzywa K1, wyłączone przy „ogranicz ruch”); ustawione jako domyślne w `r2-2/` (pozostałe tryby nadal pod `?ruch=`). Uwaga z testu autora: w Brave różnica między trybami była ledwo zauważalna, więc ruch jest dodatkiem, nie elementem, na którym coś się opiera.

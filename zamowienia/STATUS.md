@@ -2,7 +2,7 @@
 
 > Prowadzony przez `/run-flow`. Źródło prawdy o postępie; nowa sesja wznawia od tego pliku (`/run-flow K2`).
 
-- Aktualny etap: 1 (brief) + decyzje stacku i płatności (ADR 0001, 0002)
+- Aktualny etap: 5 (implementacja), po bramce 2
 - Ostatnia aktualizacja: 2026-11-22
 
 ## Bramki (decyzje autora)
@@ -39,3 +39,10 @@
 
 ## 2026-11-22
 Szkielet K2, `BRIEF.md`, ADR 0001 (Hono + Workers + D1) i 0002 (Stripe test) zaakceptowane przez autora. Dalej: makiety ekranów koszyka, dostawy i potwierdzenia (warianty do wyboru, mobile-first, styl K1) i bramka 2; równolegle autor zakłada konto Stripe (tryb testowy).
+
+## 2026-11-23: makiety i bramka 2
+- Runda 1: A jedna strona, B kroki, C dwie kolumny i bilecik; wybór autora: „hybryda, czyli B na telefonie i bilecik z C na komputerze”.
+- Runda 2: R2-1 standard, R2-2 dostawa najpierw, R2-3 dwa kroki; wybór autora: **R2-2 „dostawa najpierw”**, z polami odbiorcy (krok 2) i kupującego (krok 3); „podoba mi się. krok kolejny.”
+- Ruch: „zrób rekomendację” = zanikanie.
+- **Bramka 2 zaliczona**: makieta `docs/variants/r2-2/` + ADR 0001 (Hono + Workers + D1) i 0002 (Stripe test).
+- Dalej, plaster 1: reguły dostawy (strefy po kodzie, odcięcie 14:00 w strefie Europe/Warsaw, okna co 2 h, limit miejsc, niedziela) jako czyste funkcje z testami Vitest; potem schemat D1 i API Hono.
