@@ -6,7 +6,6 @@ Sub-project of Portfolio 360. Plan and process: Portfolio360 `docs/PLAN-REALIZAC
 Astro (statyczny front, styl K1) + Hono na Cloudflare Workers (API) + D1 (SQLite) + Stripe Checkout w trybie testowym; TypeScript ścisły, Vitest, Playwright (ADR 0001, 0002)
 
 ## Commands
-- `make up` / `make down` — Docker Compose
 - `make lint`, `make test`, `make audit` — quality gates (replace placeholders in `Makefile` with real commands)
 - Run locally: `npm install && npm run dev` (Wrangler lokalnie: Worker + D1 lokalna + klucze testowe Stripe w `.dev.vars`, poza gitem)
 
