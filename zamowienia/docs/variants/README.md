@@ -31,3 +31,14 @@ Następnie: oś ruchu (przejście między krokami: brak / przesunięcie / zanika
 ## Wybór po rundzie 2 (2026-11-23)
 Autor wybrał **R2-2 „dostawa najpierw”** i zatwierdził propozycję pól: krok 1 dostawa (kod, strefa, dzień, okno), krok 2 **odbiorca i bilecik** (imię i telefon odbiorcy, ulica, mieszkanie, kod i miasto z kroku 1 tylko do odczytu z linkiem „Zmień kod”, uwagi dla kuriera, „niespodzianka”, treść bileciku), krok 3 **Twoje dane i płatność** (imię i nazwisko, e-mail na link do statusu, telefon, podsumowanie, zgoda na regulamin i informacja o danych, „Zapłać testowo”; e-mail przekazany do Stripe). Na komputerze bilecik pokazuje „Dla: <imię odbiorcy>”, treść i adres na żywo.
 Zrzuty: `shots/r2-2-m-k1..k3.png`, `shots/r2-2-d-k2.png`, `shots/r2-2-d-k3.png`.
+
+## Ruch: przejście między krokami (2026-11-23)
+Autor zaakceptował makietę R2-2 z adresem i kontaktem („podoba mi się. krok kolejny.”). Trzy tryby w tej samej makiecie, parametr w adresie: `r2-2/index.html?ruch=brak`, `?ruch=przesuniecie`, `?ruch=zanikanie`. Krzywa z K1 (`cubic-bezier(.16,1,.3,1)`), pasek postępu wydłuża się płynnie; przy systemowym „ogranicz ruch” animacje są wyłączone. Nagrania (telefon 390 px, krok 1 → 2 → 3 → 2): `motion/ruch-brak.gif`, `motion/ruch-przesuniecie.gif`, `motion/ruch-zanikanie.gif`, wszystkie obok siebie: `motion/ruch-porownanie.gif`.
+
+| Tryb | Opis | Plusy | Minusy |
+|---|---|---|---|
+| brak | krok podmienia się od razu | najszybciej, zero ryzyka | „skacze”, mniej czytelne, że przeszliśmy dalej |
+| przesunięcie | karta wjeżdża z prawej przy „Dalej”, z lewej przy „Wstecz” (0,42 s) | kierunek pomaga zrozumieć „przód / tył” | najbardziej widoczny ruch na formularzu, przy szybkim klikaniu męczy |
+| zanikanie | karta pojawia się z lekkim uniesieniem o 10 px (0,32 s) | spokojnie, krótko, pasuje do łagodnej podmiany zdjęcia w K1 | nie pokazuje kierunku |
+
+**Rekomendacja agenta: zanikanie.** Formularz zamówienia ma być spokojny i szybki; kierunek pokazują już numer kroku i pasek postępu.
