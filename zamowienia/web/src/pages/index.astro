@@ -1,0 +1,20 @@
+---
+import Base from "../layouts/Base.astro";
+import { bouquets } from "../data";
+---
+<Base title="Zamów bukiet z dostawą · Dobrana (demo)">
+  <main class="wrap page">
+    <p class="label">Zamówienie z dostawą</p>
+    <h1 style="font-size:clamp(36px,6vw,64px);line-height:1.05;margin:10px 0 14px">Wybierz bukiet</h1>
+    <p class="muted" style="max-width:44ch">Dostawa w Warszawie w oknach co dwie godziny. Zamów do 14:00, a dostarczymy dziś.</p>
+    <div class="cat">
+      {bouquets.map((b) => (
+        <a href={`/zamowienie/nowe/?bukiet=${b.id}`}>
+          <img src={`/img/${b.id}.webp`} alt="" width="96" height="120" loading="lazy" />
+          <span><h2>{b.name}</h2><span class="hint">{b.description}</span></span>
+          <b>{b.price} zł</b>
+        </a>
+      ))}
+    </div>
+  </main>
+</Base>

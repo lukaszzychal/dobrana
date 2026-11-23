@@ -1,0 +1,71 @@
+---
+import Base from "../../../layouts/Base.astro";
+import { bouquets } from "../../../data";
+---
+<Base title="Zamówienie · Dobrana (demo)">
+  <main class="wrap page" id="checkout" data-catalog={JSON.stringify(bouquets)}>
+    <div class="cols">
+      <div>
+        <p class="alert" id="fatal" hidden></p>
+        <!-- Krok 1: dostawa -->
+        <section class="stp on" id="k1" aria-labelledby="h1">
+          <div class="prog"><span class="label">Krok 1 z 3</span><span class="hint" style="margin:0">Dostawa</span></div>
+          <div class="pbar"><i style="width:33%"></i></div>
+          <div class="card">
+            <h1 id="h1" style="font-size:30px;line-height:36px">Dokąd i na kiedy?</h1>
+            <div class="cutoff" id="cutoff" hidden><span id="cutoffText"></span></div>
+            <div class="field" id="f-zip"><label for="zip">Kod pocztowy odbiorcy</label><input id="zip" inputmode="numeric" autocomplete="postal-code" placeholder="00-000" maxlength="6" /><div class="zone" id="zone" hidden></div><p class="err" id="e-zip" hidden></p></div>
+            <div><p class="label" style="margin-bottom:8px">Dzień</p><div class="days" id="days" role="radiogroup" aria-label="Dzień dostawy"></div></div>
+            <div><p class="label" style="margin-bottom:8px">Godzina</p><div class="slots" id="slots" role="radiogroup" aria-label="Godzina dostawy"><p class="hint">Wybierz dzień.</p></div><p class="err" id="e-slot" hidden></p></div>
+            <div class="nav"><a class="btn ghost" id="back1">Wstecz</a><button class="btn" type="button" id="next1" disabled>Dalej</button></div>
+          </div>
+        </section>
+        <!-- Krok 2: odbiorca i bilecik -->
+        <section class="stp" id="k2" aria-labelledby="h2">
+          <div class="prog"><span class="label">Krok 2 z 3</span><span class="hint" style="margin:0">Odbiorca i bilecik</span></div>
+          <div class="pbar"><i style="width:66%"></i></div>
+          <div class="chip"><span data-chip></span><b data-total></b></div>
+          <div class="card">
+            <h2 id="h2" style="font-size:30px;line-height:36px">Do kogo jadą kwiaty?</h2>
+            <p class="hint" style="margin:0">Te dane trafią tylko do kuriera.</p>
+            <div class="field" id="f-recipientName"><label for="recipientName">Imię odbiorcy</label><input id="recipientName" maxlength="60" autocomplete="off" /><p class="err" hidden></p></div>
+            <div class="field" id="f-recipientPhone"><label for="recipientPhone">Telefon odbiorcy</label><input id="recipientPhone" type="tel" inputmode="tel" autocomplete="off" /><p class="hint">Kurier zadzwoni, jeśli nikogo nie zastanie.</p><p class="err" hidden></p></div>
+            <div class="field" id="f-street"><label for="street">Ulica i numer</label><input id="street" maxlength="80" autocomplete="off" /><p class="err" hidden></p></div>
+            <div class="row2"><div class="field" id="f-flat"><label for="flat">Mieszkanie</label><input id="flat" maxlength="10" autocomplete="off" /><p class="err" hidden></p></div><div class="field"><label for="zipro">Kod i miasto</label><input id="zipro" readonly aria-describedby="ziphint" /></div></div>
+            <p class="hint" id="ziphint" style="margin-top:-6px">Kod ustawiasz w kroku 1, bo od niego zależy strefa i cena. <a href="#" id="changeZip">Zmień kod</a></p>
+            <div class="field" id="f-notes"><label for="notes">Uwagi dla kuriera (opcjonalnie)</label><input id="notes" maxlength="200" /><p class="err" hidden></p></div>
+            <label class="check"><input type="checkbox" id="surprise" /><span>Niespodzianka: kurier nie dzwoni wcześniej, tylko gdy nikogo nie zastanie</span></label>
+            <div class="field" id="f-note"><label for="note">Bilecik (możesz zmienić)</label><textarea id="note" maxlength="200">Wszystkiego dobrego, niech ten dzień będzie lekki.</textarea><p class="err" hidden></p></div>
+            <div class="nav"><button class="btn ghost" type="button" data-go="k1">Wstecz</button><button class="btn" type="button" id="next2">Dalej</button></div>
+          </div>
+        </section>
+        <!-- Krok 3: dane kupującego i płatność -->
+        <section class="stp" id="k3" aria-labelledby="h3">
+          <div class="prog"><span class="label">Krok 3 z 3</span><span class="hint" style="margin:0">Twoje dane i płatność</span></div>
+          <div class="pbar"><i style="width:100%"></i></div>
+          <div class="chip"><span data-chip></span><b data-total></b></div>
+          <div class="card">
+            <h2 id="h3" style="font-size:30px;line-height:36px">Twoje dane i płatność</h2>
+            <p class="hint" style="margin:0">Na e-mail wyślemy link do statusu zamówienia.</p>
+            <div class="field" id="f-buyerName"><label for="buyerName">Imię i nazwisko</label><input id="buyerName" autocomplete="name" maxlength="80" /><p class="err" hidden></p></div>
+            <div class="field" id="f-buyerEmail"><label for="buyerEmail">E-mail</label><input id="buyerEmail" type="email" inputmode="email" autocomplete="email" maxlength="120" /><p class="err" hidden></p></div>
+            <div class="field" id="f-buyerPhone"><label for="buyerPhone">Telefon</label><input id="buyerPhone" type="tel" inputmode="tel" autocomplete="tel" /><p class="hint">Zadzwonimy tylko, gdy coś pójdzie nie tak z zamówieniem.</p><p class="err" hidden></p></div>
+            <div id="sum" style="border-top:1px solid var(--rule);padding-top:12px"></div>
+            <div class="field" id="f-consent"><label class="check"><input type="checkbox" id="consent" /><span>Akceptuję regulamin (demo). Dane odbiorcy i Twoje przetwarzamy tylko w celu realizacji zamówienia.</span></label><p class="err" hidden></p></div>
+            <p class="alert" id="payErr" hidden></p>
+            <button class="btn wide" type="button" id="pay">Zapłać testowo</button>
+            <p class="paynote">Przejdziesz na stronę płatności Stripe w trybie testowym (karta, BLIK). Nic nie zostanie pobrane.</p>
+            <div class="nav last"><button class="btn ghost" type="button" data-go="k2">Wstecz</button></div>
+          </div>
+        </section>
+      </div>
+      <aside class="ticket" aria-label="Podsumowanie zamówienia">
+        <p class="label" data-to>Dla: …</p>
+        <p class="msg" data-msg></p>
+        <p class="when" data-when>Wybierz dzień i godzinę dostawy.</p>
+        <div data-sum></div>
+      </aside>
+    </div>
+  </main>
+  <script src="../../../scripts/checkout.ts"></script>
+</Base>

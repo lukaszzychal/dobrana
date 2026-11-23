@@ -10,10 +10,10 @@ down:
 
 # Replace the echo lines with the project's real commands (npm run lint, composer lint, ...).
 lint:
-	npx tsc --noEmit
+	npx tsc --noEmit && npx astro check --root web
 
 test:
-	npx vitest run
+	npm run build && npx vitest run
 
 # Local security/dependency audit; each tool is optional and skipped when missing.
 audit:
