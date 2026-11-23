@@ -27,3 +27,7 @@ Decyzja autora po rundzie 1: „hybryda, czyli B na telefonie i bilecik z C na k
 **Rekomendacja agenta: R2-2 „dostawa najpierw”.** Główny klient zamawia na ostatnią chwilę; najpierw trzeba odpowiedzieć na pytanie „czy zdążycie dziś?”, a dopiero potem prosić o bilecik.
 Zrzuty: `shots/r2-*-m-k*.png` (telefon, każdy krok), `shots/r2-*-d-k2.png` (komputer z bilecikiem). Brak poziomego przewijania we wszystkich.
 Następnie: oś ruchu (przejście między krokami: brak / przesunięcie / zanikanie, porównanie GIF), potem bramka 2 (makieta + ADR).
+
+## Wybór po rundzie 2 (2026-11-23)
+Autor wybrał **R2-2 „dostawa najpierw”** i zatwierdził propozycję pól: krok 1 dostawa (kod, strefa, dzień, okno), krok 2 **odbiorca i bilecik** (imię i telefon odbiorcy, ulica, mieszkanie, kod i miasto z kroku 1 tylko do odczytu z linkiem „Zmień kod”, uwagi dla kuriera, „niespodzianka”, treść bileciku), krok 3 **Twoje dane i płatność** (imię i nazwisko, e-mail na link do statusu, telefon, podsumowanie, zgoda na regulamin i informacja o danych, „Zapłać testowo”; e-mail przekazany do Stripe). Na komputerze bilecik pokazuje „Dla: <imię odbiorcy>”, treść i adres na żywo.
+Zrzuty: `shots/r2-2-m-k1..k3.png`, `shots/r2-2-d-k2.png`, `shots/r2-2-d-k3.png`.
