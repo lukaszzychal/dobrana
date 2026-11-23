@@ -1,0 +1,99 @@
+// API K2 (Hono na Cloudflare Workers + D1). Ceny i dostępność liczone wyłącznie tutaj, nigdy w przeglądarce.
+import { Hono } from "hono";
+import { CATALOG } from "./catalog";
+import { canBook, deliveryDays, minutesToCutoff, slotsFor, SLOT_CAPACITY, warsawTime } from "./domain/delivery";
+import { orderTotal } from "./domain/money";
+import { normalizeZip, zoneFor } from "./domain/zones";
+import { validateOrder } from "./validate";
+
+export type Env = { DB: D1Database };
+export type Deps = { now: () => Date; id: () => string; token: () => string };
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const randomHex = (bytes: number) => [...crypto.getRandomValues(new Uint8Array(bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
+export const defaultDeps: Deps = { now: () => new Date(), id: () => crypto.randomUUID(), token: () => randomHex(16) };
+
+async function bookedFor(db: D1Database, prefix: string): Promise<Record<string, number>> {
+  const rows = await db.prepare("SELECT slot_id, used FROM slot_bookings WHERE slot_id LIKE ?1").bind(`${prefix}%`).all<{ slot_id: string; used: number }>();
+  return Object.fromEntries(rows.results.map((r) => [r.slot_id, r.used]));
+}
+
+export function createApp(deps: Deps = defaultDeps) {
+  const app = new Hono<{ Bindings: Env }>().basePath("/api");
+
+  app.get("/zone", (c) => {
+    const zip = normalizeZip(c.req.query("zip") ?? "");
+    if (!zip) return c.json({ error: "Nieprawidłowy kod pocztowy." }, 400);
+    const zone = zoneFor(zip);
+    return zone ? c.json({ zip, zone }) : c.json({ zip, zone: null, message: "Ten kod jest poza strefami dostawy (demo: tylko odbiór osobisty)." }, 404);
+  });
+
+  app.get("/days", async (c) => {
+    const now = deps.now();
+    const today = warsawTime(now).date;
+    const booked = await bookedFor(c.env.DB, today.slice(0, 7));
+    return c.json({ days: deliveryDays(now, 4, booked), minutesToCutoff: minutesToCutoff(now, booked) });
+  });
+
+  app.get("/slots", async (c) => {
+    const date = c.req.query("date") ?? "";
+    if (!DATE.test(date)) return c.json({ error: "Nieprawidłowa data." }, 400);
+    return c.json({ date, slots: slotsFor(date, deps.now(), await bookedFor(c.env.DB, date)) });
+  });
+
+  app.post("/orders", async (c) => {
+    const body = await c.req.json().catch(() => null);
+    const v = validateOrder(body);
+    if (!v.ok) return c.json({ errors: v.errors }, 422);
+    const o = v.value;
+    const zone = zoneFor(o.zip);
+    if (!zone) return c.json({ errors: { zip: "Ten kod jest poza strefami dostawy." } }, 422);
+    const lines = [];
+    for (const it of o.items) {
+      const b = CATALOG.get(it.bouquetId);
+      if (!b) return c.json({ errors: { items: `Nieznany bukiet: ${it.bouquetId}` } }, 422);
+      lines.push({ ...b, qty: it.qty });
+    }
+    let total;
+    try { total = orderTotal(lines, zone); } catch (err) { return c.json({ errors: { items: (err as Error).message } }, 422); }
+
+    const now = deps.now();
+    const booked = await bookedFor(c.env.DB, o.slot.slice(0, 10));
+    if (!canBook(o.slot, now, booked)) return c.json({ errors: { slot: "To okno jest już niedostępne. Wybierz inne." } }, 409);
+    // Atomowa rezerwacja miejsca: jedno polecenie SQL, licznik rośnie tylko poniżej limitu.
+    const res = await c.env.DB.prepare(
+      "INSERT INTO slot_bookings (slot_id, used) VALUES (?1, 1) ON CONFLICT(slot_id) DO UPDATE SET used = used + 1 WHERE used < ?2",
+    ).bind(o.slot, SLOT_CAPACITY).run();
+    if (res.meta.changes !== 1) return c.json({ errors: { slot: "Ktoś właśnie zajął ostatnie miejsce w tym oknie. Wybierz inne." } }, 409);
+
+    const id = deps.id();
+    const token = deps.token();
+    const number = `DB-${o.slot.slice(5, 7)}${o.slot.slice(8, 10)}-${id.slice(0, 4).toUpperCase()}`;
+    try {
+      await c.env.DB.batch([
+        c.env.DB.prepare(
+          "INSERT INTO orders (id, number, token, status, slot_id, zone, zip, recipient_name, recipient_phone, street, flat, courier_notes, surprise, card_note, buyer_name, buyer_email, buyer_phone, items_gr, delivery_gr, total_gr, created_at) VALUES (?1, ?2, ?3, 'pending_payment', ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20)",
+        ).bind(id, number, token, o.slot, zone.id, normalizeZip(o.zip), o.recipient.name, o.recipient.phone, o.recipient.street, o.recipient.flat ?? null, o.recipient.notes ?? null, o.recipient.surprise ? 1 : 0, o.note, o.buyer.name, o.buyer.email, o.buyer.phone, total.itemsGr, total.deliveryGr, total.totalGr, now.toISOString()),
+        ...lines.map((l) => c.env.DB.prepare("INSERT INTO order_items (order_id, bouquet_id, name, price_gr, qty) VALUES (?1, ?2, ?3, ?4, ?5)").bind(id, l.id, l.name, l.priceGr, l.qty)),
+      ]);
+    } catch (err) {
+      await c.env.DB.prepare("UPDATE slot_bookings SET used = used - 1 WHERE slot_id = ?1 AND used > 0").bind(o.slot).run();
+      throw err;
+    }
+    return c.json({ number, token, status: "pending_payment", ...total }, 201);
+  });
+
+  // Publiczny podgląd statusu po niezgadywalnym tokenie: bez telefonów i pełnego adresu.
+  app.get("/orders/:token", async (c) => {
+    const token = c.req.param("token");
+    if (!/^[0-9a-f]{32}$/.test(token)) return c.json({ error: "Nie znaleziono zamówienia." }, 404);
+    const row = await c.env.DB.prepare("SELECT id, number, status, slot_id, total_gr, recipient_name FROM orders WHERE token = ?1").bind(token).first<{ id: string; number: string; status: string; slot_id: string; total_gr: number; recipient_name: string }>();
+    if (!row) return c.json({ error: "Nie znaleziono zamówienia." }, 404);
+    const items = await c.env.DB.prepare("SELECT name, qty FROM order_items WHERE order_id = ?1").bind(row.id).all<{ name: string; qty: number }>();
+    return c.json({ number: row.number, status: row.status, slot: row.slot_id, totalGr: row.total_gr, recipient: row.recipient_name, items: items.results });
+  });
+
+  app.notFound((c) => c.json({ error: "Nie ma takiego adresu." }, 404));
+  app.onError((err, c) => { console.error(err); return c.json({ error: "Błąd serwera. Spróbuj ponownie." }, 500); });
+  return app;
+}

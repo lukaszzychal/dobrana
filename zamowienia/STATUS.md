@@ -46,3 +46,8 @@ Szkielet K2, `BRIEF.md`, ADR 0001 (Hono + Workers + D1) i 0002 (Stripe test) zaa
 - Ruch: „zrób rekomendację” = zanikanie.
 - **Bramka 2 zaliczona**: makieta `docs/variants/r2-2/` + ADR 0001 (Hono + Workers + D1) i 0002 (Stripe test).
 - Dalej, plaster 1: reguły dostawy (strefy po kodzie, odcięcie 14:00 w strefie Europe/Warsaw, okna co 2 h, limit miejsc, niedziela) jako czyste funkcje z testami Vitest; potem schemat D1 i API Hono.
+
+## 2026-11-23: plastry 1 i 2
+- **Plaster 1** (`src/domain/`): strefy po kodzie (demo: 00-02 strefa 1, 03-04 strefa 2), czas Warszawy ze zmianą czasu, odcięcie 14:00, okna co 2 h z 120 min na ułożenie bukietu, limit 4 miejsc i „ostatnie miejsca” od 2, niedziela zamknięta, walidacja okna na serwerze, suma w groszach. 14 testów.
+- **Plaster 2**: migracja D1 (`migrations/0001_init.sql`: zamówienia, pozycje, zajętość okien), API Hono (`src/app.ts`): `GET /api/zone`, `/api/days`, `/api/slots`, `POST /api/orders` (walidacja pól, cena z katalogu K1 na serwerze, atomowa rezerwacja miejsca w oknie), `GET /api/orders/:token` (status bez telefonów i adresu). 8 testów API na lokalnej D1, w tym wyścig o ostatnie miejsce. Worker buduje się (`wrangler deploy --dry-run`: 21 KB gzip). Nic nie utworzono na koncie Cloudflare.
+- Dalej, plaster 3: płatność Stripe (sesja Checkout w trybie testowym, webhook z podpisem i idempotencją) — wymaga konta Stripe autora i kluczy testowych w `.dev.vars`; plaster 4: front (makieta R2-2 podpięta do API).

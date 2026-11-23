@@ -1,0 +1,10 @@
+// Konfiguracja Workera K2. Lokalnie: wrangler dev / testy (D1 w pliku w .wrangler/).
+// Zasoby na koncie Cloudflare (Worker, baza D1, domena) tworzone tylko za zgodą autora; database_id uzupełnimy wtedy.
+{
+  "name": "dobrana-zamowienia",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "d1_databases": [
+    { "binding": "DB", "database_name": "dobrana-zamowienia", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ]
+}

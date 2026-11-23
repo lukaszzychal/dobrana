@@ -3,13 +3,20 @@
   "private": true,
   "type": "module",
   "version": "0.0.1",
-  "engines": { "node": ">=22.13.0" },
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261123.1",
     "typescript": "^6.0.3",
-    "vitest": "^5.0.5"
+    "vitest": "^5.0.5",
+    "wrangler": "^4.166.0"
+  },
+  "dependencies": {
+    "hono": "^4.13.21"
   }
 }

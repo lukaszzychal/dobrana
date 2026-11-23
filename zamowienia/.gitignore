@@ -16,3 +16,4 @@ docs/audit/shots/
 .wrangler/
 .shots/
 node_modules/
+.wrangler/
