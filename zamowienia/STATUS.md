@@ -81,3 +81,8 @@ Szkielet K2, `BRIEF.md`, ADR 0001 (Hono + Workers + D1) i 0002 (Stripe test) zaa
 - Webhook Stripe (sandbox LuzCode): `we_1UfKhuBNl4nrTwDciLgsXCJP`, adres `/api/stripe/webhook`, zdarzenia: completed, async_payment_succeeded, async_payment_failed, expired.
 - **Test na produkcji:** zamówienie DB-1125-802790 (Słoneczna 149 zł + dostawa 15 zł) opłacone przez autora **BLIK-iem** w sandboxie; webhook doszedł, status „Opłacone”.
 - Wdrożenie kolejnych wersji: `npm run build && npx wrangler deploy` w tym katalogu (za zgodą autora).
+
+## 2026-11-24: K3 (panel florysty na żywo) rozpoczęty
+- Gałąź `kwiaciarnia-k3` w worktree `../Portfolio360-kwiaciarnia` (od `main` 1d252f5).
+- Decyzje autora: tryb pokazowy, Durable Objects + WebSocket, adres `dobrana-panel.lukaszzychal.dev` → `BRIEF-K3.md`, `docs/adr/0003-panel-na-zywo-durable-objects.md`.
+- Następny krok: makiety panelu (≥ 3 warianty, telefon i tablet) i strony statusu z aktualizacją na żywo; potem plastry (migracja, przejścia statusów, Durable Object, front).
