@@ -71,7 +71,7 @@ function render() {
   const raw = val("zip");
   $("why1").textContent = state.zone && state.slot ? ""
     : !raw ? "Wpisz kod pocztowy odbiorcy, żeby przejść dalej."
-    : !state.zone ? "Dalej przejdziesz z kodem z Warszawy (strefa dostawy)."
+    : !state.zone ? "Wpisz kod ze strefy dostawy, żeby przejść dalej."
     : "Wybierz godzinę dostawy, żeby przejść dalej.";
   $<HTMLButtonElement>("pay").textContent = `Zapłać testowo ${zl(t.total)}`;
 }

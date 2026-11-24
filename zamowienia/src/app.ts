@@ -37,7 +37,7 @@ export function createApp(deps: Deps = defaultDeps) {
     const zip = normalizeZip(c.req.query("zip") ?? "");
     if (!zip) return c.json({ error: "Nieprawidłowy kod pocztowy." }, 400);
     const zone = zoneFor(zip);
-    return zone ? c.json({ zip, zone }) : c.json({ zip, zone: null, message: "Ten kod jest poza strefą dostawy. W demo dowozimy tylko w Warszawie (kody od 00-001 do 04-999)." }, 404);
+    return zone ? c.json({ zip, zone }) : c.json({ zip, zone: null, message: "Ten kod jest poza strefą dostawy (00-001–04-999)." }, 404);
   });
 
   app.get("/days", async (c) => {
