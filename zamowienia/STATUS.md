@@ -73,3 +73,11 @@ Szkielet K2, `BRIEF.md`, ADR 0001 (Hono + Workers + D1) i 0002 (Stripe test) zaa
 - **Maestro (2026-11-24):** `tests/mobile/k2-android.yaml` (+ `k2-steps.yaml`, `close-kb.yaml`): pełny przepływ dotykiem na Androidzie (Chrome, `10.0.2.2:8787`) do strony płatności Stripe (sandbox) przechodzi; walidacja pustego pola ulicy zadziałała (błąd przy polu, brak przejścia dalej). Na iPhonie SE test wyłapał **prawdziwy błąd: karta wychodziła poza ekran** (pasek dni rozpychał siatkę karty) — poprawione (`.card>*{min-width:0}`), potwierdzone zrzutem. Pełny przepływ na iOS niewykonalny w Maestro: klawiatury numerycznej w Safari nie da się zamknąć (`hideKeyboard`, „OK”, Enter, dotknięcie strony) — ograniczenie narzędzia, nie strony. Uwagi do testów: Maestro na Androidzie nie wpisuje polskich znaków; `hideKeyboard` w Chrome otwiera panel historii.
 - **Po slop-audit (2026-11-24):** status okna `too_soon` („nie zdążymy”) zamiast mylącego „minęło”; marka Dobrany na stronie płatności przez `branding_settings` sesji (bez zmian w koncie); element ręczny: bilecik; Przelewy24/Klarna bez zmian. Zostaje: test 3 s (autor), link „Zamów” z K1, wdrożenie (za zgodą), PR na koniec.
 - **Wejście z K1 (2026-11-24):** K1 linkuje do `/zamowienie/nowe/?bukiet=<id>` (karta) i `...&bilecik=<treść>` (wynik kreatora); K2 wpisuje treść bileciku z adresu (do 200 znaków). Sprawdzone lokalnie (K1 z `ORDERS_URL=http://127.0.0.1:8787`).
+
+## 2026-11-24: WDROŻONE (za zgodą autora)
+- **https://dobrana-zamowienia.lukaszzychal.dev** — Worker `dobrana-zamowienia` (front + API), domena własna (custom domain Workera), `noindex`, CSP.
+- Baza D1 `dobrana-zamowienia` (`99fbe2de-00e7-46e5-968f-a5631825185e`, region weur) z migracjami 0001–0002.
+- Sekrety Workera: `STRIPE_SECRET_KEY` (klucz testowy sandboxa), `STRIPE_WEBHOOK_SECRET`; zmienna `PUBLIC_URL`.
+- Webhook Stripe (sandbox LuzCode): `we_1UfKhuBNl4nrTwDciLgsXCJP`, adres `/api/stripe/webhook`, zdarzenia: completed, async_payment_succeeded, async_payment_failed, expired.
+- **Test na produkcji:** zamówienie DB-1125-802790 (Słoneczna 149 zł + dostawa 15 zł) opłacone przez autora **BLIK-iem** w sandboxie; webhook doszedł, status „Opłacone”.
+- Wdrożenie kolejnych wersji: `npm run build && npx wrangler deploy` w tym katalogu (za zgodą autora).
