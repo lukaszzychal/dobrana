@@ -102,3 +102,10 @@ test("etykiety nad nagłówkami tylko w hero i kreatorze (bez powtarzalnego wzor
   const extra = labels.filter((l) => !allowed.some((a) => a.test(l)));
   assert.deepEqual(extra, [], "dodatkowe etykiety: " + extra.join(" | "));
 });
+
+test("K1 -> K2: link „Zamów z dostawą” przy każdym bukiecie kolekcji i adres zamówień w kreatorze", () => {
+  const html = read("dist/index.html");
+  const links = [...html.matchAll(/href="https:\/\/dobrana-zamowienia\.lukaszzychal\.dev\/zamowienie\/nowe\/\?bukiet=([a-z-]+)"/g)].map((m) => m[1]);
+  assert.ok(links.length >= 3, "za mało linków do zamówienia: " + links.length);
+  assert.match(html, /data-orders="https:\/\/dobrana-zamowienia\.lukaszzychal\.dev"/);
+});

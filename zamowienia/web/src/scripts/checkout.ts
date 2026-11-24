@@ -189,5 +189,9 @@ $("pay").addEventListener("click", async () => {
   }
 });
 
+// Treść bileciku z kreatora K1 (?bilecik=), przycięta jak walidacja na serwerze.
+const fromK1 = params.get("bilecik")?.trim();
+if (fromK1) $<HTMLTextAreaElement>("note").value = fromK1.slice(0, 200);
+
 render();
 loadDays().catch(() => { $("fatal").textContent = "Nie udało się pobrać terminów dostawy. Odśwież stronę."; $("fatal").hidden = false; });

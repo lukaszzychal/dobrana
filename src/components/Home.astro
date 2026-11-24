@@ -2,7 +2,7 @@
 import { Image, Picture, getImage } from "astro:assets";
 import bouquetData from "../data/bouquets.json";
 import { best, type Bouquet } from "../lib/matcher";
-import { shop } from "../config";
+import { orderLink, ordersUrl, shop } from "../config";
 import { img } from "../lib/images";
 
 const bouquets = bouquetData as Bouquet[];
@@ -87,7 +87,7 @@ const steps = [
           </div>
           <div class="meta"><h3>{featured[0].name}</h3><span class="price">od {featured[0].price} zł</span></div>
           <p>{featured[0].description}</p>
-          <a class="pick" href="#kreator" data-pick={featured[0].id}>Wybierz ten bukiet →</a>
+          <div class="picks"><a class="pick" href="#kreator" data-pick={featured[0].id}>Wybierz ten bukiet →</a><a class="pick order" href={orderLink(featured[0].id)}>Zamów z dostawą →</a></div>
         </article>
         <div class="stack">
           {
@@ -98,7 +98,7 @@ const steps = [
                 </div>
                 <div class="meta"><h3>{b.name}</h3><span class="price">od {b.price} zł</span></div>
                 <p>{b.description}</p>
-                <a class="pick" href="#kreator" data-pick={b.id}>Wybierz ten bukiet →</a>
+                <div class="picks"><a class="pick" href="#kreator" data-pick={b.id}>Wybierz ten bukiet →</a><a class="pick order" href={orderLink(b.id)}>Zamów z dostawą →</a></div>
               </article>
             ))
           }
@@ -119,7 +119,7 @@ const steps = [
     </div>
   </section>
 
-  <section class="sec quiz" id="kreator" aria-labelledby="h-quiz" data-whatsapp={shop.whatsapp}>
+  <section class="sec quiz" id="kreator" aria-labelledby="h-quiz" data-whatsapp={shop.whatsapp} data-orders={ordersUrl}>
     <div class="wrap">
       <p class="label">Kreator bukietu</p>
       <h2 id="h-quiz">Znajdźmy bukiet w <span class="it">dwie minuty</span></h2>

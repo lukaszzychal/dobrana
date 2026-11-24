@@ -73,3 +73,8 @@ K1 przeniesione na `https://dobrana-wizytowka.lukaszzychal.dev/` (stary `dobrana
 - Hub: wersja EN `/en/` (słownik PL/EN, przełącznik języka, K1 „Polish only”), testy 5/5. Wdrożone: K1, hub PL i EN (200, `noindex`).
 - Karta EN na stronie autora prowadzi do `/en/` (commit lokalny w repo strony autora, push robi autor).
 - Decyzje autora: K2 na później; indeksowania nie włączać.
+
+## 2026-11-24: link do K2 (zamówienie z dostawą)
+- Przy każdym bukiecie kolekcji link „Zamów z dostawą →”, a w wyniku kreatora główny przycisk „Zamów z dostawą” (bukiet i treść bileciku przechodzą do K2 w adresie). Adres K2: `ordersUrl` w `src/config.ts` (`ORDERS_URL`, domyślnie `https://dobrana-zamowienia.lukaszzychal.dev`). Test buildu sprawdza linki.
+- **Nie wdrażać K1 z tą zmianą przed wdrożeniem K2** (inaczej link prowadzi donikąd).
+- `tsconfig.json` K1 wyklucza podprojekty `zamowienia/` i `hub/` (miały własne konfiguracje; `astro check` K1 zgłaszał ich błędy).

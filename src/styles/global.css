@@ -308,3 +308,7 @@ footer a:hover{color:var(--ink)}
 
 /* przyciski i opcje kreatora: dotknięcie nie zaznacza tekstu (Chrome na Androidzie pokazywał pasek Copy/Share) */
 .btn,.opt span,.qnav button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+/* karta bukietu: wybór w kreatorze albo od razu zamówienie z dostawą (K2) */
+.picks{display:flex;flex-wrap:wrap;gap:4px 20px}
+.pick.order{color:var(--poppy)}

@@ -11,6 +11,7 @@ const section = document.getElementById("kreator");
 if (section) {
   const images = JSON.parse($("bouquet-images").textContent ?? "{}") as Record<string, string>;
   const whatsapp = section.dataset.whatsapp ?? "";
+  const orders = section.dataset.orders ?? "";
   const body = $("qbody");
   const prev = $("prev");
   const chip = $("chip");
@@ -95,7 +96,7 @@ if (section) {
       `<label class="t" for="note">Podpowiedź na bilecik (możesz zmienić)</label><textarea id="note" rows="2"></textarea>` +
       `<button class="btn ghost" type="button" id="othernote" style="margin-top:10px">Inna podpowiedź</button>` +
       `<label class="t" for="msg">Wiadomość do zamówienia</label><textarea id="msg" rows="6" readonly></textarea>` +
-      `<div class="acts"><button class="btn" type="button" id="copy">Kopiuj wiadomość</button>` +
+      `<div class="acts"><a class="btn" id="order" href="#">Zamów z dostawą</a><button class="btn ghost" type="button" id="copy">Kopiuj wiadomość</button>` +
       `<a class="btn ghost" id="wa" href="#" target="_blank" rel="noopener">Otwórz WhatsApp (demo)</a>` +
       `<button class="btn ghost" type="button" id="again">Zacznij od nowa</button></div>` +
       `<p class="small" id="status" role="status"></p><p class="small">To demo: numer jest przykładowy i nic nie zostanie wysłane.</p></div>`;
@@ -108,6 +109,8 @@ if (section) {
     const update = () => {
       msg.value = buildOrderMessage({ bouquet: b, who: answers.who as Who | undefined, occasion: answers.occasion as Occasion | undefined, note: note.value });
       $<HTMLAnchorElement>("wa").href = whatsappLink(whatsapp, msg.value);
+      // Zamówienie w K2: bukiet i treść bileciku przechodzą w adresie (bilecik do 200 znaków, jak w K2).
+      $<HTMLAnchorElement>("order").href = `${orders}/zamowienie/nowe/?bukiet=${encodeURIComponent(b.id)}&bilecik=${encodeURIComponent(note.value.slice(0, 200))}`;
     };
     note.addEventListener("input", update);
     update();
