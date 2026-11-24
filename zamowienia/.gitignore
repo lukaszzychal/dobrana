@@ -17,3 +17,4 @@ docs/audit/shots/
 .shots/
 node_modules/
 .wrangler/
+docs/audit/lighthouse-*.report.json

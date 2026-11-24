@@ -86,3 +86,7 @@ footer.foot a{color:inherit}
 /* elementy siatki nie mogą rozpychać strony (pasek dni przewija się w poziomie wewnątrz karty) */
 .cols>*{min-width:0}
 .field label.check{display:flex;margin:0;font:400 15px/22px var(--sans)}
+/* miejsce zarezerwowane na dni i godziny z API (brak przesunięcia układu po doczytaniu) */
+.day.ph{display:block;background:var(--paper);border-color:transparent}
+#slots{min-height:192px}
+@media (min-width:1024px){#slots{min-height:136px}}

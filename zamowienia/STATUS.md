@@ -65,3 +65,8 @@ Szkielet K2, `BRIEF.md`, ADR 0001 (Hono + Workers + D1) i 0002 (Stripe test) zaa
 - Testy: 34 (domena 14, API i Stripe 15, build frontu 5); `astro check` i `tsc` czyste. E2E (`tests/e2e/front.e2e.mjs`, telefon 390 px, prawdziwy sandbox): strefa, dni, okna, walidacja, przekierowanie na `checkout.stripe.com`, status opłaconego zamówienia; bez poziomego przewijania.
 - Poprawione po testach: siatka rozpychała stronę na telefonie (`min-width:0`), układ zgody na regulamin.
 - Dalej: Maestro (iOS SE, duży iPhone, Android), Lighthouse, `/slop-audit`, link „Zamów” z K1, wdrożenie (za zgodą: Worker, D1, domena `dobrana-zamowienia.lukaszzychal.dev`, sekrety, webhook w Stripe), hub (K2 „Gotowe”).
+
+## 2026-11-24: gałąź i Lighthouse
+- **Gałąź:** 11 commitów K2 było przez pomyłkę na `lumi-a2-rezerwacje` (inna sesja przełączyła repozytorium). Decyzja autora: osobna gałąź. K2 rozwijana teraz w worktree `../Portfolio360-k2` na gałęzi **`kwiaciarnia-k2`** (od `main`, commity przeniesione cherry-pickiem, pliki identyczne).
+- **Zależność buildu:** front K2 importuje `projects/kwiaciarnia/src/data/bouquets.json`, a bundler czyta przy tym `tsconfig` K1, więc build K2 wymaga zainstalowanych zależności K1 (`npm ci` w `projects/kwiaciarnia`). Uwzględnić w CI.
+- **Lighthouse mobile (lokalnie):** ekran zamówienia 100/100/100 (LCP 1,5 s, CLS 0,017 po zarezerwowaniu miejsca na dni i godziny; wcześniej CLS 0,086), strona wyboru bukietu 100/100/100. SEO 63–66 tylko przez `noindex`.
