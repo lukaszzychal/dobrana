@@ -1,0 +1,17 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>K3: status klienta na żywo</title><link rel="stylesheet" href="../shared.css"><style>.page{padding-block:24px 96px;max-width:720px}.card{background:var(--card);padding:24px 22px;border-radius:2px;box-shadow:0 1px 0 rgba(0,0,0,.08);display:grid;gap:18px}
+.card h1{font-size:clamp(30px,5vw,40px);line-height:1.1}.tl{list-style:none;margin:0;padding:0 0 0 4px;display:grid;gap:0}
+.tl li{position:relative;padding:0 0 22px 30px;border-left:2px solid var(--rule)}.tl li:last-child{border-color:transparent}
+.tl li::before{content:"";position:absolute;left:-9px;top:4px;width:16px;height:16px;border-radius:50%;background:var(--card);border:2px solid var(--mid)}
+.tl li.ok::before{background:var(--green);border-color:var(--green)}.tl li.now::before{background:var(--poppy);border-color:var(--poppy);box-shadow:0 0 0 5px rgba(168,47,28,.15)}
+.tl .t{display:block;font-size:14px;color:var(--mid)}.tl li.now b{font-weight:600}
+.fresh{background:#eef4ef;border-left:3px solid var(--green);padding:10px 12px;font-size:15px}
+.panel-link{font-size:15px}.panel-link a{color:inherit;text-underline-offset:3px}</style></head><body>
+<div class="demo-bar">Demo: fikcyjna kwiaciarnia, płatność testowa, nic nie zostanie pobrane ani dostarczone</div>
+<header class="ptop"><div class="wrap"><div class="who"><span class="logo">Dobrana</span></div><a class="back" href="#" style="font-size:15px;color:var(--mid)">Wróć do bukietów</a></div></header>
+<main class="wrap page"><div class="card" aria-live="polite"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><p class="label">Zamówienie DB-1124-802790</p><span class="live"><i></i>Na żywo</span></div>
+<h1>Florysta układa Twój bukiet.</h1>
+<p class="fresh"><b>Przed chwilą:</b> zamówienie przeszło do etapu „W przygotowaniu”. Ta strona odświeża się sama.</p>
+<ol class="tl"><li class="ok"><b>Opłacone</b><span class="t">14:02</span></li><li class="now"><b>W przygotowaniu</b><span class="t">14:09 · florysta zaczął układać</span></li><li><b>W drodze</b><span class="t">dziś 14–16</span></li><li><b>Dostarczone</b></li></ol>
+<p class="panel-link">Demo: <a href="../c/index.html">zobacz to zamówienie w panelu florysty</a> i przesuń je dalej sam.</p></div></main>
+
+</body></html>

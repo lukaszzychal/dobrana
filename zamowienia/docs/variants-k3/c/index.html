@@ -1,0 +1,21 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>K3 C: jedno zamówienie naraz</title><link rel="stylesheet" href="../shared.css"><style>.page{padding-block:18px 96px}.grid{display:grid;gap:26px}
+.focus{background:#fffaf0;border:1px solid var(--rule);border-radius:2px;padding:22px 20px;display:grid;gap:14px;position:relative}
+.focus::before{content:"";position:absolute;top:-9px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--ivory);border:1px solid var(--rule)}
+.focus h1{font-size:clamp(38px,7vw,56px);line-height:1.02}.focus .bil{font:italic 400 26px/34px var(--serif);border-top:1px dashed var(--rule);border-bottom:1px dashed var(--rule);padding:14px 0}
+.focus dl{display:grid;gap:8px;margin:0}.focus dl div{display:flex;gap:12px;align-items:baseline}.focus dt{width:104px;flex:0 0 auto;font:500 12px/16px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mid)}.focus dd{margin:0;font-size:16px}
+.focus .btn{min-height:60px;font-size:18px}
+.steps{list-style:none;display:flex;gap:6px;padding:0;margin:0;font-size:12px;color:var(--mid)}.steps li{flex:1;min-width:0;hyphens:auto;border-top:3px solid var(--rule);padding-top:6px}.steps li.on{border-color:var(--poppy);color:var(--ink)}
+.next h2{font-size:26px;line-height:32px;margin-bottom:8px}.next ul{list-style:none;margin:0;padding:0}.next li{display:grid;grid-template-columns:96px minmax(0,1fr) auto;grid-template-areas:"w b b" "w st tag";gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--rule);font-size:15px;align-items:baseline}.next .w{grid-area:w}.next .b{grid-area:b}.next .st{grid-area:st}.next .tag{grid-area:tag}
+.next .w{font-weight:600}.next .b{font-family:var(--serif);font-size:19px}
+.next .more{font-size:14px;color:var(--mid);margin-top:10px}
+@media (min-width:900px){.grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}.focus{padding:32px}}</style></head><body>
+<div class="demo-bar">Demo: panel florysty fikcyjnej kwiaciarni. Przesuwasz tylko swoje zamówienie testowe</div>
+<header class="ptop"><div class="wrap"><div class="who"><span class="logo">Dobrana</span><span class="role">Panel florysty</span></div><span class="live"><i></i>Na żywo</span></div></header>
+<main class="wrap page"><div class="grid"><section class="focus" aria-labelledby="fh"><p class="label">Do ułożenia · dziś 14–16 · wyjazd 14:00</p>
+<h1 id="fh">Słoneczna</h1>
+<p class="bil">„Wszystkiego dobrego, niech ten dzień będzie lekki.”</p>
+<dl><div><dt>Dla</dt><dd>Mama, ul. Puławska</dd></div><div><dt>Zamówienie</dt><dd>DB-1124-802790 <span class="tag mine">Twoje</span></dd></div><div><dt>Status</dt><dd><span class="st paid">Opłacone</span></dd></div></dl>
+<button class="btn wide" type="button">Zacznij układać</button>
+<ol class="steps" aria-label="Etapy"><li class="on">Opłacone</li><li>W przygotowaniu</li><li>W drodze</li><li>Dostarczone</li></ol></section><section class="next" aria-labelledby="nh"><h2 id="nh">Następne</h2><ul><li><span class="w">dziś 12–14</span><span class="b">Koralowy Wieczór</span><span class="st prep">W przygotowaniu</span><span class="tag">Przykład</span></li><li><span class="w">dziś 12–14</span><span class="b">Biała Karta</span><span class="st paid">Opłacone</span><span class="tag">Przykład</span></li><li><span class="w">dziś 14–16</span><span class="b">Polna Łąka × 2</span><span class="st paid">Opłacone</span><span class="tag">Przykład</span></li><li><span class="w">jutro 10–12</span><span class="b">Gęsty Ogród</span><span class="st paid">Opłacone</span><span class="tag">Przykład</span></li></ul><p class="more">W drodze 1 · Dostarczone 1. Przykładowe zamówienia zmieniają się same.</p></section></div></main>
+<div class="toast" role="status"><span class="live"><i></i></span><span><b>Nowe zamówienie:</b> Słoneczna, dziś 14–16</span></div>
+</body></html>

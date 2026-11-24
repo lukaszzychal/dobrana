@@ -1,0 +1,65 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>K3 B: tablica statusów</title><link rel="stylesheet" href="../shared.css"><style>.page{padding-block:12px 96px}.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;position:sticky;top:61px;background:var(--ivory);z-index:4;padding-top:8px}
+.tab{flex:0 0 auto;display:inline-flex;gap:6px;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:2px;color:var(--ink);text-decoration:none;font-size:15px}.tab b{font-weight:600}.tab.on{background:var(--green);color:var(--ivory);border-color:var(--green)}
+.col{display:none}.col.on{display:block}.col h2{font-size:26px;line-height:32px;margin-bottom:10px}.col h2 span{font:500 15px/1 var(--sans);color:var(--mid)}.list{display:grid;gap:12px}
+@media (min-width:1000px){.tabs{display:none}.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:start}.col{display:block;background:rgba(235,228,214,.45);padding:12px;border-radius:2px;min-height:60vh}.ocard .note{font-size:16px;line-height:22px}}</style></head><body>
+<div class="demo-bar">Demo: panel florysty fikcyjnej kwiaciarni. Przesuwasz tylko swoje zamówienie testowe</div>
+<header class="ptop"><div class="wrap"><div class="who"><span class="logo">Dobrana</span><span class="role">Panel florysty</span></div><span class="live"><i></i>Na żywo</span></div></header>
+<main class="wrap page"><nav class="tabs" aria-label="Statusy"><a class="tab on" href="#c-paid">Do ułożenia <b>4</b></a><a class="tab" href="#c-prep">Układane <b>1</b></a><a class="tab" href="#c-way">W drodze <b>1</b></a><a class="tab" href="#c-done">Dostarczone <b>1</b></a></nav><div class="board"><section class="col on" id="c-paid"><h2>Do ułożenia <span>4</span></h2><div class="list"><article class="ocard" aria-label="Zamówienie DB-1124-77C0E4">
+  <div class="row"><span class="num">DB-1124-77C0E4 · dziś 12–14</span><span class="st paid">Opłacone</span></div>
+  <h3>Biała Karta</h3>
+  <p class="note">„Dziękuję za pomoc przy przeprowadzce.”</p>
+  <p class="to">Dla: <b>Tomek</b>, ul. Grójecka</p>
+  
+  <div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><span class="tag">Przykład</span></div>
+  <p class="auto">Przykład: przesunie się sam.</p>
+</article><article class="ocard mine" aria-label="Zamówienie DB-1124-802790">
+  <div class="row"><span class="num">DB-1124-802790 · dziś 14–16</span><span class="st paid">Opłacone</span></div>
+  <h3>Słoneczna</h3>
+  <p class="note">„Wszystkiego dobrego, niech ten dzień będzie lekki.”</p>
+  <p class="to">Dla: <b>Mama</b>, ul. Puławska</p>
+  
+  <div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><span class="tag mine">Twoje zamówienie</span></div>
+  <button class="btn" type="button">Zacznij układać</button>
+</article><article class="ocard" aria-label="Zamówienie DB-1124-A1B2C3">
+  <div class="row"><span class="num">DB-1124-A1B2C3 · dziś 14–16</span><span class="st paid">Opłacone</span></div>
+  <h3>Polna Łąka × 2</h3>
+  <p class="note">„Wszystkiego najlepszego, Zosiu!”</p>
+  <p class="to">Dla: <b>Zosia</b>, ul. Racławicka</p>
+  <p class="warn">Kurier: Domofon nie działa, proszę dzwonić.</p>
+  <div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><span class="tag">Przykład</span></div>
+  <p class="auto">Przykład: przesunie się sam.</p>
+</article><article class="ocard" aria-label="Zamówienie DB-1125-1C2D3E">
+  <div class="row"><span class="num">DB-1125-1C2D3E · jutro 10–12</span><span class="st paid">Opłacone</span></div>
+  <h3>Gęsty Ogród</h3>
+  <p class="note">„Gratulacje z okazji obrony!”</p>
+  <p class="to">Dla: <b>Marta</b>, ul. Wilcza</p>
+  
+  <div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><span class="tag">Przykład</span></div>
+  <p class="auto">Przykład: przesunie się sam.</p>
+</article></div></section><section class="col" id="c-prep"><h2>Układane <span>1</span></h2><div class="list"><article class="ocard" aria-label="Zamówienie DB-1124-3F9A21">
+  <div class="row"><span class="num">DB-1124-3F9A21 · dziś 12–14</span><span class="st prep">W przygotowaniu</span></div>
+  <h3>Koralowy Wieczór</h3>
+  <p class="note">„Za te wszystkie lata. Kocham.”</p>
+  <p class="to">Dla: <b>Halina</b>, ul. Puławska</p>
+  
+  <div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><span class="tag surprise">Niespodzianka</span><span class="tag">Przykład</span></div>
+  <p class="auto">Przykład: przesunie się sam.</p>
+</article></div></section><section class="col" id="c-way"><h2>W drodze <span>1</span></h2><div class="list"><article class="ocard" aria-label="Zamówienie DB-1124-5D6E7F">
+  <div class="row"><span class="num">DB-1124-5D6E7F · dziś 10–12</span><span class="st way">W drodze</span></div>
+  <h3>Mała Wiosna</h3>
+  <p class="note">„Na dobry początek w nowym mieszkaniu.”</p>
+  <p class="to">Dla: <b>Ewa</b>, ul. Mokotowska</p>
+  
+  <div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><span class="tag">Przykład</span></div>
+  <p class="auto">Przykład: przesunie się sam.</p>
+</article></div></section><section class="col" id="c-done"><h2>Dostarczone <span>1</span></h2><div class="list"><article class="ocard done-card" aria-label="Zamówienie DB-1124-0A0B0C">
+  <div class="row"><span class="num">DB-1124-0A0B0C · dziś 10–12</span><span class="st done">Dostarczone</span></div>
+  <h3>Ciepły Papier</h3>
+  
+  <p class="to">Dla: <b>Piotr</b>, ul. Hoża</p>
+  
+  <div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><span class="tag">Przykład</span></div>
+  
+</article></div></section></div></main>
+<div class="toast" role="status"><span class="live"><i></i></span><span><b>Nowe zamówienie:</b> Słoneczna, dziś 14–16</span></div>
+</body></html>

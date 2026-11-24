@@ -1,0 +1,65 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>K3 A: kolejka po oknach</title><link rel="stylesheet" href="../shared.css"><style>.page{padding-block:16px 96px}.sum{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;color:var(--mid);margin:4px 0 14px}.sum b{color:var(--ink)}
+.win{margin-bottom:22px}.wh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding-bottom:8px;margin-bottom:12px}.wh h2{font-size:34px;line-height:40px}.wh .cnt{margin-left:auto;font-size:14px;color:var(--mid);white-space:nowrap}.wh{flex-wrap:nowrap}.wh .label{flex:1;min-width:0}
+.list{display:grid;gap:12px}
+@media (min-width:900px){.wins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;align-items:start}}</style></head><body>
+<div class="demo-bar">Demo: panel florysty fikcyjnej kwiaciarni. Przesuwasz tylko swoje zamówienie testowe</div>
+<header class="ptop"><div class="wrap"><div class="who"><span class="logo">Dobrana</span><span class="role">Panel florysty</span></div><span class="live"><i></i>Na żywo</span></div></header>
+<main class="wrap page"><h1 style="font-size:clamp(30px,5vw,44px);line-height:1.1">Dziś, wtorek 24.11</h1><p class="sum"><span><b>4</b> do ułożenia</span><span><b>1</b> w drodze</span><span><b>1</b> dostarczone</span></p><div class="wins"><section class="win"><div class="wh"><h2>12–14</h2><span class="label">Teraz · wyjazd 12:00</span><span class="cnt">2 do zrobienia</span></div><div class="list"><article class="ocard" aria-label="Zamówienie DB-1124-3F9A21">
+  <div class="row"><span class="num">DB-1124-3F9A21 · dziś 12–14</span><span class="st prep">W przygotowaniu</span></div>
+  <h3>Koralowy Wieczór</h3>
+  <p class="note">„Za te wszystkie lata. Kocham.”</p>
+  <p class="to">Dla: <b>Halina</b>, ul. Puławska</p>
+  
+  <div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><span class="tag surprise">Niespodzianka</span><span class="tag">Przykład</span></div>
+  <p class="auto">Przykład: przesunie się sam.</p>
+</article><article class="ocard" aria-label="Zamówienie DB-1124-77C0E4">
+  <div class="row"><span class="num">DB-1124-77C0E4 · dziś 12–14</span><span class="st paid">Opłacone</span></div>
+  <h3>Biała Karta</h3>
+  <p class="note">„Dziękuję za pomoc przy przeprowadzce.”</p>
+  <p class="to">Dla: <b>Tomek</b>, ul. Grójecka</p>
+  
+  <div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><span class="tag">Przykład</span></div>
+  <p class="auto">Przykład: przesunie się sam.</p>
+</article></div></section><section class="win"><div class="wh"><h2>14–16</h2><span class="label">Następne · wyjazd 14:00</span><span class="cnt">2 do zrobienia</span></div><div class="list"><article class="ocard mine" aria-label="Zamówienie DB-1124-802790">
+  <div class="row"><span class="num">DB-1124-802790 · dziś 14–16</span><span class="st paid">Opłacone</span></div>
+  <h3>Słoneczna</h3>
+  <p class="note">„Wszystkiego dobrego, niech ten dzień będzie lekki.”</p>
+  <p class="to">Dla: <b>Mama</b>, ul. Puławska</p>
+  
+  <div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><span class="tag mine">Twoje zamówienie</span></div>
+  <button class="btn" type="button">Zacznij układać</button>
+</article><article class="ocard" aria-label="Zamówienie DB-1124-A1B2C3">
+  <div class="row"><span class="num">DB-1124-A1B2C3 · dziś 14–16</span><span class="st paid">Opłacone</span></div>
+  <h3>Polna Łąka × 2</h3>
+  <p class="note">„Wszystkiego najlepszego, Zosiu!”</p>
+  <p class="to">Dla: <b>Zosia</b>, ul. Racławicka</p>
+  <p class="warn">Kurier: Domofon nie działa, proszę dzwonić.</p>
+  <div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><span class="tag">Przykład</span></div>
+  <p class="auto">Przykład: przesunie się sam.</p>
+</article></div></section><section class="win"><div class="wh"><h2>10–12</h2><span class="label">Wcześniej dziś</span><span class="cnt">nic do zrobienia</span></div><div class="list"><article class="ocard" aria-label="Zamówienie DB-1124-5D6E7F">
+  <div class="row"><span class="num">DB-1124-5D6E7F · dziś 10–12</span><span class="st way">W drodze</span></div>
+  <h3>Mała Wiosna</h3>
+  <p class="note">„Na dobry początek w nowym mieszkaniu.”</p>
+  <p class="to">Dla: <b>Ewa</b>, ul. Mokotowska</p>
+  
+  <div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><span class="tag">Przykład</span></div>
+  <p class="auto">Przykład: przesunie się sam.</p>
+</article><article class="ocard done-card" aria-label="Zamówienie DB-1124-0A0B0C">
+  <div class="row"><span class="num">DB-1124-0A0B0C · dziś 10–12</span><span class="st done">Dostarczone</span></div>
+  <h3>Ciepły Papier</h3>
+  <p class="note">„Dziękuję, że jesteś.”</p>
+  <p class="to">Dla: <b>Piotr</b>, ul. Hoża</p>
+  
+  <div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><span class="tag">Przykład</span></div>
+  
+</article></div></section><section class="win"><div class="wh"><h2>Jutro</h2><span class="label">10–12</span><span class="cnt">1 opłacone</span></div><div class="list"><article class="ocard" aria-label="Zamówienie DB-1125-1C2D3E">
+  <div class="row"><span class="num">DB-1125-1C2D3E · jutro 10–12</span><span class="st paid">Opłacone</span></div>
+  <h3>Gęsty Ogród</h3>
+  
+  <p class="to">Dla: <b>Marta</b>, ul. Wilcza</p>
+  
+  <div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><span class="tag">Przykład</span></div>
+  <p class="auto">Przykład: przesunie się sam.</p>
+</article></div></section></div></main>
+<div class="toast" role="status"><span class="live"><i></i></span><span><b>Nowe zamówienie:</b> Słoneczna, dziś 14–16</span></div>
+</body></html>
