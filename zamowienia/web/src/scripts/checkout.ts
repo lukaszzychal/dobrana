@@ -48,8 +48,10 @@ function totals() {
 function summaryHtml() {
   const t = totals();
   return `<div class="line"><span>${esc(bouquet.name)} × ${state.qty}</span><span>${zl(t.items)}</span></div>` +
-    (state.zone ? `<div class="line"><span>Dostawa, ${esc(state.zone.name.toLowerCase())}${state.slot ? ", " + slotLabel(state.slot) : ""}</span><span>${zl(t.delivery)}</span></div>` : "") +
-    `<div class="line sum"><span>Razem</span><span>${zl(t.total)}</span></div>`;
+    (state.zone
+      ? `<div class="line"><span>Dostawa, ${esc(state.zone.name.toLowerCase())}${state.slot ? ", " + slotLabel(state.slot) : ""}</span><span>${zl(t.delivery)}</span></div>`
+      : `<div class="line muted"><span>Dostawa</span><span>cena po podaniu kodu</span></div>`) +
+    `<div class="line sum"><span>${state.zone ? "Razem" : "Razem bez dostawy"}</span><span>${zl(t.total)}</span></div>`;
 }
 function render() {
   const t = totals();
@@ -58,7 +60,8 @@ function render() {
   $("sum").innerHTML = summaryHtml() + `<div class="qty" aria-label="Ilość bukietów"><button type="button" data-q="-1" aria-label="Mniej">−</button><span>${state.qty}</span><button type="button" data-q="1" aria-label="Więcej">+</button></div>`;
   document.querySelector("[data-sum]")!.innerHTML = summaryHtml();
   const to = val("recipientName");
-  document.querySelector("[data-to]")!.textContent = `Dla: ${to || "…"}`;
+  document.querySelector("[data-to]")!.textContent = `Dla: ${to || "imię odbiorcy (krok 2)"}`;
+  (document.querySelector("[data-msghint]") as HTMLElement).hidden = current === 1; // w kroku 2 pole bileciku jest obok
   document.querySelector("[data-msg]")!.textContent = `„${val("note")}”`;
   const addr = [val("street"), val("flat")].filter(Boolean).join("/");
   document.querySelector("[data-when]")!.textContent = state.slot ? `Dostawa ${slotLabel(state.slot)}${addr ? " · " + addr + ", Warszawa" : ""}` : "Wybierz dzień i godzinę dostawy.";

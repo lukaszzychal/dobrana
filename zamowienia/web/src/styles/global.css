@@ -91,3 +91,5 @@ footer.foot a{color:inherit}
 #slots{min-height:192px}
 @media (min-width:1024px){#slots{min-height:136px}}
 .card>*{min-width:0}
+.ticket .tk-title{font:400 22px/28px var(--serif);margin-bottom:10px}
+.ticket .tk-hint{margin:-8px 0 12px}
