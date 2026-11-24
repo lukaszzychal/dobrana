@@ -1,0 +1,72 @@
+# Wspólne kroki zamówienia K2 (dostawa → odbiorca i bilecik → dane i płatność) do przekierowania na stronę Stripe (sandbox).
+# Używane przez k2-ios.yaml i k2-android.yaml. Tworzy prawdziwe zamówienie testowe (wygaśnie po 30 min i zwolni okno).
+appId: ${APP}
+---
+- assertVisible: "Dokąd i na kiedy?"
+- tapOn: "Kod pocztowy odbiorcy"
+- inputText: "02-583"
+- runFlow:
+    file: close-kb.yaml
+    env:
+      APP: ${APP}
+- extendedWaitUntil:
+    visible: "Strefa 1.*"
+    timeout: 10000
+- takeScreenshot: k2-krok1
+- scrollUntilVisible:
+    element: "Dalej"
+- tapOn: "Dalej"
+- assertVisible: "Do kogo jadą kwiaty?"
+- tapOn: "Imię odbiorcy"
+- inputText: "Mama"
+- runFlow:
+    file: close-kb.yaml
+    env:
+      APP: ${APP}
+- tapOn: "Telefon odbiorcy"
+- inputText: "600100200"
+- runFlow:
+    file: close-kb.yaml
+    env:
+      APP: ${APP}
+- scrollUntilVisible:
+    element: "Ulica i numer"
+- tapOn: "Ulica i numer"
+- inputText: "Pulawska 12" # Maestro na Androidzie nie wpisuje polskich znaków
+- runFlow:
+    file: close-kb.yaml
+    env:
+      APP: ${APP}
+- scrollUntilVisible:
+    element: "Dalej"
+- tapOn: "Dalej"
+- assertVisible: "Twoje dane i płatność"
+- tapOn: "Imię i nazwisko"
+- inputText: "Jan Testowy"
+- runFlow:
+    file: close-kb.yaml
+    env:
+      APP: ${APP}
+- tapOn: "E-mail"
+- inputText: "jan@example.com"
+- runFlow:
+    file: close-kb.yaml
+    env:
+      APP: ${APP}
+- scrollUntilVisible:
+    element: "Telefon"
+- tapOn: "Telefon"
+- inputText: "600300400"
+- runFlow:
+    file: close-kb.yaml
+    env:
+      APP: ${APP}
+- scrollUntilVisible:
+    element: "Akceptuję regulamin.*"
+- tapOn: "Akceptuję regulamin.*"
+- takeScreenshot: k2-krok3
+- tapOn: "Zapłać testowo.*"
+- extendedWaitUntil:
+    visible: "Piaskownica|Zapłać użytkownikowi.*"
+    timeout: 20000
+- takeScreenshot: k2-stripe

@@ -90,3 +90,4 @@ footer.foot a{color:inherit}
 .day.ph{display:block;background:var(--paper);border-color:transparent}
 #slots{min-height:192px}
 @media (min-width:1024px){#slots{min-height:136px}}
+.card>*{min-width:0}

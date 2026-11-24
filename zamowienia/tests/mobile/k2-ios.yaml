@@ -1,0 +1,10 @@
+# K2 na iPhonie (Safari). Uruchom przy `npm run dev` (Worker na 127.0.0.1:8787):
+# maestro --device <UDID> test tests/mobile/k2-ios.yaml
+appId: com.apple.mobilesafari
+---
+- launchApp
+- openLink: http://127.0.0.1:8787/zamowienie/nowe/?bukiet=mala-wiosna
+- runFlow:
+    file: k2-steps.yaml
+    env:
+      APP: com.apple.mobilesafari

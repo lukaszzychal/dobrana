@@ -1,0 +1,20 @@
+# K2 na Androidzie (Chrome w emulatorze; 10.0.2.2 = komputer). maestro --device emulator-5554 test tests/mobile/k2-android.yaml
+appId: com.android.chrome
+---
+- launchApp
+- openLink: http://10.0.2.2:8787/zamowienie/nowe/?bukiet=mala-wiosna
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "Use without an account"
+    commands:
+      - tapOn: "Use without an account"
+- runFlow:
+    when:
+      visible: "Got it"
+    commands:
+      - tapOn: "Got it"
+- runFlow:
+    file: k2-steps.yaml
+    env:
+      APP: com.android.chrome

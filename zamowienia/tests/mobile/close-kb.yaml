@@ -1,0 +1,15 @@
+# Zamknięcie klawiatury: Android: dotknięcie napisu „Krok … z 3” (hideKeyboard = „wstecz” otwiera panel historii Chrome); na iOS w Safari Maestro nie potrafi zamknąć klawiatury numerycznej (znane ograniczenie), próbujemy Enter.
+appId: ${APP}
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: "Krok . z 3"
+          optional: true
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - pressKey: Enter
