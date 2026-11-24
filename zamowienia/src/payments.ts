@@ -34,6 +34,8 @@ export function stripePayments(env: StripeEnv): Payments {
           metadata: { order_id: i.orderId, number: i.number },
           payment_intent_data: { metadata: { order_id: i.orderId, number: i.number } },
           expires_at: i.expiresAt,
+          // Wygląd strony płatności tylko dla tej aplikacji (ustawienia konta Stripe bez zmian).
+          branding_settings: { display_name: "Dobrana (demo)", background_color: "#f4efe6", button_color: "#a82f1c", border_style: "rectangular", font_family: "lora" },
           // Bez payment_method_types: Stripe sam dobiera metody (karta, BLIK, Przelewy24, Link) z ustawień konta.
           line_items: [
             ...i.lines.map((l) => ({ quantity: l.qty, price_data: { currency: "pln", unit_amount: l.priceGr, product_data: { name: l.name } } })),

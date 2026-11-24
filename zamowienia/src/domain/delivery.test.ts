@@ -42,11 +42,11 @@ describe("czas warszawski", () => {
 describe("okna dostawy", () => {
   it("dziś: minione okna i okna bez czasu na ułożenie bukietu są niedostępne", () => {
     const s = slotsFor("2026-11-23", waw("2026-11-23T11:20:00"));
-    expect(s.map((x) => [x.start, x.status])).toEqual([[10, "past"], [12, "past"], [14, "free"], [16, "free"], [18, "free"]]);
+    expect(s.map((x) => [x.start, x.status])).toEqual([[10, "past"], [12, "too_soon"], [14, "free"], [16, "free"], [18, "free"]]);
   });
   it("odcięcie o 14:00: o 13:59 dziś się da, o 14:00 już nie", () => {
     expect(slotsFor("2026-11-23", waw("2026-11-23T13:59:00")).filter((x) => x.status === "free").map((x) => x.start)).toEqual([16, 18]);
-    expect(slotsFor("2026-11-23", waw("2026-11-23T14:00:00")).every((x) => x.status === "past")).toBe(true);
+    expect(slotsFor("2026-11-23", waw("2026-11-23T14:00:00")).map((x) => x.status)).toEqual(["past", "past", "past", "too_soon", "too_soon"]);
   });
   it("limit miejsc: ostatnie miejsca i pełne okno", () => {
     const now = waw("2026-11-23T08:00:00");

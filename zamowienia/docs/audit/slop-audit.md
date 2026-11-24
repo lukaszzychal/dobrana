@@ -38,3 +38,10 @@ Ludzkie sklepy kwiaciarskie z referencji K1 (`projects/kwiaciarnia/docs/referenc
 | Test 3 sekund u osoby z zewnątrz | **do zrobienia przez autora** | |
 
 **Pytanie do autora:** czy ekran zamówienia przechodzi test 3 sekund (ktoś z zewnątrz od razu wie, że to zamówienie kwiatów z dostawą na godzinę)? I który element uznajesz za „zrobiony ręcznie”?
+
+## Decyzje autora i poprawki (2026-11-24)
+- **#1 „minęło” → poprawione** (decyzja: „tak popraw”): API rozróżnia `past` (okno już się zaczęło) i `too_soon` (w przyszłości, ale nie zdążymy: mniej niż 2 h na bukiet albo po 14:00); na stronie „minęło” / „nie zdążymy”. Testy domeny zaktualizowane (34 zielone). Na żywo o 14:39: 10–14 „minęło”, 16–18 „nie zdążymy”.
+- **Element zrobiony ręcznie: bilecik** (decyzja autora) — treść kartki pisana na żywo na bileciku obok formularza.
+- **#3 marka na stronie Stripe → zrobione tylko dla tej aplikacji** (decyzja: „tak, tylko jeśli dotyczy tej aplikacji, a nie ogólnie”): `branding_settings` w sesji Checkout (nazwa „Dobrana (demo)”, tło `#f4efe6`, przycisk `#a82f1c`, prostokątne obramowania, font `lora`); ustawienia konta Stripe bez zmian. Zrzut: `shots/stripe-marka-390.png`.
+- **Przelewy24 i Klarna**: bez zmian (decyzja: „zostaw”).
+- Otwarte: test 3 sekund u osoby z zewnątrz (autor).

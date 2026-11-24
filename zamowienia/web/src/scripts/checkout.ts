@@ -3,7 +3,7 @@ import { dayLabel, esc, slotLabel, zl } from "./format";
 
 type Bouquet = { id: string; name: string; price: number };
 type Zone = { id: number; name: string; areas: string; priceGr: number };
-type Slot = { id: string; start: number; end: number; status: "past" | "full" | "last" | "free" | "closed"; left: number };
+type Slot = { id: string; start: number; end: number; status: "past" | "too_soon" | "full" | "last" | "free" | "closed"; left: number };
 
 const root = document.getElementById("checkout")!;
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -117,7 +117,7 @@ async function pickDay(day: string) {
   document.querySelectorAll<HTMLElement>("[data-day]").forEach((b) => { const on = b.dataset.day === day; b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on)); });
   $("slots").innerHTML = `<p class="hint">Sprawdzamy wolne godziny…</p>`;
   const r = await api<{ slots: Slot[] }>(`/slots?date=${day}`);
-  const txt: Record<Slot["status"], (s: Slot) => string> = { past: () => "minęło", full: () => "pełne", closed: () => "zamknięte", last: (s) => s.left === 1 ? "ostatnie miejsce" : `ostatnie ${s.left} miejsca`, free: () => "wolne" };
+  const txt: Record<Slot["status"], (s: Slot) => string> = { past: () => "minęło", too_soon: () => "nie zdążymy", full: () => "pełne", closed: () => "zamknięte", last: (s) => s.left === 1 ? "ostatnie miejsce" : `ostatnie ${s.left} miejsca`, free: () => "wolne" };
   $("slots").innerHTML = (r.body.slots ?? []).map((s) => {
     const ok = s.status === "free" || s.status === "last";
     return `<button class="slot${ok ? "" : " off"}" type="button" role="radio" aria-checked="false" data-slot="${s.id}"${ok ? "" : " disabled"}><b>${s.start}–${s.end}</b><span>${txt[s.status](s)}</span></button>`;

@@ -35,7 +35,8 @@ export function weekdayOf(date: string): number {
 
 export const isClosed = (date: string): boolean => weekdayOf(date) === 0;
 
-export type SlotStatus = "past" | "full" | "last" | "free" | "closed";
+// past: okno już się zaczęło; too_soon: okno w przyszłości, ale nie zdążymy (za mało czasu na bukiet albo po 14:00).
+export type SlotStatus = "past" | "too_soon" | "full" | "last" | "free" | "closed";
 export type Slot = { id: string; start: number; end: number; status: SlotStatus; left: number };
 
 export const slotId = (date: string, start: number): string => `${date}T${String(start).padStart(2, "0")}`;
@@ -56,7 +57,8 @@ export function slotsFor(date: string, now: Date, booked: Readonly<Record<string
     const left = Math.max(0, SLOT_CAPACITY - used);
     let status: SlotStatus;
     if (isClosed(date)) status = "closed";
-    else if (inPast || (isToday && (nowMin >= CUTOFF_HOUR * 60 || start * 60 < nowMin + LEAD_MINUTES))) status = "past";
+    else if (inPast || (isToday && start * 60 <= nowMin)) status = "past";
+    else if (isToday && (nowMin >= CUTOFF_HOUR * 60 || start * 60 < nowMin + LEAD_MINUTES)) status = "too_soon";
     else if (left === 0) status = "full";
     else if (left <= LAST_PLACES) status = "last";
     else status = "free";
