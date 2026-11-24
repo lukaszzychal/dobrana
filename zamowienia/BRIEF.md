@@ -10,7 +10,7 @@ Osoba, która nie zna się na kwiatach i chce wysłać bukiet bliskiej osobie w 
 
 ## Zakres MVP
 1. **Koszyk:** bukiet z kolekcji K1 (te same dane `bouquets.json`) lub wynik kreatora; ilość; bilecik (tekst z kreatora do poprawienia).
-2. **Dostawa:** strefy po kodzie pocztowym (Warszawa: 3 strefy z ceną; poza strefami tylko odbiór osobisty), okna dostawy co 2 godziny w godzinach pracy, **„zamów do 14:00, dostarczymy dziś”**, limit zamówień na okno, niedziela zamknięte.
+2. **Dostawa:** strefy po kodzie pocztowym (Warszawa: 3 strefy z ceną; poza strefami brak zamówienia: demo pokazuje tylko dostawę, odbioru osobistego nie ma (decyzja autora 2026-11-24, wariant A)), okna dostawy co 2 godziny w godzinach pracy, **„zamów do 14:00, dostarczymy dziś”**, limit zamówień na okno, niedziela zamknięte.
 3. **Płatność:** Stripe Checkout w trybie testowym (karta, BLIK, Przelewy24 jako metody testowe); webhook z weryfikacją podpisu ustawia status „opłacone”; idempotencja.
 4. **Potwierdzenie i status:** strona potwierdzenia i strona statusu zamówienia pod niezgadywalnym linkiem (przygotowanie pod K3, panel florysty na żywo).
 5. **Wszędzie baner demo:** fikcyjna firma, płatności testowe, nic nie zostanie dostarczone.

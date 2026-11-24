@@ -93,3 +93,14 @@ footer.foot a{color:inherit}
 .card>*{min-width:0}
 .ticket .tk-title{font:400 22px/28px var(--serif);margin-bottom:10px}
 .ticket .tk-hint{margin:-8px 0 12px}
+/* Ściąga dla testującego demo */
+.demo-help{border:1px solid var(--rule);background:var(--card);border-radius:2px;margin:0 0 18px;font-size:15px;line-height:22px}
+.demo-help summary{cursor:pointer;padding:12px 14px;min-height:44px;box-sizing:border-box;font-weight:500;list-style-position:inside}
+.demo-help summary:focus-visible{outline:2px solid var(--poppy);outline-offset:2px}
+.demo-help .dh-body{display:grid;gap:14px;padding:0 14px 14px}
+.demo-help h3{font:500 12px/16px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--mid);margin:0 0 6px}
+.demo-help ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.demo-help code{font-size:14px;background:var(--paper);padding:1px 5px;border-radius:2px;white-space:nowrap}
+@media (min-width:860px){.demo-help .dh-body{grid-template-columns:1fr 1fr;column-gap:28px}}
+.hint code{font-size:13px;background:var(--paper);padding:1px 4px;border-radius:2px;white-space:nowrap}
+[hidden]{display:none!important}

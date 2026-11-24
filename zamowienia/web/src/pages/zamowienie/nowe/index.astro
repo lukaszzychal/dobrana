@@ -1,12 +1,14 @@
 ---
 import Base from "../../../layouts/Base.astro";
 import { bouquets } from "../../../data";
+import DemoHelp from "../../../components/DemoHelp.astro";
 ---
 <Base title="Zamówienie · Dobrana (demo)">
   <main class="wrap page" id="checkout" data-catalog={JSON.stringify(bouquets)}>
     <div class="cols">
       <div>
         <p class="alert" id="fatal" hidden></p>
+        <DemoHelp />
         <!-- Krok 1: dostawa -->
         <section class="stp on" id="k1" aria-labelledby="h1">
           <div class="prog"><span class="label">Krok 1 z 3</span><span class="hint" style="margin:0">Dostawa</span></div>
@@ -55,6 +57,7 @@ import { bouquets } from "../../../data";
             <div class="field" id="f-consent"><label class="check"><input type="checkbox" id="consent" /><span>Akceptuję regulamin (demo). Dane odbiorcy i Twoje przetwarzamy tylko w celu realizacji zamówienia.</span></label><p class="err" hidden></p></div>
             <p class="alert" id="payErr" hidden></p>
             <button class="btn wide" type="button" id="pay">Zapłać testowo</button>
+            <p class="hint">Na stronie Stripe: karta <code>4242 4242 4242 4242</code>, data 12/34, CVC 123, albo BLIK <code>123456</code>.</p>
             <p class="paynote">Przejdziesz na stronę płatności Stripe w trybie testowym (karta, BLIK). Nic nie zostanie pobrane.</p>
             <div class="nav last"><button class="btn ghost" type="button" data-go="k2">Wstecz</button></div>
           </div>

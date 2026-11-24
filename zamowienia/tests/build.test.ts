@@ -26,6 +26,21 @@ describe.skipIf(!existsSync("dist/index.html"))("front K2 (dist)", () => {
     for (const id of ["zip", "recipientName", "recipientPhone", "street", "flat", "notes", "surprise", "note", "buyerName", "buyerEmail", "buyerPhone", "consent", "pay"]) expect(html).toContain(`id="${id}"`);
     expect(html).toMatch(/data-catalog="\[{&quot;id&quot;:&quot;koralowy-wieczor/);
   });
+  it("ściąga demo jest na liście i na zamówieniu, zgodna z regułami (strefy, cutoff, BLIK)", async () => {
+    const { zoneFor } = await import("../src/domain/zones");
+    const { CUTOFF_HOUR, SLOT_CAPACITY } = await import("../src/domain/delivery");
+    for (const p of ["index.html", "zamowienie/nowe/index.html"]) {
+      const html = page(p);
+      expect(html).toContain('class="demo-help"');
+      expect(html).toContain("4242 4242 4242 4242");
+      expect(html).toContain(`do ${CUTOFF_HOUR}:00`);
+      expect(html).toContain(`mieszczą się ${SLOT_CAPACITY} dostawy`);
+      expect(html).not.toMatch(/tylko odbiór osobisty/);
+    }
+    expect(zoneFor("00-001")?.id).toBe(1); expect(zoneFor("02-999")?.id).toBe(1);
+    expect(zoneFor("03-000")?.id).toBe(2); expect(zoneFor("04-999")?.id).toBe(2);
+    expect(zoneFor("05-500")).toBeNull(); expect(zoneFor("59-300")).toBeNull();
+  });
   it("stopka linkuje do huba Dobrany", () => {
     expect(page("zamowienie/nowe/index.html")).toContain('href="https://dobrana.lukaszzychal.dev/"');
   });

@@ -18,7 +18,7 @@ export function normalizeZip(input: string): string | null {
 
 /**
  * Strefa dla kodu warszawskiego (00-001 do 04-999). Przykładowy podział po prefiksie:
- * 00-02 → strefa 1, 03-04 → strefa 2. Poza Warszawą: null (tylko odbiór osobisty).
+ * 00-02 → strefa 1, 03-04 → strefa 2. Poza Warszawą: null (w demo brak dostawy i odbioru osobistego).
  */
 export function zoneFor(input: string): Zone | null {
   const zip = normalizeZip(input);

@@ -1,0 +1,41 @@
+---
+// Ściąga dla testującego: co działa, co nie, jakie dane wpisać. Treść musi zgadzać się z regułami w src/domain.
+interface Props { open?: boolean }
+const { open = false } = Astro.props;
+---
+<details class="demo-help" open={open}>
+  <summary>Jak przetestować to demo: kody, terminy, płatność testowa</summary>
+  <div class="dh-body">
+    <div>
+      <h3>Kod pocztowy</h3>
+      <ul>
+        <li><b>Działa:</b> Warszawa, <b>00-001 do 02-999</b> (strefa 1, dostawa 15 zł) oraz <b>03-000 do 04-999</b> (strefa 2, 25 zł). Na przykład <code>02-583</code>.</li>
+        <li><b>Nie działa:</b> każdy inny kod (np. <code>05-500</code>, <code>59-300</code>). Dowozimy tylko w Warszawie, odbioru osobistego w demo nie ma.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Terminy</h3>
+      <ul>
+        <li>Poniedziałek–sobota, okna 10–12, 12–14, 14–16, 16–18, 18–20. W niedzielę nie dowozimy.</li>
+        <li>Na dziś tylko do 14:00 i najpóźniej 2 godziny przed oknem (tyle trwa ułożenie bukietu).</li>
+        <li>W jednym oknie mieszczą się 4 dostawy; potem okno jest „pełne”.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Płatność (tryb testowy Stripe, nic nie zostanie pobrane)</h3>
+      <ul>
+        <li><b>Karta:</b> <code>4242 4242 4242 4242</code>, dowolna przyszła data (np. 12/34), CVC <code>123</code>.</li>
+        <li><b>Karta odrzucona:</b> <code>4000 0000 0000 9995</code> (brak środków).</li>
+        <li><b>BLIK:</b> dowolny 6-cyfrowy kod, np. <code>123456</code>.</li>
+        <li>Nie wpisuj prawdziwej karty. Jeśli nie zapłacisz w 30 minut, zamówienie wygaśnie, a termin wróci do puli.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Dane i czego jeszcze nie ma</h3>
+      <ul>
+        <li>Wpisz zmyślone imiona, telefon i adres. Nie wysyłamy e-maili ani SMS-ów; zamówienie trafia tylko do bazy demo.</li>
+        <li>Status zatrzyma się na „W przygotowaniu”: panel florysty, który przesuwa zamówienie dalej, to kolejny etap (K3).</li>
+      </ul>
+    </div>
+  </div>
+</details>
