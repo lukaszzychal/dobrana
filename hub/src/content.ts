@@ -2,19 +2,20 @@
 export type Lang = "pl" | "en";
 export const siteUrl = process.env.SITE_URL ?? "https://dobrana.lukaszzychal.dev";
 export const K1_URL = "https://dobrana-wizytowka.lukaszzychal.dev/";
+export const K2_URL = "https://dobrana-zamowienia.lukaszzychal.dev/";
 export const paths: Record<Lang, string> = { pl: "/", en: "/en/" };
 
-export type Stage = { n: string; title: string; stack: string; text: string; status: "live" | "planned"; href?: string };
+export type Stage = { n: string; title: string; stack: string; text: string; status: "live" | "planned"; href?: string; cta?: string };
 
 const stagesPl: Stage[] = [
   { n: "01", title: "Wizytówka z kreatorem bukietu", stack: "Astro, TypeScript, Vitest", text: "Strona kwiaciarni z kreatorem: cztery pytania (dla kogo, okazja, nastrój, budżet) i trafiony bukiet z podpowiedzią na bilecik. Dopasowanie to testowana funkcja, a zamówienie to gotowa wiadomość. Lighthouse mobile 100/100/100 (pomiar z 2026-10-29), dostępna z klawiatury, bez cookies.", status: "live", href: K1_URL },
-  { n: "02", title: "Zamówienia i dostawa", stack: "Backend do decyzji, płatność w trybie testowym", text: "Koszyk, sloty dostawy z godziną „zamów do 14:00”, strefy dostawy. Płatności tylko w sandboxie.", status: "planned" },
+  { n: "02", title: "Zamówienia i dostawa", stack: "Hono, Cloudflare Workers, D1, Stripe (tryb testowy)", text: "Zamówienie bukietu z dostawą na konkretną godzinę: strefa po kodzie pocztowym, okna co 2 godziny z limitem miejsc, „zamów do 14:00, dostarczymy dziś”, płatność kartą lub BLIK-iem w trybie testowym Stripe i strona statusu zamówienia. Ceny liczy serwer, webhook ma weryfikację podpisu.", status: "live", href: K2_URL, cta: "Zamów testowo" },
   { n: "03", title: "Panel florysty na żywo", stack: "Czas rzeczywisty", text: "Kolejka zamówień i statusy na żywo, podgląd statusu dla klienta.", status: "planned" },
   { n: "04", title: "Kreator jako produkt (SaaS)", stack: "Wiele florystów w jednym systemie", text: "Florysta wgrywa swoje bukiety i reguły, a na własną stronę dostaje widżet kreatora. Abonament w trybie testowym.", status: "planned" },
 ];
 const stagesEn: Stage[] = [
   { n: "01", title: "Brochure site with a bouquet builder", stack: "Astro, TypeScript, Vitest", text: "A flower shop's site with a builder: four questions (who it is for, occasion, mood, budget) and a matching bouquet with a suggested card message. The matching is a unit-tested function and the order is a ready-made message. Lighthouse mobile 100/100/100 (measured 2026-10-29), keyboard accessible, no cookies. The site itself is in Polish only.", status: "live", href: K1_URL },
-  { n: "02", title: "Orders and delivery", stack: "Backend to be decided, payment in test mode", text: "A basket, delivery slots with an “order by 2 pm” cut-off, delivery zones. Payments in sandbox only.", status: "planned" },
+  { n: "02", title: "Orders and delivery", stack: "Hono, Cloudflare Workers, D1, Stripe (test mode)", text: "Ordering a bouquet for delivery at a set time: zone from the postcode, two-hour slots with limited places, “order by 2 pm for same-day delivery”, card or BLIK payment in Stripe test mode, and an order status page. Prices are computed on the server; the webhook signature is verified. The site is in Polish only.", status: "live", href: K2_URL, cta: "Place a test order (Polish only)" },
   { n: "03", title: "Live florist dashboard", stack: "Real time", text: "A live order queue with statuses, and a status view for the customer.", status: "planned" },
   { n: "04", title: "The builder as a product (SaaS)", stack: "Many florists in one system", text: "A florist uploads their own bouquets and rules and gets the builder as a widget for their own site. Subscription in test mode.", status: "planned" },
 ];
@@ -29,7 +30,7 @@ const pl = {
   h1: ["Od wizytówki ", "do SaaS"],
   lead: "Jedna fikcyjna kwiaciarnia rośnie z etapu na etap. Za każdym razem inna technologia, ten sam cel: strona, która działa i da się ją utrzymać.",
   stagesTitle: "Cztery etapy",
-  stagesLead: "Pierwszy etap jest gotowy i można go obejrzeć. Pozostałe są w planie, więc bez linków.",
+  stagesLead: "Dwa pierwsze etapy są gotowe i można je obejrzeć. Pozostałe są w planie, więc bez linków.",
   live: "Gotowe",
   planned: "W planie",
   open: "Zobacz wizytówkę",
@@ -54,7 +55,7 @@ const en: typeof pl = {
   h1: ["From a brochure site ", "to SaaS"],
   lead: "One fictional flower shop grows from stage to stage. A different technology each time, the same goal: a site that works and can be maintained.",
   stagesTitle: "Four stages",
-  stagesLead: "The first stage is done and can be viewed. The others are planned, so no links yet.",
+  stagesLead: "The first two stages are done and can be viewed. The others are planned, so no links yet.",
   live: "Live",
   planned: "Planned",
   open: "View the brochure site (Polish only)",

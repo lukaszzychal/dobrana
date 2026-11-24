@@ -27,7 +27,7 @@ const t = dict[lang];
             <h3>{s.title}</h3>
             <p class="stack">{s.stack}</p>
             <p>{s.text}</p>
-            {s.href ? <a class="btn" href={s.href}>{t.open}</a> : null}
+            {s.href ? <a class="btn" href={s.href}>{s.cta ?? t.open}</a> : null}
           </div>
           <span class="badge">{s.status === "live" ? t.live : t.planned}</span>
         </li>
