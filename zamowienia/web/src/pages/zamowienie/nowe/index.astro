@@ -17,7 +17,8 @@ import { bouquets } from "../../../data";
             <div class="field" id="f-zip"><label for="zip">Kod pocztowy odbiorcy</label><input id="zip" inputmode="numeric" autocomplete="postal-code" placeholder="00-000" maxlength="6" /><div class="zone" id="zone" hidden></div><p class="err" id="e-zip" hidden></p></div>
             <div><p class="label" style="margin-bottom:8px">Dzień</p><div class="days" id="days" role="radiogroup" aria-label="Dzień dostawy"><span class="day ph" aria-hidden="true"></span><span class="day ph" aria-hidden="true"></span><span class="day ph" aria-hidden="true"></span><span class="day ph" aria-hidden="true"></span></div></div>
             <div><p class="label" style="margin-bottom:8px">Godzina</p><div class="slots" id="slots" role="radiogroup" aria-label="Godzina dostawy"><p class="hint">Wybierz dzień.</p></div><p class="err" id="e-slot" hidden></p></div>
-            <div class="nav"><a class="btn ghost" id="back1">Wstecz</a><button class="btn" type="button" id="next1" disabled>Dalej</button></div>
+            <p class="hint" id="why1" aria-live="polite"></p>
+            <div class="nav"><a class="btn ghost" id="back1">Wstecz</a><button class="btn" type="button" id="next1" disabled aria-describedby="why1">Dalej</button></div>
           </div>
         </section>
         <!-- Krok 2: odbiorca i bilecik -->

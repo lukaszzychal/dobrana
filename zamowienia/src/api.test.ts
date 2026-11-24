@@ -63,7 +63,9 @@ beforeEach(async () => {
 describe("API: strefy, dni i okna", () => {
   it("strefa po kodzie, kod spoza stref i zły format", async () => {
     expect(await (await call("/zone?zip=02583")).json()).toMatchObject({ zip: "02-583", zone: { id: 1, priceGr: 1500 } });
-    expect((await call("/zone?zip=05-500")).status).toBe(404);
+    const out = await call("/zone?zip=05-500");
+    expect(out.status).toBe(404);
+    expect(((await out.json()) as { message: string }).message).not.toMatch(/odbiór osobisty/);
     expect((await call("/zone?zip=abc")).status).toBe(400);
   });
   it("dni dostawy i odliczanie do 14:00", async () => {

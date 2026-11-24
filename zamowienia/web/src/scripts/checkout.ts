@@ -67,6 +67,12 @@ function render() {
   document.querySelector("[data-when]")!.textContent = state.slot ? `Dostawa ${slotLabel(state.slot)}${addr ? " · " + addr + ", Warszawa" : ""}` : "Wybierz dzień i godzinę dostawy.";
   $<HTMLInputElement>("zipro").value = state.zip ? `${state.zip} Warszawa` : "";
   $<HTMLButtonElement>("next1").disabled = !(state.zone && state.slot);
+  // Dlaczego „Dalej” jest nieaktywne: jedno zdanie zamiast wyszarzonego przycisku bez wyjaśnienia.
+  const raw = val("zip");
+  $("why1").textContent = state.zone && state.slot ? ""
+    : !raw ? "Wpisz kod pocztowy odbiorcy, żeby przejść dalej."
+    : !state.zone ? "Dalej przejdziesz z kodem z Warszawy (strefa dostawy)."
+    : "Wybierz godzinę dostawy, żeby przejść dalej.";
   $<HTMLButtonElement>("pay").textContent = `Zapłać testowo ${zl(t.total)}`;
 }
 $("sum").addEventListener("click", (e) => {
