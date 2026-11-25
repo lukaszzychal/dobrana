@@ -86,3 +86,5 @@ Szkielet K2, `BRIEF.md`, ADR 0001 (Hono + Workers + D1) i 0002 (Stripe test) zaa
 - Gałąź `kwiaciarnia-k3` w worktree `../Portfolio360-kwiaciarnia` (od `main` 1d252f5).
 - Decyzje autora: tryb pokazowy, Durable Objects + WebSocket, adres `dobrana-panel.lukaszzychal.dev` → `BRIEF-K3.md`, `docs/adr/0003-panel-na-zywo-durable-objects.md`.
 - Następny krok: makiety panelu (≥ 3 warianty, telefon i tablet) i strony statusu z aktualizacją na żywo; potem plastry (migracja, przejścia statusów, Durable Object, front).
+- 2026-11-25: makieta wybrana przez autora: **R2-3** (kolejka po oknach + dolny pasek „Twoje zamówienie” z arkuszem-bilecikiem). Propozycja do potwierdzenia: przełącznik widoku „Kolejka” (domyślny) / „Tablica” (kanban z rundy 1, te same karty i ten sam pasek).
+- 2026-11-25: opis płatności i metadane `app` w Stripe wdrożone (wersja Workera 0172e709).

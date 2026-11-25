@@ -27,3 +27,5 @@ Decyzja autora po rundzie 1: „hybryda A+C”. Wszystkie trzy: kolejka po oknac
 **Rekomendacja agenta: R2-3 „pasek na dole”.** Panel pokazuje to, czym jest (kolejka dnia), a odwiedzający i tak ma swoją akcję w zasięgu kciuka od pierwszej sekundy; szczegóły i bilecik w arkuszu po dotknięciu.
 Zrzuty: `shots/r2-*-m.png`, `-m-full.png`, `-t.png`, arkusz: `shots/r2-3-arkusz-*.png`. Brak poziomego przewijania. Generator: `python3 docs/variants-k3/gen_k3_r2.py`.
 Następnie: oś ruchu (nowe zamówienie wjeżdża do okna, zmiana statusu, arkusz), potem bramka 2.
+
+**Decyzja autora (2026-11-25): R2-3 „pasek na dole”.** Autor pyta też o drugi widok „tablica statusów” (kanban, wariant B z rundy 1) do przełączania; propozycja agenta w STATUS.md.
