@@ -17,6 +17,7 @@ Pokazać drugą stronę zamówienia: florysta widzi kolejkę na dziś i jutro, p
 
 ## Zakres MVP
 1. **Kolejka:** zamówienia z dziś i jutra pogrupowane po oknach dostawy (10–12, 12–14…), najbliższe okno na górze; karta zamówienia: bukiet i ilość, bilecik, odbiorca i adres, uwagi dla kuriera, „Niespodzianka”, numer zamówienia.
+1a. **Dwa widoki tych samych danych (decyzja autora 2026-11-25):** „Kolejka” (domyślny; po oknach dostawy, makieta R2-3 z dolnym paskiem „Twoje zamówienie” i arkuszem-bilecikiem) oraz „Tablica” (kanban po statusach: Do ułożenia / Układane / W drodze / Dostarczone). Wspólne karty, pasek i arkusz; przełącznik zapamiętuje wybór na urządzeniu; zmiana na żywo trafia do obu widoków.
 2. **Przejścia statusów:** Opłacone → W przygotowaniu → W drodze → Dostarczone; tylko do przodu i tylko o jeden krok, sprawdzane na serwerze; zapis czasu każdej zmiany.
 3. **Na żywo:** nowe opłacone zamówienie (webhook Stripe) pojawia się w panelu bez odświeżania; zmiana statusu w panelu pojawia się u klienta na stronie statusu K2 bez odświeżania; przy zerwanym połączeniu automatyczne wznowienie i dociągnięcie stanu.
 4. **Strona statusu K2:** zamiast jednorazowego odpytywania subskrypcja zmian; link do panelu w trybie pokazowym.

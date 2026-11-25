@@ -77,3 +77,19 @@ b3 = f'<main class="wrap page">{DAY}<div class="wins">{queue(skip_mine=True)}</d
 open(f"{OUT}/r2-3/index.html","w").write(page("K3 R2-3: pasek na dole", b3, css3))
 open(f"{OUT}/r2-3/arkusz.html","w").write(page("K3 R2-3: pasek na dole (arkusz)", b3.replace(bar,"") + f'<div class="scrim"></div><div class="sheet">{ticket(mine)}</div>', css3))
 print("ok")
+
+# Przełącznik widoku „Kolejka / Tablica” (decyzja autora 2026-11-25): te same karty i ten sam pasek.
+TOG = lambda on: f'<nav class="views" aria-label="Widok"><a href="index.html"{" aria-current=page" if on=="q" else ""}>Kolejka</a><a href="tablica.html"{" aria-current=page" if on=="t" else ""}>Tablica</a></nav>'
+css_t = css3 + """.views{display:inline-flex;border:1px solid var(--rule);border-radius:2px;margin:0 0 14px}.views a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;color:var(--ink);text-decoration:none;font-size:15px}.views a[aria-current]{background:var(--green);color:var(--ivory)}
+.cols{display:grid;gap:18px}.col h2{font-size:24px;line-height:30px;margin-bottom:8px}.col h2 span{font:500 15px/1 var(--sans);color:var(--mid)}
+@media (min-width:900px){.cols{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}.col{background:rgba(235,228,214,.45);padding:10px;min-height:60vh}.ocard.mini h3{font-size:18px}.ocard.mini .row{flex-wrap:wrap}}"""
+def board():
+    out=[]
+    for k,n in [("paid","Do ułożenia"),("prep","Układane"),("way","W drodze"),("done","Dostarczone")]:
+        lst=[o for o in O if o["st"]==k]
+        cards="".join(f'<a class="minelink" href="arkusz.html">Twoje zamówienie: <b>{E(o["b"])}</b> · {o["win"]}</a>' if o.get("mine") else mini(o) for o in lst)
+        out.append(f'<section class="col"><h2>{n} <span>{len(lst)}</span></h2><div class="list">{cards}</div></section>')
+    return '<div class="cols">'+"".join(out)+'</div>'
+open(f"{OUT}/r2-3/index.html","w").write(page("K3 R2-3: kolejka", f'<main class="wrap page">{DAY}{TOG("q")}<div class="wins">{queue(skip_mine=True)}</div></main>{bar}', css_t))
+open(f"{OUT}/r2-3/tablica.html","w").write(page("K3 R2-3: tablica", f'<main class="wrap page">{DAY}{TOG("t")}{board()}</main>{bar}', css_t))
+print("widoki ok")

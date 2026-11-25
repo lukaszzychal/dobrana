@@ -29,3 +29,4 @@ Zrzuty: `shots/r2-*-m.png`, `-m-full.png`, `-t.png`, arkusz: `shots/r2-3-arkusz-
 Następnie: oś ruchu (nowe zamówienie wjeżdża do okna, zmiana statusu, arkusz), potem bramka 2.
 
 **Decyzja autora (2026-11-25): R2-3 „pasek na dole”.** Autor pyta też o drugi widok „tablica statusów” (kanban, wariant B z rundy 1) do przełączania; propozycja agenta w STATUS.md.
+**Dwa widoki (decyzja autora 2026-11-25):** przełącznik „Kolejka / Tablica” nad listą (`r2-3/index.html`, `r2-3/tablica.html`); te same karty, ten sam dolny pasek i arkusz. Tablica: na tablecie 4 kolumny statusów, na telefonie sekcje jedna pod drugą. Zrzuty `shots/r2-3-tablica-*.png`.
