@@ -14,3 +14,16 @@ Trzy kierunki panelu florysty w trybie pokazowym (decyzja autora: zamówienia pr
 Zrzuty: `shots/<wariant>-m.png` (telefon 390 px), `-m-full.png` (cała strona), `-t.png` (tablet poziomo 1180 px). Brak poziomego przewijania we wszystkich, fonty załadowane.
 Podgląd lokalny: `python3 -m http.server 4421 --bind 127.0.0.1` w `projects/kwiaciarnia`, adres `http://127.0.0.1:4421/zamowienia/docs/variants-k3/a/index.html` (b/, c/, status/). Generator: `python3 docs/variants-k3/gen_k3.py`.
 Następnie: runda 2 (bliskie warianty wybranego kierunku + ruch: pojawienie się nowego zamówienia i zmiana statusu), potem bramka 2.
+
+## Runda 2 (2026-11-25): bliskie warianty hybrydy A+C
+Decyzja autora po rundzie 1: „hybryda A+C”. Wszystkie trzy: kolejka po oknach dostawy (A) z kompaktowymi kartami przykładowymi (bukiet, bilecik, odbiorca, numer) i karta-bilecik „Twoje zamówienie” z C (jedyna z przyciskiem i paskiem etapów). Różnią się tym, gdzie jest karta i przycisk.
+
+| Wariant | Gdzie „Twoje zamówienie” | Plusy | Minusy |
+|---|---|---|---|
+| **R2-1 przypięta karta** (`r2-1/`) | na górze strony; na tablecie przyklejona po lewej, kolejka po prawej; w kolejce odnośnik „↑” | odwiedzający od razu widzi swoje zamówienie i przycisk | na telefonie karta zajmuje cały pierwszy ekran, kolejki (sedno panelu) nie widać |
+| **R2-2 karta w swoim oknie** (`r2-2/`) | rozwinięta w swoim oknie (14–16) między innymi zamówieniami; u góry skrót „Twoje zamówienie ↓” | najbardziej prawdziwe (widać, że to zamówienie jest jednym z kolejki); świetny układ tabletu (dwie kolumny okien) | na telefonie przycisk dopiero po przewinięciu lub dotknięciu skrótu |
+| **R2-3 pasek na dole** (`r2-3/`, `r2-3/arkusz.html`) | przyklejony dolny pasek „Twoje · 14–16 · Słoneczna” + przycisk akcji; dotknięcie nazwy otwiera kartę-bilecik jako arkusz | kolejka na pierwszym ekranie, akcja zawsze pod kciukiem (ręce zajęte kwiatami); na tablecie pasek jako pływająca karta | treść bileciku dopiero w arkuszu; pasek zasłania dół listy (dodany zapas na dole) |
+
+**Rekomendacja agenta: R2-3 „pasek na dole”.** Panel pokazuje to, czym jest (kolejka dnia), a odwiedzający i tak ma swoją akcję w zasięgu kciuka od pierwszej sekundy; szczegóły i bilecik w arkuszu po dotknięciu.
+Zrzuty: `shots/r2-*-m.png`, `-m-full.png`, `-t.png`, arkusz: `shots/r2-3-arkusz-*.png`. Brak poziomego przewijania. Generator: `python3 docs/variants-k3/gen_k3_r2.py`.
+Następnie: oś ruchu (nowe zamówienie wjeżdża do okna, zmiana statusu, arkusz), potem bramka 2.
