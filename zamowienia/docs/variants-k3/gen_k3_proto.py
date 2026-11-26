@@ -68,6 +68,14 @@ def board_p():
 
 open(f"{OUT}/r2-3/index.html", "w").write(page("K3 R2-3: kolejka (prototyp)", f'<main class="wrap page">{DAY}{TOG("q")}<div class="wins">{queue_p()}</div></main>{bar_p}{sheet_p}', css_p))
 open(f"{OUT}/r2-3/tablica.html", "w").write(page("K3 R2-3: tablica (prototyp)", f'<main class="wrap page">{DAY}{TOG("t")}{board_p()}</main>{bar_p}{sheet_p}', css_p))
+# Numer wersji w odnośnikach między widokami: przeglądarka nie użyje starej kopii strony z pamięci podręcznej.
+import time
+VER = str(int(time.time()))
+for name in ("index.html", "tablica.html"):
+    fp = f"{OUT}/r2-3/{name}"
+    h = open(fp, encoding="utf-8").read().replace('href="index.html"', f'href="index.html?v={VER}"').replace('href="tablica.html"', f'href="tablica.html?v={VER}"')
+    open(fp, "w", encoding="utf-8").write(h)
+print("wersja", VER)
 # Stary statyczny arkusz: przekierowanie do prototypu z otwartym arkuszem (zrzuty i README go używały).
 open(f"{OUT}/r2-3/arkusz.html", "w").write('<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=index.html#arkusz"><title>Arkusz</title><a href="index.html#arkusz">Prototyp z otwartym arkuszem</a>')
 print("prototyp ok")
