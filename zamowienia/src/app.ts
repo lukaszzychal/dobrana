@@ -126,7 +126,12 @@ export function createApp(deps: Deps = defaultDeps) {
     const row = await c.env.DB.prepare("SELECT id, number, status, slot_id, total_gr, recipient_name FROM orders WHERE token = ?1").bind(token).first<{ id: string; number: string; status: string; slot_id: string; total_gr: number; recipient_name: string }>();
     if (!row) return c.json({ error: "Nie znaleziono zamówienia." }, 404);
     const items = await c.env.DB.prepare("SELECT name, qty FROM order_items WHERE order_id = ?1").bind(row.id).all<{ name: string; qty: number }>();
-    return c.json({ number: row.number, status: row.status, slot: row.slot_id, totalGr: row.total_gr, recipient: row.recipient_name, items: items.results });
+    // Godziny etapów (K3): ostatnie wejście w każdy etap; cofnięcie usuwa godzinę etapów, których już nie ma.
+    const ev = await c.env.DB.prepare("SELECT to_status, at FROM order_events WHERE order_id = ?1 ORDER BY id").bind(row.id).all<{ to_status: string; at: string }>();
+    const reached = isFlowStatus(row.status) ? FLOW.slice(0, FLOW.indexOf(row.status) + 1) : [];
+    const times: Record<string, string> = {};
+    for (const e of ev.results) if ((reached as string[]).includes(e.to_status)) times[e.to_status] = e.at;
+    return c.json({ number: row.number, status: row.status, slot: row.slot_id, totalGr: row.total_gr, recipient: row.recipient_name, items: items.results, times });
   });
 
   // Połączenie na żywo (WebSocket) dla panelu i strony statusu: tylko dla istniejącego tokenu, potem przekazanie do Durable Object.

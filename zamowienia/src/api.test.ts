@@ -286,3 +286,20 @@ describe("Tablica dnia (K3): przykłady i własne zamówienie", () => {
     expect(((await (await call(`/panel/board?t=${"f".repeat(32)}`)).json()) as Record<string, any>).mine).toBeNull();
   });
 });
+
+describe("Status klienta (K3): godziny etapów", () => {
+  it("pokazuje godziny osiągniętych etapów; po cofnięciu znika godzina etapu, którego już nie ma", async () => {
+    const r = await post(order({ slot: "2026-11-24T10" }));
+    const { token } = (await r.json()) as { token: string };
+    const id = (await env.DB.prepare("SELECT id FROM orders WHERE token = ?1").bind(token).first("id")) as string;
+    await hook(sessionEvent("evt_times_1", "checkout.session.completed", id));
+    const mv = (seen: string, dir: string) => call(`/panel/orders/${token}/status`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ seen, dir }) });
+    await mv("paid", "forward");
+    let s = (await (await call(`/orders/${token}`)).json()) as { status: string; times: Record<string, string> };
+    expect(s.status).toBe("preparing");
+    expect(Object.keys(s.times)).toEqual(["paid", "preparing"]);
+    await mv("preparing", "back");
+    s = (await (await call(`/orders/${token}`)).json()) as { status: string; times: Record<string, string> };
+    expect(Object.keys(s.times)).toEqual(["paid"]);
+  });
+});

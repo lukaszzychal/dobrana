@@ -104,3 +104,11 @@ footer.foot a{color:inherit}
 @media (min-width:860px){.demo-help .dh-body{grid-template-columns:1fr 1fr;column-gap:28px}}
 .hint code{font-size:13px;background:var(--paper);padding:1px 4px;border-radius:2px;white-space:nowrap}
 [hidden]{display:none!important}
+
+/* K3: status na żywo */
+.status-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.live-dot{display:inline-flex;align-items:center;gap:8px;font:500 13px/16px var(--sans);color:var(--green)}.live-dot i{width:9px;height:9px;border-radius:50%;background:#2f7a4f;box-shadow:0 0 0 3px rgba(47,122,79,.18)}
+.live-dot[data-state=off]{color:var(--mid)}.live-dot[data-state=off] i{background:var(--poppy);box-shadow:none}
+.status .fresh{background:#eef4ef;border-left:3px solid var(--green);padding:10px 12px;font-size:15px;margin-top:12px}
+.status .panel-link a{color:inherit;text-underline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
