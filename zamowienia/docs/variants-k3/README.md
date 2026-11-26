@@ -45,3 +45,5 @@ Trzy warianty ruchu w klikalnym prototypie R2-3 (przełącznik „Makieta, ruch�
 **Rekomendacja agenta: 2 Fizyczny.** Ruch ma tu funkcję: pokazuje, że zamówienie przeszło do kolejnego etapu i gdzie teraz jest, a arkusz z dołu jest naturalny na telefonie. Z wariantu 3 można ewentualnie wziąć tylko „spadającą karteczkę” dla nowego zamówienia (jeden znak marki), bez pieczątki.
 
 Nagrania: `motion/ruch-<wariant>-kolejka.gif` (telefon), `motion/ruch-<wariant>-tablica.gif` (tablet), `motion/ruch-porownanie-kolejka.gif` (trzy obok siebie). Podgląd na żywo: `r2-3/index.html?ruch=fizyczny` (spokojny, bilecik).
+
+**Poprawki po uwagach autora (2026-11-26):** panel porównania ruchu jest teraz wyraźny (zielona ramka nad listą z dużymi przyciskami 1/2/3 i instrukcją: symuluj, kliknij przycisk w pasku, kliknij nazwę bukietu). Arkusz na komputerze to panel z prawej (pełna wysokość), na telefonie arkusz z dołu; otwieranie animowane z JS, bez mignięcia (wcześniej centrowanie przez `transform` gryzło się z animacją i ekran „skakał”). GIF-y nagrane ponownie.

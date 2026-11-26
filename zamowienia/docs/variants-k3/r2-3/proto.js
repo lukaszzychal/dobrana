@@ -61,8 +61,20 @@
   function advance() { if (i < STEPS.length - 1) { i += 1; render(true); } }
   function open() {
     lastFocus = document.activeElement; sheet.hidden = false; scrim.hidden = false;
-    sheet.classList.toggle("open", false); void sheet.offsetWidth; sheet.classList.toggle("open", true);
-    $("#close").focus();
+    // Jedna animacja z JS (bez nakładania się reguł CSS): komputer = panel z prawej, telefon = arkusz z dołu.
+    const desk = matchMedia("(min-width: 900px)").matches;
+    const t = sheet.querySelector(".ticket");
+    const K = {
+      spokojny: [{ opacity: 0 }, { opacity: 1 }],
+      fizyczny: desk ? [{ transform: "translateX(100%)" }, { transform: "none" }] : [{ transform: "translateY(100%)" }, { transform: "none" }],
+      bilecik: desk ? [{ opacity: 0.2, transform: "scaleX(.6)", transformOrigin: "100% 50%" }, { opacity: 1, transform: "none", transformOrigin: "100% 50%" }]
+                    : [{ opacity: 0.2, transform: "scaleY(.55)", transformOrigin: "50% 0" }, { opacity: 1, transform: "none", transformOrigin: "50% 0" }],
+    };
+    if (!reduce) {
+      t.animate(K[mode], { duration: mode === "spokojny" ? 200 : 320, easing: "cubic-bezier(.16,1,.3,1)", fill: "backwards" });
+      scrim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, fill: "backwards" });
+    }
+    $("#close").focus({ preventScroll: true });
   }
   function close() { sheet.hidden = true; scrim.hidden = true; lastFocus?.focus(); }
 

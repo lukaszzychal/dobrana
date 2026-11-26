@@ -31,7 +31,9 @@ def mini(o):
     return f'''<article class="ocard mini{" done-card" if o["st"]=="done" else ""}"><div class="mrow"><img src="{IMG(o)}" alt="" width="56" height="70" loading="lazy"><div class="mbody"><h3>{E(o["b"])}{q(o)}</h3><span class="st {cls}">{lab}</span><p class="meta">{E(", ".join(r["items"][:2]))}…</p></div></div>
 <p class="note sm">„{E(o["note"])}”</p><p class="to">Dla: <b>{E(o["to"])}</b>, {E(o["street"])}</p>{warn}<div class="row"><span class="num">{o["num"]}</span><span class="tags">{tags}</span></div></article>'''
 
-css_p = css_t + """.sheet{left:50%;right:auto;transform:translateX(-50%);width:min(100%,560px);padding:0 0 calc(12px + env(safe-area-inset-bottom))}
+css_p = css_t + """.sheet{left:0;right:0;margin:0 auto;width:min(100%,560px);padding:0 0 calc(12px + env(safe-area-inset-bottom))}
+/* Komputer: arkusz jako panel z prawej, pełna wysokość (bez centrowania przez transform, które gryzło się z animacją). */
+@media (min-width:900px){.sheet{inset:0 0 0 auto;margin:0;width:480px;max-height:none;padding:0}.sheet .ticket{height:100%;max-height:none;border-width:0 0 0 2px;border-radius:0;box-shadow:-12px 0 40px rgba(0,0,0,.18)}.sheet .ticket::before{display:none}}
 .close{min-width:44px;min-height:44px;border:1px solid var(--rule);background:transparent;border-radius:2px;font-size:24px;line-height:1;color:var(--ink);cursor:pointer}
 .linkbtn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer;min-height:24px}
 button.minelink{width:100%;text-align:left;background:transparent;font:inherit;cursor:pointer}
@@ -70,12 +72,18 @@ open(f"{OUT}/r2-3/index.html", "w").write(page("K3 R2-3: kolejka (prototyp)", f'
 open(f"{OUT}/r2-3/tablica.html", "w").write(page("K3 R2-3: tablica (prototyp)", f'<main class="wrap page">{DAY}{TOG("t")}{board_p()}</main>{bar_p}{sheet_p}', css_p))
 # --- Oś ruchu (2026-11-26): przełącznik wariantu ruchu (tylko makieta), symulacja nowego zamówienia, toast. ---
 NEW = dict(num="DB-1124-B7C8D9", win="14–16", b="Różowy Wiatr", q=1, note="Spóźnione, ale z serca. Wszystkiego dobrego!", to="Kasia", street="ul. Nowowiejska", st="paid")
-MOTION_UI = ('<div class="mock" role="group" aria-label="Makieta: wariant ruchu"><span class="mlabel">Makieta, ruch:</span>'
-  '<a data-motion="spokojny" href="?ruch=spokojny">1 Spokojny</a><a data-motion="fizyczny" href="?ruch=fizyczny">2 Fizyczny</a><a data-motion="bilecik" href="?ruch=bilecik">3 Bilecik</a>'
-  '<button class="linkbtn" id="simulate" type="button">Symuluj nowe zamówienie</button></div>')
+MOTION_UI = ('<aside class="mock" aria-label="Makieta: porównanie wariantów ruchu"><p class="mtitle">Porównanie ruchu (tylko makieta)</p>'
+  '<div class="mseg"><a data-motion="spokojny" href="?ruch=spokojny">1 Spokojny</a><a data-motion="fizyczny" href="?ruch=fizyczny">2 Fizyczny</a><a data-motion="bilecik" href="?ruch=bilecik">3 Bilecik</a></div>'
+  '<ol class="msteps"><li><button class="btn ghost" id="simulate" type="button">Symuluj nowe zamówienie</button></li><li>Kliknij czerwony przycisk w pasku na dole</li><li>Kliknij nazwę bukietu w pasku (otwiera arkusz)</li></ol></aside>')
 EXTRA = f'<template id="newOrder">{mini(NEW)}</template><div class="toast" id="toast" role="status" hidden></div>'
-MCSS = """.mock{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;color:var(--mid);border:1px dashed var(--rule);padding:6px 10px;margin:0 0 14px}
-.mock a{color:var(--mid);text-underline-offset:3px;min-height:32px;display:inline-flex;align-items:center}.mock a[aria-current]{color:var(--ink);font-weight:600}.mock .linkbtn{margin-left:auto;color:var(--poppy)}
+MCSS = """.mock{border:2px dashed var(--green);background:#eef4ef;padding:12px 14px;margin:0 0 16px;display:grid;gap:10px;font-size:15px}
+.mtitle{font:600 13px/16px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
+.mseg{display:flex;flex-wrap:wrap;gap:6px}.mseg a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid var(--green);border-radius:2px;color:var(--green);text-decoration:none;background:var(--ivory);font-weight:500}.mseg a[aria-current]{background:var(--green);color:var(--ivory)}
+.msteps{margin:0;padding-left:20px;display:grid;gap:6px;color:var(--ink)}.msteps .btn{min-height:44px;padding:0 14px;font-size:15px}
+@media (min-width:900px){.mock{grid-template-columns:auto auto 1fr;align-items:center;gap:10px 18px}.msteps{grid-auto-flow:column;gap:18px}
+html[data-motion=fizyczny] .sheet.open .ticket{animation-name:mRight}html[data-motion=bilecik] .sheet.open .ticket{transform-origin:100% 50%;animation-name:mFold}}
+@keyframes mRight{from{transform:translateX(100%)}to{transform:none}}
+@keyframes mFold{from{opacity:.2;transform:scaleX(.6)}to{opacity:1;transform:none}}
 .toast[hidden]{display:none!important}.toast{bottom:auto;top:72px}
 .ocard{position:relative}.stamp{position:absolute;right:12px;top:50%;font:600 13px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--poppy);border:2px solid var(--poppy);padding:6px 8px;border-radius:2px;pointer-events:none;opacity:0;background:#fffaf0;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .steps li{transition:border-color .3s var(--ease)}
