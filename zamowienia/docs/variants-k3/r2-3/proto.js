@@ -21,6 +21,8 @@
       b.disabled = !s.action;
     });
     $$("[data-mst]").forEach((el) => { el.textContent = s.label; el.className = `st ${s.key}`; });
+    // Cofnięcie o jeden etap (poprawka pomyłki); na serwerze też tylko o jeden krok i z zapisem czasu.
+    $$("[data-undo]").forEach((b) => { b.hidden = i === 0; if (i > 0) b.textContent = `← Cofnij do „${STEPS[i - 1].label}”`; });
     $$(".steps li").forEach((li, n) => li.classList.toggle("on", n <= i));
     // Tablica: karta „Twoje zamówienie” w kolumnie swojego statusu, liczniki kolumn.
     const mine = $("#mineCard");
@@ -35,6 +37,7 @@
   function close() { sheet.hidden = true; scrim.hidden = true; lastFocus?.focus(); }
 
   $$("[data-act]").forEach((b) => b.addEventListener("click", advance));
+  $$("[data-undo]").forEach((b) => b.addEventListener("click", () => { if (i > 0) { i -= 1; render(true); } }));
   $$("[data-open]").forEach((b) => b.addEventListener("click", open));
   $("#close").addEventListener("click", close);
   scrim.addEventListener("click", close);

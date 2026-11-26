@@ -18,7 +18,8 @@ Pokazać drugą stronę zamówienia: florysta widzi kolejkę na dziś i jutro, p
 ## Zakres MVP
 1. **Kolejka:** zamówienia z dziś i jutra pogrupowane po oknach dostawy (10–12, 12–14…), najbliższe okno na górze; karta zamówienia: bukiet i ilość, bilecik, odbiorca i adres, uwagi dla kuriera, „Niespodzianka”, numer zamówienia.
 1a. **Dwa widoki tych samych danych (decyzja autora 2026-11-25):** „Kolejka” (domyślny; po oknach dostawy, makieta R2-3 z dolnym paskiem „Twoje zamówienie” i arkuszem-bilecikiem) oraz „Tablica” (kanban po statusach: Do ułożenia / Układane / W drodze / Dostarczone). Wspólne karty, pasek i arkusz; przełącznik zapamiętuje wybór na urządzeniu; zmiana na żywo trafia do obu widoków.
-2. **Przejścia statusów:** Opłacone → W przygotowaniu → W drodze → Dostarczone; tylko do przodu i tylko o jeden krok, sprawdzane na serwerze; zapis czasu każdej zmiany.
+2. **Przejścia statusów:** Opłacone → W przygotowaniu → W drodze → Dostarczone; o jeden krok do przodu albo **o jeden krok wstecz** (poprawka pomyłki, decyzja autora 2026-11-26), sprawdzane na serwerze; zapis czasu i kierunku każdej zmiany; klient widzi aktualny stan.
+2a. **Arkusz zamówienia dla florysty:** „Co ułożyć” (zdjęcie, nazwa bukietu, ilość, skład z `src/data/recipes.json` – dane demo, rozmiar, opakowanie), „Bilecik do napisania”, „Dostawa” (numer, odbiorca i telefon, adres z mieszkaniem, uwagi dla kuriera, niespodzianka, okno i godzina wyjazdu).
 3. **Na żywo:** nowe opłacone zamówienie (webhook Stripe) pojawia się w panelu bez odświeżania; zmiana statusu w panelu pojawia się u klienta na stronie statusu K2 bez odświeżania; przy zerwanym połączeniu automatyczne wznowienie i dociągnięcie stanu.
 4. **Strona statusu K2:** zamiast jednorazowego odpytywania subskrypcja zmian; link do panelu w trybie pokazowym.
 5. **Mobile-first:** układ od 360 px, cele dotykowe ≥ 44 px, jeden główny przycisk na kartę; widok tabletu poziomo (kolumny okien).
@@ -31,7 +32,7 @@ Prawdziwe logowanie florysty (w produkcji: Cloudflare Access lub konta z rolami,
 Zamówienia przykładowe: fikcyjne imiona, ulice z Warszawy bez numerów domów, bukiety i bileciki z K1. Teksty interfejsu pisze agent (3 opcje + rekomendacja przy nagłówkach i ważnych etykietach).
 
 ## Metryki sukcesu
-- Testy jednostkowe: przejścia statusów (tylko do przodu o jeden krok, odrzucenie innych), harmonogram zamówień przykładowych (deterministyczny od czasu), grupowanie kolejki po oknach.
+- Testy jednostkowe: przejścia statusów (o jeden krok do przodu lub wstecz, odrzucenie innych), harmonogram zamówień przykładowych (deterministyczny od czasu), grupowanie kolejki po oknach.
 - Testy API z lokalną D1 i Durable Object: zmiana statusu z tokenem (200), bez tokenu lub cudzym (403/404), wyścig dwóch kliknięć (jedno przejście), rozgłoszenie zmiany do subskrybentów.
 - E2E: zamówienie testowe → webhook → pojawia się w panelu → kliknięcie → strona statusu zmienia się bez odświeżania (dwie karty przeglądarki).
 - Lighthouse mobile ≥ 95 (bez SEO, `noindex`), WCAG 2.2 AA (`/wcag-audit`, w tym komunikaty na żywo przez `aria-live`), `prefers-reduced-motion`.

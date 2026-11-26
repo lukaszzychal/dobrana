@@ -1,0 +1,11 @@
+{
+  "_opis": "Przepisy bukietów dla panelu florysty (K3). Dane przykładowe (demo), nie prawdziwa receptura kwiaciarni. Klucze = id bukietów z K1 (src/data/bouquets.json).",
+  "koralowy-wieczor": { "items": ["9 róż koralowych", "5 goździków brzoskwiniowych", "3 gałązki eukaliptusa", "2 gałązki pistacji"], "size": "duży, ok. 55 cm", "wrap": "czarny papier, wstążka satynowa" },
+  "mala-wiosna": { "items": ["7 tulipanów", "5 gałązek frezji", "3 gałązki gipsówki"], "size": "mały, ok. 35 cm", "wrap": "biały papier, sznurek" },
+  "cieply-papier": { "items": ["5 róż kremowych", "3 gałązki bawełny", "5 suszonych traw", "2 gałązki eukaliptusa"], "size": "średni, ok. 45 cm", "wrap": "papier kraft, sznurek jutowy" },
+  "biala-karta": { "items": ["5 białych róż", "3 gałązki gipsówki", "2 gałązki ruskusa"], "size": "mały, ok. 35 cm", "wrap": "biały papier, wstążka" },
+  "rozowy-wiatr": { "items": ["7 róż różowych", "3 piwonie (sezonowo goździki)", "3 gałązki eukaliptusa"], "size": "średni, ok. 45 cm", "wrap": "różowy papier, wstążka" },
+  "gesty-ogrod": { "items": ["5 róż ogrodowych", "3 hortensje", "5 eustom", "5 gałązek zieleni"], "size": "duży, ok. 55 cm", "wrap": "papier kraft, wstążka lniana" },
+  "polna-laka": { "items": ["5 ostów", "7 rumianków", "5 kłosów trawy", "3 gałązki lawendy"], "size": "średni, ok. 45 cm, luźno związany", "wrap": "papier kraft, sznurek" },
+  "sloneczna": { "items": ["5 słoneczników", "3 gałązki eukaliptusa", "5 kłosów trawy"], "size": "średni, ok. 45 cm", "wrap": "papier kraft, sznurek jutowy" }
+}
