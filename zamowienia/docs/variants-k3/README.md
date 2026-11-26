@@ -32,3 +32,16 @@ Następnie: oś ruchu (nowe zamówienie wjeżdża do okna, zmiana statusu, arkus
 **Dwa widoki (decyzja autora 2026-11-25):** przełącznik „Kolejka / Tablica” nad listą (`r2-3/index.html`, `r2-3/tablica.html`); te same karty, ten sam dolny pasek i arkusz. Tablica: na tablecie 4 kolumny statusów, na telefonie sekcje jedna pod drugą. Zrzuty `shots/r2-3-tablica-*.png`.
 
 **Klikalny prototyp R2-3 (2026-11-26, po uwagach autora: przyciski nic nie robiły, arkusza nie dało się zamknąć, etykieta „Tylko to możesz przesuwać” niejasna).** `r2-3/index.html` i `r2-3/tablica.html` z `proto.js`: przycisk w pasku i w arkuszu przesuwa Twoje zamówienie (Opłacone → Układane → W drodze → Dostarczone), pasek, odnośnik w kolejce i kolumna w tablicy zmieniają się razem; arkusz otwiera nazwa w pasku lub odnośnik w kolejce, zamyka × / tło / Esc; stan wspólny dla obu widoków (sessionStorage), „Zacznij od nowa” w arkuszu. Etykieta zmieniona na „Twoje zamówienie testowe”, wyjaśnienie pod paskiem etapów. Test automatyczny: wszystkie kliknięcia, 0 błędów JS. Generator: `python3 docs/variants-k3/gen_k3_proto.py`.
+
+## Oś ruchu (2026-11-26)
+Trzy warianty ruchu w klikalnym prototypie R2-3 (przełącznik „Makieta, ruch” nad listą, tylko w makiecie; przycisk „Symuluj nowe zamówienie”). Te same trzy momenty: nowe zamówienie przychodzi na żywo (dymek u góry + karta w swoim oknie / w kolumnie „Do ułożenia”), florysta zmienia status, otwiera arkusz. Wszystkie wyłączają się przy `prefers-reduced-motion`.
+
+| Wariant | Nowe zamówienie | Zmiana statusu | Arkusz | Plusy | Minusy |
+|---|---|---|---|---|---|
+| **1 Spokojny** | zanikanie + krótka czerwona obwódka | karta pojawia się w nowym miejscu z zanikaniem | zanikanie | najspokojniejszy, najtańszy | w Tablicy karta „teleportuje się”: nie widać, dokąd poszła |
+| **2 Fizyczny** | wjazd z rozsunięciem listy | karta przejeżdża do następnej kolumny (FLIP), pasek lekko drga | wysuwa się z dołu | ruch tłumaczy, co się stało (skąd i dokąd); znany wzorzec z telefonów | najwięcej kodu (FLIP), trzeba pilnować płynności |
+| **3 Bilecik** | spada jak karteczka (lekki obrót) | pieczątka z nazwą etapu | rozkłada się od góry | najbardziej „marka Dobrany” | pieczątka to efekt dla efektu (ryzyko w `/slop-audit`), zasłania na chwilę treść |
+
+**Rekomendacja agenta: 2 Fizyczny.** Ruch ma tu funkcję: pokazuje, że zamówienie przeszło do kolejnego etapu i gdzie teraz jest, a arkusz z dołu jest naturalny na telefonie. Z wariantu 3 można ewentualnie wziąć tylko „spadającą karteczkę” dla nowego zamówienia (jeden znak marki), bez pieczątki.
+
+Nagrania: `motion/ruch-<wariant>-kolejka.gif` (telefon), `motion/ruch-<wariant>-tablica.gif` (tablet), `motion/ruch-porownanie-kolejka.gif` (trzy obok siebie). Podgląd na żywo: `r2-3/index.html?ruch=fizyczny` (spokojny, bilecik).

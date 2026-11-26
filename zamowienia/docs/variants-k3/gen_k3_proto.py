@@ -68,6 +68,46 @@ def board_p():
 
 open(f"{OUT}/r2-3/index.html", "w").write(page("K3 R2-3: kolejka (prototyp)", f'<main class="wrap page">{DAY}{TOG("q")}<div class="wins">{queue_p()}</div></main>{bar_p}{sheet_p}', css_p))
 open(f"{OUT}/r2-3/tablica.html", "w").write(page("K3 R2-3: tablica (prototyp)", f'<main class="wrap page">{DAY}{TOG("t")}{board_p()}</main>{bar_p}{sheet_p}', css_p))
+# --- Oś ruchu (2026-11-26): przełącznik wariantu ruchu (tylko makieta), symulacja nowego zamówienia, toast. ---
+NEW = dict(num="DB-1124-B7C8D9", win="14–16", b="Różowy Wiatr", q=1, note="Spóźnione, ale z serca. Wszystkiego dobrego!", to="Kasia", street="ul. Nowowiejska", st="paid")
+MOTION_UI = ('<div class="mock" role="group" aria-label="Makieta: wariant ruchu"><span class="mlabel">Makieta, ruch:</span>'
+  '<a data-motion="spokojny" href="?ruch=spokojny">1 Spokojny</a><a data-motion="fizyczny" href="?ruch=fizyczny">2 Fizyczny</a><a data-motion="bilecik" href="?ruch=bilecik">3 Bilecik</a>'
+  '<button class="linkbtn" id="simulate" type="button">Symuluj nowe zamówienie</button></div>')
+EXTRA = f'<template id="newOrder">{mini(NEW)}</template><div class="toast" id="toast" role="status" hidden></div>'
+MCSS = """.mock{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;color:var(--mid);border:1px dashed var(--rule);padding:6px 10px;margin:0 0 14px}
+.mock a{color:var(--mid);text-underline-offset:3px;min-height:32px;display:inline-flex;align-items:center}.mock a[aria-current]{color:var(--ink);font-weight:600}.mock .linkbtn{margin-left:auto;color:var(--poppy)}
+.toast[hidden]{display:none!important}.toast{bottom:auto;top:72px}
+.ocard{position:relative}.stamp{position:absolute;right:12px;top:50%;font:600 13px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--poppy);border:2px solid var(--poppy);padding:6px 8px;border-radius:2px;pointer-events:none;opacity:0;background:#fffaf0;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.steps li{transition:border-color .3s var(--ease)}
+/* 1 Spokojny: zanikanie i krótkie podświetlenie */
+[data-motion=spokojny] .is-new{animation:mFade .45s var(--ease) both,mGlow 1.8s ease-out .1s}
+[data-motion=spokojny] .is-moved{animation:mFade .35s var(--ease) both}
+[data-motion=spokojny] .sheet.open{animation:mFade .2s var(--ease) both}
+/* 2 Fizyczny: wjazd z rozsunięciem listy, przesunięcie między kolumnami (FLIP), arkusz z dołu */
+[data-motion=fizyczny] .is-new{animation:mGrow .42s var(--ease) both}
+[data-motion=fizyczny] .sheet.open .ticket{animation:mUp .32s var(--ease) both}
+[data-motion=fizyczny] button.minelink.is-moved,[data-motion=fizyczny] .bar.is-moved{animation:mNudge .4s var(--ease)}
+.minelink{position:relative}
+@keyframes mNudge{0%{transform:translateX(0)}40%{transform:translateX(8px)}100%{transform:none}}
+[data-motion=fizyczny] .scrim:not([hidden]){animation:mFade .2s linear both}
+/* 3 Bilecik: zamówienie spada jak karteczka, pieczątka przy zmianie statusu, arkusz rozkłada się */
+[data-motion=bilecik] .is-new{animation:mDrop .55s cubic-bezier(.34,1.4,.64,1) both}
+[data-motion=bilecik] .is-moved .stamp,[data-motion=bilecik] .bar.is-moved .stamp{animation:mStamp .9s var(--ease) both}
+[data-motion=bilecik] .sheet.open .ticket{transform-origin:50% 0;animation:mUnfold .34s var(--ease) both}
+@keyframes mFade{from{opacity:0}to{opacity:1}}
+@keyframes mGlow{0%{box-shadow:0 0 0 3px rgba(168,47,28,.35)}100%{box-shadow:0 0 0 0 rgba(168,47,28,0)}}
+@keyframes mGrow{from{opacity:0;transform:translateY(-14px);max-height:0}to{opacity:1;transform:none;max-height:420px}}
+@keyframes mUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes mDrop{from{opacity:0;transform:translateY(-28px) rotate(-3deg)}to{opacity:1;transform:none}}
+@keyframes mStamp{0%{opacity:0;transform:translateY(-50%) scale(1.6) rotate(-8deg)}35%{opacity:1;transform:translateY(-50%) scale(1) rotate(-8deg)}80%{opacity:1}100%{opacity:0;transform:translateY(-50%) scale(1) rotate(-8deg)}}
+@keyframes mUnfold{from{opacity:.2;transform:scaleY(.55)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}"""
+for name in ("index.html", "tablica.html"):
+    fp = f"{OUT}/r2-3/{name}"
+    h = open(fp, encoding="utf-8").read()
+    h = h.replace('</nav>', '</nav>' + MOTION_UI, 1).replace('<script src="proto.js', EXTRA + '<script src="proto.js', 1).replace('</style>', MCSS + '</style>', 1)
+    open(fp, "w", encoding="utf-8").write(h)
+
 # Numer wersji w odnośnikach między widokami: przeglądarka nie użyje starej kopii strony z pamięci podręcznej.
 import time
 VER = str(int(time.time()))
