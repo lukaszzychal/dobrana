@@ -1,4 +1,19 @@
-import { createApp } from "./app";
+// Worker K2 + K3. Ta sama aplikacja pod dwiema domenami: zamówienia (K2) i panel florysty (K3, ADR 0003).
+// Na domenie panelu strona główna „/” to panel (/panel/); reszta (API, obrazy, skrypty) wspólna.
+import { createApp, type Env } from "./app";
 
 export { Board } from "./live";
-export default createApp();
+
+const app = createApp();
+export const isPanelHost = (host: string) => host.startsWith("dobrana-panel.");
+
+export default {
+  async fetch(req: Request, env: Env & { ASSETS: Fetcher }, ctx: ExecutionContext): Promise<Response> {
+    const url = new URL(req.url);
+    if (url.pathname === "/" ) {
+      if (isPanelHost(url.hostname)) return env.ASSETS.fetch(new Request(new URL("/panel/", url), req));
+      return env.ASSETS.fetch(req);
+    }
+    return app.fetch(req, env, ctx);
+  },
+} satisfies ExportedHandler<Env & { ASSETS: Fetcher }>;
