@@ -6,6 +6,7 @@ import { orderTotal } from "./domain/money";
 import { normalizeZip, zoneFor } from "./domain/zones";
 import { validateOrder } from "./validate";
 import { stripePayments, type Payments, type StripeEnv } from "./payments";
+import { sampleOrders } from "./domain/samples";
 import { FLOW, NEXT_ACTION, STATUS_LABEL, isFlowStatus, transition, type Direction } from "./domain/status";
 import RECIPES from "./data/recipes.json";
 import { BOARD_NAME, type Board, type LiveMsg } from "./live";
@@ -146,21 +147,39 @@ export function createApp(deps: Deps = defaultDeps) {
   const statusView = (status: string) => ({ status, label: STATUS_LABEL[status as keyof typeof STATUS_LABEL] ?? status, next: isFlowStatus(status) ? NEXT_ACTION[status] : null, inFlow: isFlowStatus(status), step: isFlowStatus(status) ? FLOW.indexOf(status) : -1 });
 
   // Pełne dane zamówienia dla florysty: co ułożyć (skład z przepisu), bilecik, dostawa, historia zmian.
+  const recipeOf = (id: string) => { const r = (RECIPES as Record<string, unknown>)[id]; return r && typeof r === "object" ? (r as { items: string[]; size: string; wrap: string }) : null; };
+  const panelView = async (db: D1Database, o: PanelRow) => {
+    const items = await db.prepare("SELECT bouquet_id, name, qty FROM order_items WHERE order_id = ?1").bind(o.id).all<{ bouquet_id: string; name: string; qty: number }>();
+    const events = await db.prepare("SELECT from_status, to_status, direction, at FROM order_events WHERE order_id = ?1 ORDER BY id").bind(o.id).all();
+    return {
+      number: o.number, slot: o.slot_id, ...statusView(o.status),
+      items: items.results.map((i) => ({ id: i.bouquet_id, name: i.name, qty: i.qty, recipe: recipeOf(i.bouquet_id) })),
+      card: o.card_note,
+      delivery: { name: o.recipient_name, phone: o.recipient_phone, street: o.street, flat: o.flat, zip: o.zip, notes: o.courier_notes, surprise: o.surprise === 1 },
+      events: events.results,
+    };
+  };
+
   app.get("/panel/orders/:token", async (c) => {
     const token = c.req.param("token");
     if (!TOKEN.test(token)) return c.json(notFound, 404);
     const o = await findOrder(c.env.DB, token);
     if (!o) return c.json(notFound, 404);
-    const items = await c.env.DB.prepare("SELECT bouquet_id, name, qty FROM order_items WHERE order_id = ?1").bind(o.id).all<{ bouquet_id: string; name: string; qty: number }>();
-    const events = await c.env.DB.prepare("SELECT from_status, to_status, direction, at FROM order_events WHERE order_id = ?1 ORDER BY id").bind(o.id).all();
-    const recipes = RECIPES as Record<string, { items: string[]; size: string; wrap: string } | string>;
-    return c.json({
-      number: o.number, slot: o.slot_id, ...statusView(o.status),
-      items: items.results.map((i) => ({ id: i.bouquet_id, name: i.name, qty: i.qty, recipe: typeof recipes[i.bouquet_id] === "object" ? recipes[i.bouquet_id] : null })),
-      card: o.card_note,
-      delivery: { name: o.recipient_name, phone: o.recipient_phone, street: o.street, flat: o.flat, zip: o.zip, notes: o.courier_notes, surprise: o.surprise === 1 },
-      events: events.results,
-    });
+    return c.json(await panelView(c.env.DB, o));
+  });
+
+  // Tablica dnia w trybie pokazowym: zamówienia przykładowe (wyliczane z czasu) i, z tokenem, własne zamówienie odwiedzającego.
+  // Bez tokenu albo z nieznanym tokenem panel działa jako podgląd (same przykłady). Zamówień innych osób nie zwracamy.
+  app.get("/panel/board", async (c) => {
+    const now = deps.now();
+    const samples = sampleOrders(now).map((s) => ({
+      number: s.number, slot: s.slot, ...statusView(s.status), sample: true,
+      items: [{ id: s.bouquetId, name: CATALOG.get(s.bouquetId)?.name ?? s.bouquetId, qty: s.qty, recipe: recipeOf(s.bouquetId) }],
+      card: s.card, delivery: { name: s.to, street: s.street, notes: s.courier ?? null, surprise: s.surprise === true },
+    }));
+    const token = c.req.query("t") ?? "";
+    const o = TOKEN.test(token) ? await findOrder(c.env.DB, token) : null;
+    return c.json({ date: warsawTime(now).date, now: now.toISOString(), samples, mine: o ? await panelView(c.env.DB, o) : null });
   });
 
   // Zmiana statusu o jeden krok (do przodu lub wstecz). `seen` = stan, który widział florysta; zapis warunkowy w bazie,

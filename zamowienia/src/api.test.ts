@@ -268,3 +268,21 @@ describe("Na żywo (K3): powiadomienia i połączenie", () => {
     expect((await call("/live?t=" + "f".repeat(32), ws)).status).toBe(404);
   });
 });
+
+describe("Tablica dnia (K3): przykłady i własne zamówienie", () => {
+  it("bez tokenu: same przykłady z etapem, przepisem i bez telefonów", async () => {
+    const b = (await (await call("/panel/board")).json()) as Record<string, any>;
+    expect(b.mine).toBeNull();
+    expect(b.date).toBe("2026-11-23");
+    expect(b.samples).toHaveLength(6);
+    expect(b.samples[0]).toMatchObject({ sample: true, inFlow: true, items: [expect.objectContaining({ recipe: expect.any(Object) })] });
+    expect(JSON.stringify(b.samples)).not.toMatch(/phone/);
+  });
+  it("z tokenem: własne zamówienie z pełnymi danymi; nieznany token działa jak podgląd", async () => {
+    const r = await post(order({ slot: "2026-11-24T10" }));
+    const { token } = (await r.json()) as { token: string };
+    const b = (await (await call(`/panel/board?t=${token}`)).json()) as Record<string, any>;
+    expect(b.mine).toMatchObject({ status: "pending_payment", inFlow: false, delivery: { phone: "600100200" } });
+    expect(((await (await call(`/panel/board?t=${"f".repeat(32)}`)).json()) as Record<string, any>).mine).toBeNull();
+  });
+});
