@@ -142,7 +142,10 @@ export function createApp(deps: Deps = defaultDeps) {
         const paid = (event.type === "checkout.session.completed" && (s.payment_status === "paid" || s.payment_status === "no_payment_required"))
           || event.type === "checkout.session.async_payment_succeeded";
         if (paid) {
-          await db.prepare("UPDATE orders SET status = 'paid', paid_at = ?1 WHERE id = ?2 AND status = 'pending_payment'").bind(deps.now().toISOString(), orderId).run();
+          const at = deps.now().toISOString();
+          const upd = await db.prepare("UPDATE orders SET status = 'paid', paid_at = ?1 WHERE id = ?2 AND status = 'pending_payment'").bind(at, orderId).run();
+          // Historia statusów (K3): opłacenie jako pierwsze zdarzenie, tylko przy faktycznej zmianie.
+          if (upd.meta.changes === 1) await db.prepare("INSERT INTO order_events (order_id, from_status, to_status, direction, at) VALUES (?1, 'pending_payment', 'paid', 'payment', ?2)").bind(orderId, at).run();
         } else if (event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed") {
           await cancelPending(db, orderId);
         }

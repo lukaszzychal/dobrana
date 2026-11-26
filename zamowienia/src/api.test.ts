@@ -1,5 +1,5 @@
 // Testy API na lokalnej D1 (Miniflare przez getPlatformProxy z Wranglera). Zegar podstawiony, żeby testy nie zależały od godziny.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { getPlatformProxy } from "wrangler";
 import Stripe from "stripe";
@@ -49,7 +49,7 @@ const order = (over: Record<string, unknown> = {}) => ({
 beforeAll(async () => {
   const p = await getPlatformProxy<Env>({ configPath: "wrangler.jsonc", persist: false });
   env = { ...p.env, ...SECRETS }; dispose = p.dispose;
-  for (const f of ["migrations/0001_init.sql", "migrations/0002_webhook_events.sql"]) {
+  for (const f of readdirSync("migrations").filter((n) => n.endsWith(".sql")).sort().map((n) => `migrations/${n}`)) {
     await env.DB.exec(readFileSync(f, "utf8").split("\n").filter((l) => l.trim() && !l.startsWith("--")).join("\n"));
   }
 });
@@ -57,7 +57,7 @@ afterAll(async () => dispose());
 beforeEach(async () => {
   clock = new Date("2026-11-23T11:20:00+01:00");
   checkoutFails = false; sessions.length = 0;
-  await env.DB.exec("DELETE FROM order_items;\nDELETE FROM orders;\nDELETE FROM slot_bookings;\nDELETE FROM webhook_events;");
+  await env.DB.exec("DELETE FROM order_events;\nDELETE FROM order_items;\nDELETE FROM orders;\nDELETE FROM slot_bookings;\nDELETE FROM webhook_events;");
 });
 
 describe("API: strefy, dni i okna", () => {
@@ -154,6 +154,9 @@ describe("Stripe: sesja płatności i webhook", () => {
     const again = await hook(sessionEvent("evt_1", "checkout.session.completed", id));
     expect(await again.json()).toEqual({ received: true, duplicate: true });
     expect(await usedOf("2026-11-24T10")).toBe(1);
+    // Historia statusów (K3): jedno zdarzenie „opłacone”, mimo dwóch doręczeń.
+    const ev = await env.DB.prepare("SELECT from_status, to_status, direction FROM order_events WHERE order_id = ?1").bind(id).all();
+    expect(ev.results).toEqual([{ from_status: "pending_payment", to_status: "paid", direction: "payment" }]);
   });
 
   it("płatność z opóźnieniem: najpierw nieopłacone, potem async_payment_succeeded", async () => {
