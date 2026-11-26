@@ -89,3 +89,13 @@ Szkielet K2, `BRIEF.md`, ADR 0001 (Hono + Workers + D1) i 0002 (Stripe test) zaa
 - 2026-11-25: makieta wybrana przez autora: **R2-3** (kolejka po oknach + dolny pasek „Twoje zamówienie” z arkuszem-bilecikiem). Propozycja do potwierdzenia: przełącznik widoku „Kolejka” (domyślny) / „Tablica” (kanban z rundy 1, te same karty i ten sam pasek).
 - 2026-11-25: opis płatności i metadane `app` w Stripe wdrożone (wersja Workera 0172e709).
 - 2026-11-26: ruch wybrany przez autora: **wariant 4 „Połączenie”** (karteczka dla nowego zamówienia, przejazd karty w Tablicy, mała pieczątka w Kolejce, arkusz z boku/z dołu). Makieta + prototyp: `docs/variants-k3/r2-3/` (`?ruch=polaczenie`). Następnie: bramka 2 (zatwierdzenie makiety i ADR 0003 przez autora), potem plastry budowy.
+- 2026-11-26: **bramka 2 zaliczona** (autor: „zatwierdzam”). Budowa K3 w 6 plastrach + routing domen, wszystko na gałęzi `kwiaciarnia-k3`:
+  1. reguła przejść statusów (`src/domain/status.ts`) i historia zmian (migracja 0003 `order_events`);
+  2. API panelu: `GET /api/panel/orders/:token`, `POST /api/panel/orders/:token/status` (zapis warunkowy, 409 przy nieaktualnym kliknięciu);
+  3. Durable Object `Board` + WebSocket `/api/live` (hibernacja), powiadomienia po opłaceniu i zmianie statusu;
+  4. zamówienia przykładowe z czasu (`src/domain/samples.ts`) i `/api/panel/board`;
+  5. front panelu `/panel/` (Kolejka/Tablica, pasek, arkusz, cofanie, ruch „Połączenie”);
+  6. strona statusu na żywo (godziny etapów, „Przed chwilą…”, link do panelu);
+  7. Worker pod dwiema domenami (`/` na `dobrana-panel` = panel).
+- Testy: 61 (Vitest). E2E na `wrangler dev`: klik w panelu zmienia stronę klienta bez odświeżania, dwie karty panelu zsynchronizowane. Lighthouse mobile lokalnie: panel 100/100/100 (CLS 0,004), status 100/100/100 (CLS 0).
+- Do wdrożenia (za zgodą autora): migracja D1 0003 na produkcji, Durable Object (migracja v1), domena `dobrana-panel.lukaszzychal.dev`, deploy Workera; potem hub K3 „Gotowe”, karta autora, PR.

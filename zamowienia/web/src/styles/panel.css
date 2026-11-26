@@ -4,7 +4,7 @@
 .p-live i{width:9px;height:9px;border-radius:50%;background:var(--mid)}
 .p-live[data-state=on]{color:var(--green)}.p-live[data-state=on] i{background:#2f7a4f;box-shadow:0 0 0 3px rgba(47,122,79,.18)}
 .p-live[data-state=off] i{background:var(--poppy)}
-.p-page{padding-block:16px 120px}
+.p-page{padding-block:16px 120px;min-height:calc(100vh - 100px)}
 .p-day h1{font-size:clamp(28px,5vw,40px);line-height:1.1}
 .p-sum{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;color:var(--mid);margin:4px 0 14px}.p-sum b{color:var(--ink)}
 .p-help{border:1px solid var(--rule);background:var(--card);border-radius:2px;margin:0 0 14px;font-size:15px;line-height:22px}
@@ -24,7 +24,7 @@
 @media (min-width:900px){.p-cols{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}.p-col{background:rgba(235,228,214,.45);padding:10px;min-height:50vh}}
 /* Karty */
 .p-card{position:relative;background:var(--card);border:1px solid var(--rule);border-radius:2px;padding:14px;display:grid;gap:6px}
-.p-card.done{opacity:.65}
+.p-card.done{background:var(--paper)}.p-card.done img{opacity:.7}
 .p-mrow{display:flex;gap:12px;align-items:flex-start}.p-mrow img{width:56px;height:70px;object-fit:cover;border-radius:2px;flex:0 0 auto;background:var(--paper)}
 .p-mbody{flex:1;min-width:0;display:grid;gap:2px}.p-card h3{font-size:20px;line-height:26px}
 .p-meta{font-size:14px;line-height:20px;color:var(--mid)}
