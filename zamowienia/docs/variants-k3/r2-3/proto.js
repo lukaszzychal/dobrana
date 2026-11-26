@@ -13,7 +13,7 @@
   const $$ = (s) => [...document.querySelectorAll(s)];
   const sheet = $("#sheet"), scrim = $("#scrim");
   // Wariant ruchu (tylko makieta): ?ruch=spokojny|fizyczny|bilecik, zapamiętany między widokami.
-  const MODES = ["spokojny", "fizyczny", "bilecik"];
+  const MODES = ["spokojny", "fizyczny", "bilecik", "polaczenie"];
   let mode = new URLSearchParams(location.search).get("ruch");
   try { if (!MODES.includes(mode)) mode = sessionStorage.getItem("k3-proto-ruch"); else sessionStorage.setItem("k3-proto-ruch", mode); } catch {}
   if (!MODES.includes(mode)) mode = "spokojny";
@@ -48,7 +48,7 @@
     if (mine && col && mine.parentElement !== col) {
       const before = mine.getBoundingClientRect();
       col.prepend(mine);
-      if (announce && mode === "fizyczny" && !reduce) {
+      if (announce && (mode === "fizyczny" || mode === "polaczenie") && !reduce) {
         const after = mine.getBoundingClientRect();
         mine.animate([{ transform: `translate(${before.left - after.left}px, ${before.top - after.top}px)` }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.16,1,.3,1)" });
       }
@@ -71,7 +71,7 @@
                     : [{ opacity: 0.2, transform: "scaleY(.55)", transformOrigin: "50% 0" }, { opacity: 1, transform: "none", transformOrigin: "50% 0" }],
     };
     if (!reduce) {
-      t.animate(K[mode], { duration: mode === "spokojny" ? 200 : 320, easing: "cubic-bezier(.16,1,.3,1)", fill: "backwards" });
+      t.animate(K[mode === "polaczenie" ? "fizyczny" : mode], { duration: mode === "spokojny" ? 200 : 320, easing: "cubic-bezier(.16,1,.3,1)", fill: "backwards" });
       scrim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, fill: "backwards" });
     }
     $("#close").focus({ preventScroll: true });

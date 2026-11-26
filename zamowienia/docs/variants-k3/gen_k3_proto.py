@@ -73,7 +73,7 @@ open(f"{OUT}/r2-3/tablica.html", "w").write(page("K3 R2-3: tablica (prototyp)", 
 # --- Oś ruchu (2026-11-26): przełącznik wariantu ruchu (tylko makieta), symulacja nowego zamówienia, toast. ---
 NEW = dict(num="DB-1124-B7C8D9", win="14–16", b="Różowy Wiatr", q=1, note="Spóźnione, ale z serca. Wszystkiego dobrego!", to="Kasia", street="ul. Nowowiejska", st="paid")
 MOTION_UI = ('<aside class="mock" aria-label="Makieta: porównanie wariantów ruchu"><p class="mtitle">Porównanie ruchu (tylko makieta)</p>'
-  '<div class="mseg"><a data-motion="spokojny" href="?ruch=spokojny">1 Spokojny</a><a data-motion="fizyczny" href="?ruch=fizyczny">2 Fizyczny</a><a data-motion="bilecik" href="?ruch=bilecik">3 Bilecik</a></div>'
+  '<div class="mseg"><a data-motion="spokojny" href="?ruch=spokojny">1 Spokojny</a><a data-motion="fizyczny" href="?ruch=fizyczny">2 Fizyczny</a><a data-motion="bilecik" href="?ruch=bilecik">3 Bilecik</a><a data-motion="polaczenie" href="?ruch=polaczenie">4 Połączenie (rekomendacja)</a></div>'
   '<ol class="msteps"><li><button class="btn ghost" id="simulate" type="button">Symuluj nowe zamówienie</button></li><li>Kliknij czerwony przycisk w pasku na dole</li><li>Kliknij nazwę bukietu w pasku (otwiera arkusz)</li></ol></aside>')
 EXTRA = f'<template id="newOrder">{mini(NEW)}</template><div class="toast" id="toast" role="status" hidden></div>'
 MCSS = """.mock{border:2px dashed var(--green);background:#eef4ef;padding:12px 14px;margin:0 0 16px;display:grid;gap:10px;font-size:15px}
@@ -100,6 +100,11 @@ html[data-motion=fizyczny] .sheet.open .ticket{animation-name:mRight}html[data-m
 [data-motion=fizyczny] .scrim:not([hidden]){animation:mFade .2s linear both}
 /* 3 Bilecik: zamówienie spada jak karteczka, pieczątka przy zmianie statusu, arkusz rozkłada się */
 [data-motion=bilecik] .is-new{animation:mDrop .55s cubic-bezier(.34,1.4,.64,1) both}
+/* 4 Połączenie: karteczka dla nowego zamówienia, przejazd karty w Tablicy (JS), w Kolejce mała krótka pieczątka na krawędzi (nie zasłania tekstu) */
+[data-motion=polaczenie] .is-new{animation:mDrop .55s cubic-bezier(.34,1.4,.64,1) both}
+[data-motion=polaczenie] button.minelink .stamp{top:-11px;right:10px;font-size:11px;padding:3px 6px;border-width:1.5px}
+[data-motion=polaczenie] button.minelink:not(#mineCard).is-moved .stamp{animation:mStampSm .75s var(--ease) both}
+@keyframes mStampSm{0%{opacity:0;transform:scale(1.3) rotate(-5deg)}25%{opacity:1;transform:scale(1) rotate(-5deg)}75%{opacity:1;transform:rotate(-5deg)}100%{opacity:0;transform:rotate(-5deg)}}
 [data-motion=bilecik] .is-moved .stamp,[data-motion=bilecik] .bar.is-moved .stamp{animation:mStamp .9s var(--ease) both}
 [data-motion=bilecik] .sheet.open .ticket{transform-origin:50% 0;animation:mUnfold .34s var(--ease) both}
 @keyframes mFade{from{opacity:0}to{opacity:1}}
