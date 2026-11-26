@@ -88,3 +88,4 @@ Szkielet K2, `BRIEF.md`, ADR 0001 (Hono + Workers + D1) i 0002 (Stripe test) zaa
 - Następny krok: makiety panelu (≥ 3 warianty, telefon i tablet) i strony statusu z aktualizacją na żywo; potem plastry (migracja, przejścia statusów, Durable Object, front).
 - 2026-11-25: makieta wybrana przez autora: **R2-3** (kolejka po oknach + dolny pasek „Twoje zamówienie” z arkuszem-bilecikiem). Propozycja do potwierdzenia: przełącznik widoku „Kolejka” (domyślny) / „Tablica” (kanban z rundy 1, te same karty i ten sam pasek).
 - 2026-11-25: opis płatności i metadane `app` w Stripe wdrożone (wersja Workera 0172e709).
+- 2026-11-26: ruch wybrany przez autora: **wariant 4 „Połączenie”** (karteczka dla nowego zamówienia, przejazd karty w Tablicy, mała pieczątka w Kolejce, arkusz z boku/z dołu). Makieta + prototyp: `docs/variants-k3/r2-3/` (`?ruch=polaczenie`). Następnie: bramka 2 (zatwierdzenie makiety i ADR 0003 przez autora), potem plastry budowy.
