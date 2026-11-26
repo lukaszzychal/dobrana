@@ -41,6 +41,14 @@ describe.skipIf(!existsSync("dist/index.html"))("front K2 (dist)", () => {
     expect(zoneFor("03-000")?.id).toBe(2); expect(zoneFor("04-999")?.id).toBe(2);
     expect(zoneFor("05-500")).toBeNull(); expect(zoneFor("59-300")).toBeNull();
   });
+  it("panel florysty (K3): noindex, baner demo panelu, skrypt z pliku, przełącznik widoków i pasek", () => {
+    const html = page("panel/index.html");
+    expect(html).toMatch(/name="robots" content="noindex, nofollow"/);
+    expect(html).toMatch(/Demo: panel florysty fikcyjnej kwiaciarni/);
+    expect(html).not.toMatch(/<script(?![^>]*\bsrc=)[^>]*>/);
+    for (const id of ["queue", "board", "bar", "barAct", "sheet", "live", "announce"]) expect(html).toContain(`id="${id}"`);
+    expect(html).toContain('data-view="tablica"');
+  });
   it("stopka linkuje do huba Dobrany", () => {
     expect(page("zamowienie/nowe/index.html")).toContain('href="https://dobrana.lukaszzychal.dev/"');
   });

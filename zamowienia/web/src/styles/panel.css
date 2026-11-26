@@ -1,0 +1,74 @@
+/* Panel florysty K3 (makieta R2-3, ruch „Połączenie”). Tokeny z global.css (K1/K2). Klasy z prefiksem p- (bez kolizji z K2). */
+.p-top .wrap{gap:12px}.p-who{display:flex;align-items:baseline;gap:10px}.p-role{font-size:14px;color:var(--mid)}
+.p-live{display:inline-flex;align-items:center;gap:8px;font:500 13px/16px var(--sans);color:var(--mid)}
+.p-live i{width:9px;height:9px;border-radius:50%;background:var(--mid)}
+.p-live[data-state=on]{color:var(--green)}.p-live[data-state=on] i{background:#2f7a4f;box-shadow:0 0 0 3px rgba(47,122,79,.18)}
+.p-live[data-state=off] i{background:var(--poppy)}
+.p-page{padding-block:16px 120px}
+.p-day h1{font-size:clamp(28px,5vw,40px);line-height:1.1}
+.p-sum{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;color:var(--mid);margin:4px 0 14px}.p-sum b{color:var(--ink)}
+.p-help{border:1px solid var(--rule);background:var(--card);border-radius:2px;margin:0 0 14px;font-size:15px;line-height:22px}
+.p-help summary{cursor:pointer;padding:12px 14px;min-height:44px;font-weight:500}.p-help ol{margin:0;padding:0 14px 14px 34px;display:grid;gap:6px}
+.p-help code{font-size:14px;background:var(--paper);padding:1px 5px;border-radius:2px;white-space:nowrap}
+.p-views{display:inline-flex;border:1px solid var(--rule);border-radius:2px;margin:0 0 16px}
+.p-views button{min-height:44px;padding:0 18px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.p-views button[aria-pressed=true]{background:var(--green);color:var(--ivory)}
+.p-empty{font-size:15px;color:var(--mid);margin:0 0 14px}
+/* Kolejka po oknach dostawy */
+.p-win{margin-bottom:22px}.p-wh{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--rule);padding-bottom:8px;margin-bottom:12px}
+.p-wh h2{font-size:32px;line-height:38px}.p-wh .label{flex:1;min-width:0}.p-wh .p-cnt{font-size:14px;color:var(--mid);white-space:nowrap}
+.p-list{display:grid;gap:10px}
+@media (min-width:900px){.p-wins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;align-items:start}}
+/* Tablica po statusach */
+.p-cols{display:grid;gap:18px}.p-col h2{font-size:24px;line-height:30px;margin-bottom:8px}.p-col h2 span{font:500 15px/1 var(--sans);color:var(--mid)}
+@media (min-width:900px){.p-cols{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}.p-col{background:rgba(235,228,214,.45);padding:10px;min-height:50vh}}
+/* Karty */
+.p-card{position:relative;background:var(--card);border:1px solid var(--rule);border-radius:2px;padding:14px;display:grid;gap:6px}
+.p-card.done{opacity:.65}
+.p-mrow{display:flex;gap:12px;align-items:flex-start}.p-mrow img{width:56px;height:70px;object-fit:cover;border-radius:2px;flex:0 0 auto;background:var(--paper)}
+.p-mbody{flex:1;min-width:0;display:grid;gap:2px}.p-card h3{font-size:20px;line-height:26px}
+.p-meta{font-size:14px;line-height:20px;color:var(--mid)}
+.p-note{font:italic 400 16px/22px var(--serif);border-left:2px solid var(--rule);padding-left:8px}
+.p-to{font-size:15px;line-height:22px}.p-to b{font-weight:600}
+.p-warn{font-size:14px;line-height:20px;background:var(--paper);padding:6px 10px;border-radius:2px}
+.p-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.p-num{font:500 12px/16px var(--sans);letter-spacing:.06em;color:var(--mid)}
+.p-tags{display:flex;gap:6px}
+.p-tag{display:inline-flex;font:500 12px/16px var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:2px;background:var(--paper)}
+.p-tag.surprise{background:var(--green);color:var(--ivory)}
+.p-st{font:500 13px/16px var(--sans);display:inline-flex;align-items:center;gap:6px}.p-st::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.p-st.paid{color:var(--poppy)}.p-st.preparing{color:#8a5a00}.p-st.on_the_way{color:#2a5d8a}.p-st.delivered{color:var(--mid)}.p-st.pending_payment,.p-st.cancelled{color:var(--mid)}
+.p-mine{position:relative;width:100%;text-align:left;display:block;padding:12px 14px;border:1px dashed var(--poppy);border-radius:2px;background:transparent;color:var(--poppy);font:inherit;font-size:15px;cursor:pointer}
+.p-stamp{position:absolute;top:-11px;right:10px;font:600 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--poppy);border:1.5px solid var(--poppy);padding:3px 6px;border-radius:2px;background:#fffaf0;pointer-events:none;opacity:0;transform:rotate(-5deg)}
+/* Dolny pasek */
+.p-bar{position:fixed;left:0;right:0;bottom:0;z-index:8;background:#fffaf0;border-top:2px solid var(--poppy);padding:10px var(--pad) calc(10px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center}
+.p-what{flex:1;min-width:0;min-height:44px;background:none;border:0;padding:0;text-align:left;cursor:pointer;font:inherit;display:flex;flex-direction:column;justify-content:center}
+.p-what-top{font-size:13px;line-height:18px;color:var(--mid)}.p-what b{font:400 20px/24px var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-bar .btn{min-height:52px;padding:0 16px;flex:0 0 auto}
+.p-bar .btn:disabled,.p-ticket .btn:disabled{background:var(--paper);color:var(--mid);opacity:1;cursor:default}
+@media (min-width:900px){.p-bar{left:auto;right:24px;bottom:24px;width:560px;border:2px solid var(--poppy);border-radius:2px}}
+/* Arkusz: telefon z dołu, komputer panel z prawej */
+.p-scrim{position:fixed;inset:0;background:rgba(23,33,28,.35);z-index:9}
+.p-sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;width:min(100%,560px);z-index:10}
+.p-ticket{background:#fffaf0;border:2px solid var(--poppy);border-radius:2px;padding:18px;display:grid;gap:12px;max-height:88vh;overflow:auto}
+@media (min-width:900px){.p-sheet{inset:0 0 0 auto;margin:0;width:480px}.p-ticket{height:100%;max-height:none;border-width:0 0 0 2px;border-radius:0;box-shadow:-12px 0 40px rgba(0,0,0,.18)}}
+.p-thead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.p-thead .label{flex:1;min-width:0}
+.p-close{min-width:44px;min-height:44px;border:1px solid var(--rule);background:transparent;border-radius:2px;font-size:24px;line-height:1;color:var(--ink);cursor:pointer}
+.p-acts{display:grid;gap:6px}.p-acts .btn{min-height:56px;font-size:18px;width:100%}
+.p-link{background:none;border:0;padding:0;color:var(--mid);text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer;min-height:44px;justify-self:start}
+.p-steps{list-style:none;display:flex;gap:6px;padding:0;margin:0;font-size:12px;line-height:16px;color:var(--mid)}
+.p-steps li{flex:1;min-width:0;border-top:3px solid var(--rule);padding-top:6px;transition:border-color .3s var(--ease)}.p-steps li.on{border-color:var(--poppy);color:var(--ink)}
+.p-sec{border-top:1px dashed var(--rule);padding-top:12px;display:grid;gap:8px}.p-sec h3{font:500 12px/16px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--mid)}
+.p-what2{display:flex;gap:14px;align-items:flex-start}.p-what2 img{width:96px;height:120px;object-fit:cover;border-radius:2px;flex:0 0 auto;background:var(--paper)}
+.p-bk b{font:400 26px/30px var(--serif);display:block}.p-rec{margin:6px 0;padding-left:18px;font-size:15px;line-height:22px}
+.p-bil{font:italic 400 22px/30px var(--serif)}
+.p-dl{display:grid;gap:6px;margin:0}.p-dl div{display:flex;gap:12px}.p-dl dt{flex:0 0 104px;font-size:14px;color:var(--mid)}.p-dl dd{margin:0;font-size:15px}
+.p-toast{position:fixed;left:50%;top:72px;transform:translateX(-50%);background:var(--green-deep);color:var(--ivory);padding:12px 16px;border-radius:4px;font-size:15px;line-height:20px;max-width:min(92vw,420px);box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:11}
+.p-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+/* Ruch „Połączenie” (decyzja autora 2026-11-26): karteczka dla nowego, mała pieczątka w Kolejce; przejazd w Tablicy i arkusz w JS. */
+.is-new{animation:pDrop .55s cubic-bezier(.34,1.4,.64,1) both}
+.p-mine.is-moved .p-stamp{animation:pStamp .75s var(--ease) both}
+@keyframes pDrop{from{opacity:0;transform:translateY(-28px) rotate(-3deg)}to{opacity:1;transform:none}}
+@keyframes pStamp{0%{opacity:0;transform:scale(1.3) rotate(-5deg)}25%{opacity:1;transform:scale(1) rotate(-5deg)}75%{opacity:1;transform:rotate(-5deg)}100%{opacity:0;transform:rotate(-5deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

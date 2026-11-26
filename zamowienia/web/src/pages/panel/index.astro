@@ -1,0 +1,49 @@
+---
+// Panel florysty (K3): makieta R2-3, dwa widoki (Kolejka / Tablica), dolny pasek i arkusz „Twoje zamówienie”, ruch „Połączenie”.
+// Dane z /api/panel/board, zmiany na żywo przez /api/live (WebSocket). Tryb pokazowy: przesuwasz tylko swoje zamówienie.
+import Base from "../../layouts/Base.astro";
+import "../../styles/panel.css";
+---
+<Base title="Panel florysty · Dobrana (demo)" panel>
+  <main class="wrap p-page" id="panel">
+    <div class="p-day"><h1 id="dayTitle">Dziś</h1><p class="p-sum" id="daySum" aria-live="polite"></p></div>
+
+    <details class="p-help">
+      <summary>Jak przetestować panel</summary>
+      <ol>
+        <li>Złóż i opłać zamówienie testowe w <a href="/">zamówieniach Dobrany</a> (karta <code>4242 4242 4242 4242</code> albo BLIK <code>123456</code>).</li>
+        <li>Na stronie statusu kliknij „Zobacz w panelu florysty”: tutaj pojawi się Twoje zamówienie z czerwoną ramką.</li>
+        <li>Przesuwaj je przyciskiem w pasku na dole; strona statusu w drugiej karcie zmienia się od razu. „Cofnij” wraca o jeden etap.</li>
+        <li>Przykładowe zamówienia (fikcyjne) przesuwają się same co kilka minut. Zamówień innych osób nie widać.</li>
+      </ol>
+    </details>
+
+    <nav class="p-views" aria-label="Widok panelu">
+      <button type="button" data-view="kolejka" aria-pressed="true">Kolejka</button>
+      <button type="button" data-view="tablica" aria-pressed="false">Tablica</button>
+    </nav>
+
+    <p class="p-empty" id="noMine" hidden>Nie masz jeszcze zamówienia w panelu: oglądasz same przykłady. <a href="/">Złóż zamówienie testowe</a>, a po opłaceniu wróć tu linkiem ze strony statusu.</p>
+    <p class="alert" id="fatal" hidden></p>
+
+    <div id="queue" class="p-wins"></div>
+    <div id="board" class="p-cols" hidden></div>
+  </main>
+
+  <div class="p-bar" id="bar" role="region" aria-label="Twoje zamówienie" hidden>
+    <button class="p-what" type="button" id="openSheet" aria-haspopup="dialog">
+      <span class="p-what-top">Twoje · <span id="barWin"></span> · <span class="p-st" id="barStatus"></span></span>
+      <b id="barName"></b>
+    </button>
+    <button class="btn" type="button" id="barAct"></button>
+  </div>
+
+  <div class="p-scrim" id="scrim" hidden></div>
+  <div class="p-sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetName" hidden>
+    <section class="p-ticket" id="ticket"></section>
+  </div>
+
+  <div class="p-toast" id="toast" role="status" hidden></div>
+  <p class="p-sr" id="announce" aria-live="polite"></p>
+  <script src="../../scripts/panel.ts"></script>
+</Base>
