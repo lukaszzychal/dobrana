@@ -8,14 +8,17 @@ import { validateOrder } from "./validate";
 import { stripePayments, type Payments, type StripeEnv } from "./payments";
 import { FLOW, NEXT_ACTION, STATUS_LABEL, isFlowStatus, transition, type Direction } from "./domain/status";
 import RECIPES from "./data/recipes.json";
+import { BOARD_NAME, type Board, type LiveMsg } from "./live";
 
-export type Env = { DB: D1Database } & StripeEnv;
-export type Deps = { now: () => Date; id: () => string; token: () => string; payments: (env: Env) => Payments };
+export type Env = { DB: D1Database; BOARD?: DurableObjectNamespace<Board> } & StripeEnv;
+// notify: rozesłanie zmiany na żywo (Durable Object w produkcji, atrapa w testach); błąd nie psuje żądania.
+export type Deps = { now: () => Date; id: () => string; token: () => string; payments: (env: Env) => Payments; notify: (env: Env, msg: LiveMsg) => Promise<void> };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TOKEN = /^[0-9a-f]{32}$/;
 const randomHex = (bytes: number) => [...crypto.getRandomValues(new Uint8Array(bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
-export const defaultDeps: Deps = { now: () => new Date(), id: () => crypto.randomUUID(), token: () => randomHex(16), payments: stripePayments };
+const boardNotify = async (env: Env, msg: LiveMsg) => { if (env.BOARD) await env.BOARD.get(env.BOARD.idFromName(BOARD_NAME)).notify(msg); };
+export const defaultDeps: Deps = { now: () => new Date(), id: () => crypto.randomUUID(), token: () => randomHex(16), payments: stripePayments, notify: boardNotify };
 export const CHECKOUT_MINUTES = 30; // minimum Stripe dla expires_at; po tym czasie okno wraca do puli
 
 const release = (db: D1Database, slot: string) => db.prepare("UPDATE slot_bookings SET used = used - 1 WHERE slot_id = ?1 AND used > 0").bind(slot).run();
@@ -35,6 +38,7 @@ async function bookedFor(db: D1Database, prefix: string): Promise<Record<string,
 
 export function createApp(deps: Deps = defaultDeps) {
   const app = new Hono<{ Bindings: Env }>().basePath("/api");
+  const notFound = { error: "Nie znaleziono zamówienia." };
 
   app.get("/zone", (c) => {
     const zip = normalizeZip(c.req.query("zip") ?? "");
@@ -124,9 +128,19 @@ export function createApp(deps: Deps = defaultDeps) {
     return c.json({ number: row.number, status: row.status, slot: row.slot_id, totalGr: row.total_gr, recipient: row.recipient_name, items: items.results });
   });
 
+  // Połączenie na żywo (WebSocket) dla panelu i strony statusu: tylko dla istniejącego tokenu, potem przekazanie do Durable Object.
+  app.get("/live", async (c) => {
+    const token = c.req.query("t") ?? "";
+    if (c.req.header("Upgrade") !== "websocket") return c.json({ error: "Oczekiwano połączenia WebSocket." }, 426);
+    if (!TOKEN.test(token)) return c.json(notFound, 404);
+    const known = await c.env.DB.prepare("SELECT 1 AS ok FROM orders WHERE token = ?1").bind(token).first("ok");
+    if (!known) return c.json(notFound, 404);
+    if (!c.env.BOARD) return c.json({ error: "Połączenie na żywo jest niedostępne." }, 503);
+    return c.env.BOARD.get(c.env.BOARD.idFromName(BOARD_NAME)).fetch(c.req.raw);
+  });
+
   // --- Panel florysty (K3), tryb pokazowy: uprawnienie = niezgadywalny token własnego zamówienia z K2. ---
   type PanelRow = { id: string; number: string; status: string; slot_id: string; recipient_name: string; recipient_phone: string; street: string; flat: string | null; courier_notes: string | null; surprise: number; card_note: string; zip: string };
-  const notFound = { error: "Nie znaleziono zamówienia." };
   const findOrder = (db: D1Database, token: string) =>
     db.prepare("SELECT id, number, status, slot_id, recipient_name, recipient_phone, street, flat, courier_notes, surprise, card_note, zip FROM orders WHERE token = ?1").bind(token).first<PanelRow>();
   const statusView = (status: string) => ({ status, label: STATUS_LABEL[status as keyof typeof STATUS_LABEL] ?? status, next: isFlowStatus(status) ? NEXT_ACTION[status] : null, inFlow: isFlowStatus(status), step: isFlowStatus(status) ? FLOW.indexOf(status) : -1 });
@@ -170,7 +184,9 @@ export function createApp(deps: Deps = defaultDeps) {
       return c.json({ error: MSG.stale, code: "stale", ...statusView(now) }, 409);
     }
     await db.prepare("INSERT INTO order_events (order_id, from_status, to_status, direction, at) VALUES (?1, ?2, ?3, ?4, ?5)").bind(o.id, t.from, t.to, dir, at).run();
-    return c.json({ number: o.number, ...statusView(t.to), at });
+    const view = statusView(t.to);
+    await deps.notify(c.env, { type: "status", token, status: view.status, label: view.label, step: view.step, next: view.next, at }).catch(() => undefined);
+    return c.json({ number: o.number, ...view, at });
   });
 
   // Webhook Stripe: podpis weryfikowany na surowej treści; każde zdarzenie obsłużone najwyżej raz.
@@ -197,7 +213,11 @@ export function createApp(deps: Deps = defaultDeps) {
           const at = deps.now().toISOString();
           const upd = await db.prepare("UPDATE orders SET status = 'paid', paid_at = ?1 WHERE id = ?2 AND status = 'pending_payment'").bind(at, orderId).run();
           // Historia statusów (K3): opłacenie jako pierwsze zdarzenie, tylko przy faktycznej zmianie.
-          if (upd.meta.changes === 1) await db.prepare("INSERT INTO order_events (order_id, from_status, to_status, direction, at) VALUES (?1, 'pending_payment', 'paid', 'payment', ?2)").bind(orderId, at).run();
+          if (upd.meta.changes === 1) {
+            await db.prepare("INSERT INTO order_events (order_id, from_status, to_status, direction, at) VALUES (?1, 'pending_payment', 'paid', 'payment', ?2)").bind(orderId, at).run();
+            const o = await db.prepare("SELECT token, number FROM orders WHERE id = ?1").bind(orderId).first<{ token: string; number: string }>();
+            if (o) await deps.notify(c.env, { type: "paid", token: o.token, number: o.number, at }).catch(() => undefined);
+          }
         } else if (event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed") {
           await cancelPending(db, orderId);
         }

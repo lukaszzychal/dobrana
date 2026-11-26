@@ -5,6 +5,7 @@ import { getPlatformProxy } from "wrangler";
 import Stripe from "stripe";
 import { createApp, type Env } from "./app";
 import { stripePayments } from "./payments";
+import type { LiveMsg } from "./live";
 
 let env: Env;
 let dispose: () => Promise<void>;
@@ -12,6 +13,7 @@ let clock = new Date("2026-11-23T11:20:00+01:00"); // poniedziałek 11:20 w Wars
 let n = 0;
 let checkoutFails = false;
 const sessions: { orderId: string; email: string; total: number; expiresAt: number }[] = [];
+const notified: LiveMsg[] = [];
 const SECRETS = { STRIPE_SECRET_KEY: "sk_test_dummy", STRIPE_WEBHOOK_SECRET: "whsec_test_secret", PUBLIC_URL: "https://dobrana-zamowienia.test" };
 const app = createApp({
   now: () => clock,
@@ -26,6 +28,7 @@ const app = createApp({
       return { id: `cs_test_${i.orderId.slice(-4)}`, url: `https://checkout.stripe.test/${i.orderId}` };
     },
   }),
+  notify: async (_e, msg) => { notified.push(msg); },
 });
 const stripe = new Stripe("sk_test_dummy");
 const hook = (event: Record<string, unknown>, secret = SECRETS.STRIPE_WEBHOOK_SECRET) => {
@@ -56,7 +59,7 @@ beforeAll(async () => {
 afterAll(async () => dispose());
 beforeEach(async () => {
   clock = new Date("2026-11-23T11:20:00+01:00");
-  checkoutFails = false; sessions.length = 0;
+  checkoutFails = false; sessions.length = 0; notified.length = 0;
   await env.DB.exec("DELETE FROM order_events;\nDELETE FROM order_items;\nDELETE FROM orders;\nDELETE FROM slot_bookings;\nDELETE FROM webhook_events;");
 });
 
@@ -241,5 +244,27 @@ describe("Panel florysty (K3): podgląd i zmiana statusu z tokenem", () => {
     expect((await move("f".repeat(32), "paid", "forward")).status).toBe(404);
     expect((await move(token, "paid", "sideways")).status).toBe(400);
     expect((await call(`/panel/orders/${token}/status`, { method: "POST", body: "nie-json" })).status).toBe(400);
+  });
+});
+
+describe("Na żywo (K3): powiadomienia i połączenie", () => {
+  it("opłacenie i zmiana statusu wysyłają powiadomienie tylko z tokenem właściciela", async () => {
+    const r = await post(order({ slot: "2026-11-24T10" }));
+    const { token } = (await r.json()) as { token: string };
+    const id = (await env.DB.prepare("SELECT id FROM orders WHERE token = ?1").bind(token).first("id")) as string;
+    await hook(sessionEvent("evt_live_1", "checkout.session.completed", id));
+    expect(notified).toEqual([expect.objectContaining({ type: "paid", token })]);
+    await call(`/panel/orders/${token}/status`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ seen: "paid", dir: "forward" }) });
+    expect(notified[1]).toMatchObject({ type: "status", token, status: "preparing", label: "Układane", step: 1, next: "Wydaj kurierowi" });
+    // Ponowne doręczenie webhooka nie wysyła drugiego „paid”.
+    await hook(sessionEvent("evt_live_1", "checkout.session.completed", id));
+    expect(notified.filter((m) => m.type === "paid")).toHaveLength(1);
+  });
+
+  it("/live: wymaga WebSocket i istniejącego tokenu", async () => {
+    expect((await call("/live?t=" + "a".repeat(32))).status).toBe(426);
+    const ws = { headers: { Upgrade: "websocket" } };
+    expect((await call("/live?t=zly", ws)).status).toBe(404);
+    expect((await call("/live?t=" + "f".repeat(32), ws)).status).toBe(404);
   });
 });
