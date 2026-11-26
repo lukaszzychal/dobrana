@@ -45,10 +45,11 @@ button.what{background:none;border:0;text-align:left;cursor:pointer;font:inherit
 .mrow{display:flex;gap:12px;align-items:flex-start}.mrow img{width:56px;height:70px;object-fit:cover;border-radius:2px;flex:0 0 auto}.mbody{flex:1;min-width:0;display:grid;gap:2px}
 .ticket .bil{font:italic 400 22px/30px var(--serif);border:0;padding:0}
 .sheet .ticket{max-height:88vh;overflow:auto}
+@media (min-width:900px){.bar{width:560px}}.bar .what{white-space:normal}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}"""
 
 bar_p = '<div class="bar" role="region" aria-label="Twoje zamówienie"><button class="what" type="button" data-open aria-haspopup="dialog">Twoje · 14–16 · <span data-mst class="st paid">Opłacone</span><b>Słoneczna ↑</b></button><button class="btn" type="button" data-act>Zacznij układać</button></div>'
-sheet_p = f'<div class="scrim" id="scrim" hidden></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="th" hidden>{ticket_p(mine)}</div><p class="sr" id="live" aria-live="polite"></p><script src="proto.js"></script>'
+sheet_p = f'<div class="scrim" id="scrim" hidden></div><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="th" hidden>{ticket_p(mine)}</div><p class="sr" id="live" aria-live="polite"></p><script src="proto.js?v={int(os.path.getmtime(os.path.join(OUT, "r2-3", "proto.js")))}"></script>'
 mine_q = '<button class="minelink" type="button" data-open aria-haspopup="dialog">Twoje zamówienie: <b>Słoneczna</b> · <span data-mst class="st paid">Opłacone</span> · szczegóły ↑</button>'
 
 def queue_p():
