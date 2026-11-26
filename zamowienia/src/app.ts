@@ -6,11 +6,14 @@ import { orderTotal } from "./domain/money";
 import { normalizeZip, zoneFor } from "./domain/zones";
 import { validateOrder } from "./validate";
 import { stripePayments, type Payments, type StripeEnv } from "./payments";
+import { FLOW, NEXT_ACTION, STATUS_LABEL, isFlowStatus, transition, type Direction } from "./domain/status";
+import RECIPES from "./data/recipes.json";
 
 export type Env = { DB: D1Database } & StripeEnv;
 export type Deps = { now: () => Date; id: () => string; token: () => string; payments: (env: Env) => Payments };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const TOKEN = /^[0-9a-f]{32}$/;
 const randomHex = (bytes: number) => [...crypto.getRandomValues(new Uint8Array(bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
 export const defaultDeps: Deps = { now: () => new Date(), id: () => crypto.randomUUID(), token: () => randomHex(16), payments: stripePayments };
 export const CHECKOUT_MINUTES = 30; // minimum Stripe dla expires_at; po tym czasie okno wraca do puli
@@ -119,6 +122,55 @@ export function createApp(deps: Deps = defaultDeps) {
     if (!row) return c.json({ error: "Nie znaleziono zamówienia." }, 404);
     const items = await c.env.DB.prepare("SELECT name, qty FROM order_items WHERE order_id = ?1").bind(row.id).all<{ name: string; qty: number }>();
     return c.json({ number: row.number, status: row.status, slot: row.slot_id, totalGr: row.total_gr, recipient: row.recipient_name, items: items.results });
+  });
+
+  // --- Panel florysty (K3), tryb pokazowy: uprawnienie = niezgadywalny token własnego zamówienia z K2. ---
+  type PanelRow = { id: string; number: string; status: string; slot_id: string; recipient_name: string; recipient_phone: string; street: string; flat: string | null; courier_notes: string | null; surprise: number; card_note: string; zip: string };
+  const notFound = { error: "Nie znaleziono zamówienia." };
+  const findOrder = (db: D1Database, token: string) =>
+    db.prepare("SELECT id, number, status, slot_id, recipient_name, recipient_phone, street, flat, courier_notes, surprise, card_note, zip FROM orders WHERE token = ?1").bind(token).first<PanelRow>();
+  const statusView = (status: string) => ({ status, label: STATUS_LABEL[status as keyof typeof STATUS_LABEL] ?? status, next: isFlowStatus(status) ? NEXT_ACTION[status] : null, inFlow: isFlowStatus(status), step: isFlowStatus(status) ? FLOW.indexOf(status) : -1 });
+
+  // Pełne dane zamówienia dla florysty: co ułożyć (skład z przepisu), bilecik, dostawa, historia zmian.
+  app.get("/panel/orders/:token", async (c) => {
+    const token = c.req.param("token");
+    if (!TOKEN.test(token)) return c.json(notFound, 404);
+    const o = await findOrder(c.env.DB, token);
+    if (!o) return c.json(notFound, 404);
+    const items = await c.env.DB.prepare("SELECT bouquet_id, name, qty FROM order_items WHERE order_id = ?1").bind(o.id).all<{ bouquet_id: string; name: string; qty: number }>();
+    const events = await c.env.DB.prepare("SELECT from_status, to_status, direction, at FROM order_events WHERE order_id = ?1 ORDER BY id").bind(o.id).all();
+    const recipes = RECIPES as Record<string, { items: string[]; size: string; wrap: string } | string>;
+    return c.json({
+      number: o.number, slot: o.slot_id, ...statusView(o.status),
+      items: items.results.map((i) => ({ id: i.bouquet_id, name: i.name, qty: i.qty, recipe: typeof recipes[i.bouquet_id] === "object" ? recipes[i.bouquet_id] : null })),
+      card: o.card_note,
+      delivery: { name: o.recipient_name, phone: o.recipient_phone, street: o.street, flat: o.flat, zip: o.zip, notes: o.courier_notes, surprise: o.surprise === 1 },
+      events: events.results,
+    });
+  });
+
+  // Zmiana statusu o jeden krok (do przodu lub wstecz). `seen` = stan, który widział florysta; zapis warunkowy w bazie,
+  // więc dwa kliknięcia naraz dają jedno przejście, a drugie dostaje 409 z aktualnym stanem.
+  app.post("/panel/orders/:token/status", async (c) => {
+    const token = c.req.param("token");
+    if (!TOKEN.test(token)) return c.json(notFound, 404);
+    const body = (await c.req.json().catch(() => null)) as { seen?: unknown; dir?: unknown } | null;
+    const dir = body?.dir;
+    if (typeof body?.seen !== "string" || (dir !== "forward" && dir !== "back")) return c.json({ error: "Nieprawidłowe żądanie." }, 400);
+    const db = c.env.DB;
+    const o = await findOrder(db, token);
+    if (!o) return c.json(notFound, 404);
+    const t = transition(o.status, body.seen, dir as Direction);
+    const MSG = { not_in_flow: "To zamówienie nie jest opłacone albo zostało anulowane.", stale: "Status zmienił się w międzyczasie. Pokazujemy aktualny.", at_end: "Zamówienie jest już dostarczone.", at_start: "To pierwszy etap, nie ma do czego wrócić." } as const;
+    if (!t.ok) return c.json({ error: MSG[t.error], code: t.error, ...statusView(o.status) }, 409);
+    const at = deps.now().toISOString();
+    const upd = await db.prepare("UPDATE orders SET status = ?1 WHERE id = ?2 AND status = ?3").bind(t.to, o.id, t.from).run();
+    if (upd.meta.changes !== 1) {
+      const now = (await db.prepare("SELECT status FROM orders WHERE id = ?1").bind(o.id).first<string>("status")) ?? o.status;
+      return c.json({ error: MSG.stale, code: "stale", ...statusView(now) }, 409);
+    }
+    await db.prepare("INSERT INTO order_events (order_id, from_status, to_status, direction, at) VALUES (?1, ?2, ?3, ?4, ?5)").bind(o.id, t.from, t.to, dir, at).run();
+    return c.json({ number: o.number, ...statusView(t.to), at });
   });
 
   // Webhook Stripe: podpis weryfikowany na surowej treści; każde zdarzenie obsłużone najwyżej raz.

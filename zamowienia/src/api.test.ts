@@ -183,3 +183,63 @@ describe("Stripe: sesja płatności i webhook", () => {
     expect((await hook({ id: "evt_7", type: "customer.created", data: { object: { object: "customer" } } })).status).toBe(200);
   });
 });
+
+describe("Panel florysty (K3): podgląd i zmiana statusu z tokenem", () => {
+  let k = 0;
+  const paidOrder = async () => {
+    const r = await post(order({ slot: "2026-11-24T10" }));
+    const { token } = (await r.json()) as { token: string };
+    const id = (await env.DB.prepare("SELECT id FROM orders WHERE token = ?1").bind(token).first("id")) as string;
+    await hook(sessionEvent(`evt_panel_${++k}`, "checkout.session.completed", id));
+    return { token, id };
+  };
+  const move = (token: string, seen: string, dir: string) =>
+    call(`/panel/orders/${token}/status`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ seen, dir }) });
+
+  it("podgląd dla florysty: skład z przepisu, bilecik, pełna dostawa, historia", async () => {
+    const { token } = await paidOrder();
+    const v = (await (await call(`/panel/orders/${token}`)).json()) as Record<string, any>;
+    expect(v).toMatchObject({ status: "paid", label: "Opłacone", next: "Zacznij układać", inFlow: true, step: 0, card: "Wszystkiego dobrego." });
+    expect(v.items[0]).toMatchObject({ id: "cieply-papier", qty: 1, recipe: { size: expect.any(String) } });
+    expect(v.items[0].recipe.items.length).toBeGreaterThan(0);
+    expect(v.delivery).toMatchObject({ name: "Mama", phone: "600100200", street: "Puławska 12", flat: "4", surprise: true });
+    expect(v.events).toHaveLength(1);
+  });
+
+  it("krok do przodu, cofnięcie i zapis każdej zmiany z kierunkiem", async () => {
+    const { token, id } = await paidOrder();
+    expect(await (await move(token, "paid", "forward")).json()).toMatchObject({ status: "preparing", label: "Układane", next: "Wydaj kurierowi", step: 1 });
+    expect(await (await move(token, "preparing", "back")).json()).toMatchObject({ status: "paid", step: 0 });
+    expect(await statusOf(id)).toBe("paid");
+    const ev = await env.DB.prepare("SELECT to_status, direction FROM order_events WHERE order_id = ?1 ORDER BY id").bind(id).all();
+    expect(ev.results).toEqual([{ to_status: "paid", direction: "payment" }, { to_status: "preparing", direction: "forward" }, { to_status: "paid", direction: "back" }]);
+  });
+
+  it("nieaktualne kliknięcie i dwa kliknięcia naraz dają jedno przejście (409 z aktualnym stanem)", async () => {
+    const { token, id } = await paidOrder();
+    const [a, b] = await Promise.all([move(token, "paid", "forward"), move(token, "paid", "forward")]);
+    expect([a.status, b.status].sort()).toEqual([200, 409]);
+    expect(await statusOf(id)).toBe("preparing");
+    const stale = await move(token, "paid", "forward");
+    expect(stale.status).toBe(409);
+    expect(await stale.json()).toMatchObject({ code: "stale", status: "preparing" });
+  });
+
+  it("granice: nie przed „Opłacone”, nie po „Dostarczone”; nieopłacone poza panelem", async () => {
+    const { token } = await paidOrder();
+    expect(await (await move(token, "paid", "back")).json()).toMatchObject({ code: "at_start" });
+    for (const s of ["paid", "preparing", "on_the_way"]) expect((await move(token, s, "forward")).status).toBe(200);
+    expect(await (await move(token, "delivered", "forward")).json()).toMatchObject({ code: "at_end", status: "delivered", next: null });
+    const r = await post(order({ slot: "2026-11-24T12" }));
+    const unpaid = ((await r.json()) as { token: string }).token;
+    expect(await (await move(unpaid, "pending_payment", "forward")).json()).toMatchObject({ code: "not_in_flow" });
+  });
+
+  it("zły token, nieznane zamówienie i złe dane", async () => {
+    const { token } = await paidOrder();
+    expect((await call("/panel/orders/xyz")).status).toBe(404);
+    expect((await move("f".repeat(32), "paid", "forward")).status).toBe(404);
+    expect((await move(token, "paid", "sideways")).status).toBe(400);
+    expect((await call(`/panel/orders/${token}/status`, { method: "POST", body: "nie-json" })).status).toBe(400);
+  });
+});
