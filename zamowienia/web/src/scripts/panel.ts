@@ -152,24 +152,36 @@ function applyMine(v: View) {
   if (!data?.mine) return;
   const changed = data.mine.status !== v.status;
   data.mine = { ...data.mine, ...v };
+  // Echo tej samej zmiany (WebSocket po własnym kliknięciu) nie przerysowuje listy, żeby nie zgasić animacji.
+  if (!changed) return;
   render();
-  if (changed) {
+  {
     const link = view === "kolejka" ? $("queue").querySelector<HTMLElement>(".p-mine") : null;
     if (link && !reduce) { link.classList.remove("is-moved"); void link.offsetWidth; link.classList.add("is-moved"); }
     announce(`Twoje zamówienie: ${v.label}.`);
   }
 }
 
+/** Blokada przycisków na czas zapisu bez przerysowania listy (animacja pieczątki musi dożyć do końca). */
+function setBusy(on: boolean) {
+  busy = on;
+  document.querySelectorAll<HTMLButtonElement>("#barAct, [data-move]").forEach((b) => { b.toggleAttribute("aria-busy", on); if (on) b.disabled = true; });
+  if (!on && data?.mine) {
+    const act = $<HTMLButtonElement>("barAct"); act.disabled = !data.mine.next;
+    document.querySelectorAll<HTMLButtonElement>("[data-move]").forEach((b) => { b.disabled = b.dataset.move === "forward" && !data?.mine?.next; });
+  }
+}
+
 async function move(dir: "forward" | "back") {
   if (!data?.mine || busy) return;
-  busy = true; render();
+  setBusy(true);
   try {
     const r = await fetch(`/api/panel/orders/${token}/status`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ seen: data.mine.status, dir }) });
     const body = (await r.json()) as View & { error?: string };
     if (r.ok || r.status === 409) applyMine(body);
     if (!r.ok && body.error) toast(esc(body.error));
   } catch { toast("Brak połączenia. Spróbuj jeszcze raz."); }
-  finally { busy = false; render(); }
+  finally { setBusy(false); }
 }
 
 // ---------- Arkusz ----------

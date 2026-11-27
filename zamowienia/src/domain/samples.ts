@@ -28,12 +28,12 @@ export function sampleOrders(now: Date): SampleOrder[] {
   let base = SLOT_STARTS.findIndex((h) => t.hour < h + SLOT_HOURS);
   if (base < 0 || isClosed(day)) { day = addDays(day, 1); base = 0; }
   while (isClosed(day)) day = addDays(day, 1);
-  base = Math.min(base, SLOT_STARTS.length - 3);
   const mmdd = day.slice(5).replace("-", "");
   return TEMPLATES.map(({ offset, window, ...tpl }) => {
     const phase = (minute + offset) % CYCLE;
     const status = FLOW[Math.floor(phase / STEP_MINUTES)] as FlowStatus;
-    const hour = SLOT_STARTS[base + window] ?? SLOT_STARTS[SLOT_STARTS.length - 1];
+    // Pod koniec dnia kolejne okna nie istnieją: przykłady zostają w ostatnim (nigdy w minionym).
+    const hour = SLOT_STARTS[Math.min(base + window, SLOT_STARTS.length - 1)];
     return { ...tpl, number: `DB-${mmdd}-PRZ${tpl.key}`, slot: `${day}T${String(hour).padStart(2, "0")}`, status, sample: true as const };
   });
 }

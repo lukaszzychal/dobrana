@@ -68,7 +68,8 @@
 [hidden]{display:none!important}
 /* Ruch „Połączenie” (decyzja autora 2026-11-26): karteczka dla nowego, mała pieczątka w Kolejce; przejazd w Tablicy i arkusz w JS. */
 .is-new{animation:pDrop .55s cubic-bezier(.34,1.4,.64,1) both}
-.p-mine.is-moved .p-stamp{animation:pStamp .75s var(--ease) both}
+.p-mine.is-moved{animation:pNudge .4s var(--ease)}.p-mine.is-moved .p-stamp{animation:pStamp .75s var(--ease) both}
+@keyframes pNudge{0%{transform:none}40%{transform:translateX(8px)}100%{transform:none}}
 @keyframes pDrop{from{opacity:0;transform:translateY(-28px) rotate(-3deg)}to{opacity:1;transform:none}}
 @keyframes pStamp{0%{opacity:0;transform:scale(1.3) rotate(-5deg)}25%{opacity:1;transform:scale(1) rotate(-5deg)}75%{opacity:1;transform:rotate(-5deg)}100%{opacity:0;transform:rotate(-5deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

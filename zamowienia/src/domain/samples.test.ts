@@ -16,7 +16,8 @@ describe("zamówienia przykładowe (tryb pokazowy)", () => {
   it("okna zawsze przed nami: bieżące i dwa następne; wieczorem i w niedzielę następny dzień roboczy", () => {
     const hours = (iso: string) => [...new Set(sampleOrders(at(iso)).map((o) => o.slot))].sort();
     expect(hours("2026-11-27T13:10:00+01:00")).toEqual(["2026-11-27T12", "2026-11-27T14", "2026-11-27T16"]);
-    expect(hours("2026-11-27T19:30:00+01:00")).toEqual(["2026-11-27T14", "2026-11-27T16", "2026-11-27T18"]);
+    expect(hours("2026-11-27T19:30:00+01:00")).toEqual(["2026-11-27T18"]);
+    expect(hours("2026-11-27T17:45:00+01:00")).toEqual(["2026-11-27T16", "2026-11-27T18"]);
     expect(hours("2026-11-27T21:00:00+01:00")).toEqual(["2026-11-28T10", "2026-11-28T12", "2026-11-28T14"]);
     // Sobota wieczór → poniedziałek (niedziela zamknięta).
     expect(hours("2026-11-28T21:00:00+01:00")[0]).toBe("2026-11-30T10");
