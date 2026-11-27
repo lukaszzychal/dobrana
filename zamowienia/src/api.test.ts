@@ -303,3 +303,23 @@ describe("Status klienta (K3): godziny etapów", () => {
     expect(Object.keys(s.times)).toEqual(["paid"]);
   });
 });
+
+describe("Ochrona (przegląd 2026-11-27): limity i zdarzenia innych aplikacji", () => {
+  const limiter = (allow: number) => { let n = 0; return { limit: async () => ({ success: ++n <= allow }) } as unknown as RateLimit; };
+  it("limit zakładania zamówień z jednego adresu: po przekroczeniu 429 i bez rezerwacji miejsca", async () => {
+    const limited = { ...env, ORDER_LIMIT: limiter(1) };
+    const send = () => app.request("http://x/api/orders", { method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "203.0.113.7" }, body: JSON.stringify(order({ slot: "2026-11-24T10" })) }, limited);
+    expect((await send()).status).toBe(201);
+    const second = await send();
+    expect(second.status).toBe(429);
+    expect(await usedOf("2026-11-24T10")).toBe(1);
+  });
+  it("webhook: zdarzenie innej aplikacji z sandboxa jest tylko odnotowane", async () => {
+    const r = await post(order({ slot: "2026-11-24T10" }));
+    const { token } = (await r.json()) as { token: string };
+    const id = (await env.DB.prepare("SELECT id FROM orders WHERE token = ?1").bind(token).first("id")) as string;
+    const other = { id: "evt_other_app", type: "checkout.session.completed", data: { object: { object: "checkout.session", id: "cs_x", client_reference_id: id, metadata: { order_id: id, app: "lumi-rezerwacje" }, payment_status: "paid" } } };
+    expect((await hook(other)).status).toBe(200);
+    expect(await statusOf(id)).toBe("pending_payment");
+  });
+});

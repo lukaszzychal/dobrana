@@ -1,14 +1,13 @@
-.PHONY: up down lint test audit perf perf-ci check-template shots
+.PHONY: deps lint test audit perf perf-ci check-template
 
 REQUIRED := README.md CLAUDE.md STATUS.md BRIEF.md DESIGN.md STYLE.md CHECKLIST.md .editorconfig .gitignore .env.example docs/adr/0000-template.md docs/references docs/audit
 
-up:
-	docker compose up -d --build
+# Zależności: front K2 czyta katalog bukietów i konfigurację TypeScript z K1 (../), więc instalujemy oba.
+# Bez kontenerów: aplikacja działa na Cloudflare Workers (lokalnie `npm run dev` = wrangler dev z D1 i Durable Object).
+deps:
+	cd .. && npm ci
+	npm ci
 
-down:
-	docker compose down
-
-# Replace the echo lines with the project's real commands (npm run lint, composer lint, ...).
 lint:
 	npx tsc --noEmit && npx astro check --root web
 
@@ -33,9 +32,6 @@ perf:
 
 perf-ci:
 	npx --yes @lhci/cli autorun --config=lighthouserc.json
-
-shots:
-	@echo "configure screenshots (Playwright) at 390px and 1440px into docs/audit/shots/"
 
 check-template:
 	@missing=0; for f in $(REQUIRED); do [ -e "$$f" ] || { echo "missing: $$f"; missing=1; }; done; \

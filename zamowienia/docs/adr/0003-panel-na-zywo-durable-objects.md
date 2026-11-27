@@ -18,6 +18,9 @@ K3 dodaje panel florysty, który przesuwa zamówienia z K2 przez statusy, i stro
 - Trzeba dodać migrację D1 (czasy zmian statusów), klasę Durable Object i migrację obiektu w `wrangler.jsonc`, drugą domenę (za zgodą autora).
 - Tryb pokazowy nie jest prawdziwą autoryzacją florysty: w produkcji panel za Cloudflare Access lub kontami z rolami (poza zakresem K3, opisane w briefie).
 
+## Zmiana po przeglądzie kodu (2026-11-27)
+Zamiast jednego obiektu „tablica” dla wszystkich połączeń: **jeden Durable Object na zamówienie** (`idFromName("zamowienie:<token>")`). Usuwa wspólne wąskie gardło i pojedynczy punkt awarii połączeń na żywo, a odbiorcami zmiany są z definicji tylko karty tego zamówienia. Tag tokenu na połączeniu zostaje jako druga zapora. Zmiana statusu i wpis do historii idą w jednej transakcji D1 (`batch` z `changes()`). Szczegóły: `docs/audit/code-review-2026-11-27.md`.
+
 ## Rozważane alternatywy
 1. **SSE z Workera:** prostsze, jednokierunkowe, ale krótkie połączenia na Workers wymagają ciągłego odnawiania i słabiej skalują się przy wielu odbiorcach.
 2. **Laravel + Reverb na VPS:** zgodne z pierwotnym planem i pokazuje PHP, ale drugi backend, hosting na serwerze demo i więcej utrzymania przy tym samym efekcie.

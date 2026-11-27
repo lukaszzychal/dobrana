@@ -1,13 +1,12 @@
-// K3: zmiany na żywo (ADR 0003). Jeden Durable Object „tablica” trzyma połączenia WebSocket panelu florysty i stron statusu,
-// oznaczone tokenem zamówienia, i rozsyła zmiany tylko do właściciela tego tokenu (tryb pokazowy: nikt nie widzi cudzych zamówień).
+// K3: zmiany na żywo (ADR 0003). Jeden Durable Object na zamówienie (nazwa z tokenu, src/routes/realtime.ts) trzyma połączenia
+// WebSocket panelu florysty i strony statusu tego zamówienia i rozsyła im zmiany (tryb pokazowy: nikt nie widzi cudzych zamówień).
+// Tag tokenu na połączeniu zostaje jako druga zapora.
 // API hibernacji: obiekt nie zużywa czasu, gdy nic się nie dzieje (darmowy plan Cloudflare).
 import { DurableObject } from "cloudflare:workers";
 
 export type LiveMsg =
   | { type: "status"; token: string; status: string; label: string; step: number; next: string | null; at: string }
   | { type: "paid"; token: string; number: string; at: string };
-
-export const BOARD_NAME = "tablica";
 
 export class Board extends DurableObject {
   /** Otwarcie połączenia: token i rola (panel lub status) sprawdza wcześniej Worker. */

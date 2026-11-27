@@ -1,5 +1,6 @@
 // Status zamówienia (K2 + K3). Stan zawsze z API, nigdy z samego adresu powrotu.
 // K3: zmiany na żywo przez WebSocket (/api/live), gdy florysta przesuwa zamówienie; odpytywanie zostaje jako zapas.
+import { CUSTOMER_LABEL, FLOW, TOKEN_RE } from "../../../src/domain/status";
 import { esc, slotLabel, zl } from "./format";
 
 type Order = { number: string; status: string; slot: string; totalGr: number; recipient: string; items: { name: string; qty: number }[]; times?: Record<string, string> };
@@ -9,7 +10,7 @@ const params = new URLSearchParams(location.search);
 const token = params.get("t") ?? "";
 const back = params.get("platnosc");
 
-const STEPS: [string, string][] = [["paid", "Opłacone"], ["preparing", "W przygotowaniu"], ["on_the_way", "W drodze"], ["delivered", "Dostarczone"]];
+const STEPS: [string, string][] = FLOW.map((s) => [s, CUSTOMER_LABEL[s]]);
 const HEAD: Record<string, string> = {
   paid: "Dziękujemy. Zamówienie przyjęte.",
   preparing: "Florysta układa Twój bukiet.",
@@ -47,7 +48,7 @@ function render(o: Order, fresh = "") {
 const notFound = () => { box.innerHTML = `<h1 style="font-size:28px">Nie znaleziono zamówienia.</h1><p><a href="/">Wróć do bukietów</a></p>`; };
 
 async function load(attempt = 0): Promise<void> {
-  if (!/^[0-9a-f]{32}$/.test(token)) { notFound(); return; }
+  if (!TOKEN_RE.test(token)) { notFound(); return; }
   const r = await fetch(`/api/orders/${token}`);
   if (!r.ok) { notFound(); return; }
   const o = (await r.json()) as Order;
@@ -64,7 +65,7 @@ async function load(attempt = 0): Promise<void> {
 // Na żywo: przy każdej zmianie od florysty lub opłaceniu pobieramy aktualny stan z API.
 let retry = 0;
 function connect() {
-  if (!/^[0-9a-f]{32}$/.test(token) || !("WebSocket" in window)) return;
+  if (!TOKEN_RE.test(token) || !("WebSocket" in window)) return;
   const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/live?t=${token}&rola=status`);
   let ping = 0;
   ws.onopen = () => { retry = 0; liveState = "on"; ping = window.setInterval(() => ws.send("ping"), 25000); void load(); };

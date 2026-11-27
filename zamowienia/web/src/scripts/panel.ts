@@ -1,5 +1,6 @@
 // Panel florysty K3 (tryb pokazowy). Stan zawsze z API; zmiany na żywo przez WebSocket (/api/live), przykłady odświeżane co minutę.
 // Ruch „Połączenie”: karteczka dla nowego zamówienia, przejazd karty w Tablicy, mała pieczątka w Kolejce, arkusz z boku / z dołu.
+import { BOARD_COLUMN, FLOW, STATUS_LABEL, TOKEN_RE, type FlowStatus } from "../../../src/domain/status";
 import { esc, slotLabel } from "./format";
 
 type Recipe = { items: string[]; size: string; wrap: string } | null;
@@ -13,15 +14,13 @@ type Order = View & {
 type Board = { date: string; now: string; samples: Order[]; mine: Order | null };
 type Live = { type: "status"; status: string; label: string; step: number; next: string | null } | { type: "paid"; number: string };
 
-const FLOW = ["paid", "preparing", "on_the_way", "delivered"] as const;
-const COLS: Record<string, string> = { paid: "Do ułożenia", preparing: "Układane", on_the_way: "W drodze", delivered: "Dostarczone" };
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const store = (k: string, v?: string) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch { /* prywatne okno */ } return null; };
 
 // Token własnego zamówienia: z linku ze strony statusu (?t=) albo zapamiętany w tej karcie.
 const params = new URLSearchParams(location.search);
-const token = (/^[0-9a-f]{32}$/.test(params.get("t") ?? "") ? params.get("t") : store("k3-token")) ?? "";
+const token = (TOKEN_RE.test(params.get("t") ?? "") ? params.get("t") : store("k3-token")) ?? "";
 if (token) store("k3-token", token);
 
 let data: Board | null = null;
@@ -71,27 +70,26 @@ function renderBoard(b: Board): string {
   return FLOW.map((st) => {
     const list = b.samples.filter((o) => o.status === st);
     const mine = b.mine?.inFlow && b.mine.status === st ? mineLink(b.mine) : "";
-    return `<section class="p-col" data-st="${st}" aria-labelledby="c-${st}"><h2 id="c-${st}">${COLS[st]} <span>${list.length + (mine ? 1 : 0)}</span></h2><div class="p-list">${mine}${list.map(card).join("")}</div></section>`;
+    return `<section class="p-col" data-st="${st}" aria-labelledby="c-${st}"><h2 id="c-${st}">${BOARD_COLUMN[st]} <span>${list.length + (mine ? 1 : 0)}</span></h2><div class="p-list">${mine}${list.map(card).join("")}</div></section>`;
   }).join("");
 }
 
 function renderTicket(o: Order): string {
   const it = o.items[0];
   const r = it?.recipe;
-  const flowIdx = FLOW.indexOf(o.status as (typeof FLOW)[number]);
-  const undo = flowIdx > 0 ? `<button class="p-link" type="button" data-move="back">← Cofnij do „${esc(COLS_LABEL[FLOW[flowIdx - 1]!]!)}”</button>` : "";
+  const flowIdx = FLOW.indexOf(o.status as FlowStatus);
+  const undo = flowIdx > 0 ? `<button class="p-link" type="button" data-move="back">← Cofnij do „${esc(STATUS_LABEL[FLOW[flowIdx - 1]!])}”</button>` : "";
   const act = o.inFlow ? `<button class="btn" type="button" data-move="forward"${o.next ? "" : " disabled"}>${esc(o.next ?? "Dostarczone ✓")}</button>` : `<button class="btn" type="button" disabled>${esc(o.label)}</button>`;
   const d = o.delivery;
   return `<div class="p-thead"><p class="label">Twoje zamówienie testowe</p><button class="p-close" type="button" id="closeSheet" aria-label="Zamknij">×</button></div>
     <p>Status: <span class="p-st ${o.status}">${esc(o.label)}</span> · dostawa ${esc(slotLabel(o.slot))}</p>
     <div class="p-acts">${act}${undo}</div>
-    <ol class="p-steps" aria-label="Etapy zamówienia">${FLOW.map((s, i) => `<li class="${i <= flowIdx ? "on" : ""}">${COLS_LABEL[s]}</li>`).join("")}</ol>
+    <ol class="p-steps" aria-label="Etapy zamówienia">${FLOW.map((s, i) => `<li class="${i <= flowIdx ? "on" : ""}">${STATUS_LABEL[s]}</li>`).join("")}</ol>
     <div class="p-sec"><h3>Co ułożyć</h3><div class="p-what2">${it ? img(it.id, 96, 120) : ""}<div><p class="p-bk">Bukiet × ${it?.qty ?? 1}<b id="sheetName">${esc(it?.name ?? "")}</b></p>${r ? `<ul class="p-rec">${r.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><p class="p-meta">${esc(r.size)} · ${esc(r.wrap)}</p>` : ""}</div></div></div>
     <div class="p-sec"><h3>Bilecik do napisania</h3><p class="p-bil">„${esc(o.card)}”</p></div>
     <div class="p-sec"><h3>Dostawa</h3><dl class="p-dl"><div><dt>Numer</dt><dd>${esc(o.number)}</dd></div><div><dt>Odbiorca</dt><dd>${esc(d.name)}${d.phone ? `, tel. ${esc(d.phone)}` : ""}</dd></div><div><dt>Adres</dt><dd>${esc(d.street)}${d.flat ? ` m. ${esc(d.flat)}` : ""}${d.zip ? `, ${esc(d.zip)} Warszawa` : ""}</dd></div>${d.notes ? `<div><dt>Dla kuriera</dt><dd>${esc(d.notes)}</dd></div>` : ""}<div><dt>Niespodzianka</dt><dd>${d.surprise ? "tak (kurier dzwoni tylko, gdy nikogo nie zastanie)" : "nie"}</dd></div></dl></div>
     <p class="p-meta">Przesuwasz tylko swoje zamówienie; przykładowe zmieniają się same. Pomyłka? „Cofnij” wraca o jeden etap.</p>`;
 }
-const COLS_LABEL: Record<string, string> = { paid: "Opłacone", preparing: "Układane", on_the_way: "W drodze", delivered: "Dostarczone" };
 
 /** Przejazd kart między kolumnami Tablicy (FLIP): zapamiętaj pozycje przed zmianą, animuj po. */
 function flip(update: () => void) {
@@ -142,9 +140,10 @@ async function load() {
   return (await r.json()) as Board;
 }
 
+let toastTimer = 0;
 function toast(html: string) {
   const t = $("toast"); t.innerHTML = html; t.hidden = false;
-  clearTimeout((toast as unknown as { h?: number }).h); (toast as unknown as { h?: number }).h = window.setTimeout(() => { t.hidden = true; }, 4000);
+  window.clearTimeout(toastTimer); toastTimer = window.setTimeout(() => { t.hidden = true; }, 4000);
 }
 const announce = (s: string) => { $("announce").textContent = s; };
 

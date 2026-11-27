@@ -17,6 +17,25 @@ export const STATUS_LABEL: Record<OrderStatus, string> = {
   cancelled: "Anulowane",
 };
 
+/** Etykiety dla klienta (strona statusu): język klienta, nie pracowni. Jedno źródło dla serwera i przeglądarki. */
+export const CUSTOMER_LABEL: Record<FlowStatus, string> = {
+  paid: "Opłacone",
+  preparing: "W przygotowaniu",
+  on_the_way: "W drodze",
+  delivered: "Dostarczone",
+};
+
+/** Nagłówki kolumn Tablicy w panelu florysty. */
+export const BOARD_COLUMN: Record<FlowStatus, string> = {
+  paid: "Do ułożenia",
+  preparing: "Układane",
+  on_the_way: "W drodze",
+  delivered: "Dostarczone",
+};
+
+/** Token zamówienia (32 znaki hex): uprawnienie do podglądu i, w trybie pokazowym, do przesuwania własnego zamówienia. */
+export const TOKEN_RE = /^[0-9a-f]{32}$/;
+
 /** Tekst przycisku „dalej” dla danego etapu (null: koniec). */
 export const NEXT_ACTION: Record<FlowStatus, string | null> = {
   paid: "Zacznij układać",
@@ -28,6 +47,14 @@ export const NEXT_ACTION: Record<FlowStatus, string | null> = {
 export const isFlowStatus = (s: string): s is FlowStatus => (FLOW as readonly string[]).includes(s);
 
 export type TransitionError = "not_in_flow" | "stale" | "at_end" | "at_start";
+
+/** Komunikaty odrzuconego przejścia (pokazywane florystce). */
+export const TRANSITION_MESSAGE: Record<TransitionError, string> = {
+  not_in_flow: "To zamówienie nie jest opłacone albo zostało anulowane.",
+  stale: "Status zmienił się w międzyczasie. Pokazujemy aktualny.",
+  at_end: "Zamówienie jest już dostarczone.",
+  at_start: "To pierwszy etap, nie ma do czego wrócić.",
+};
 export type Transition = { ok: true; from: FlowStatus; to: FlowStatus } | { ok: false; error: TransitionError };
 
 /**
