@@ -11,9 +11,10 @@ test("hub: noindex, robots, baner demo", () => {
 test("hub: K1 live z linkiem, K2-K4 planowane bez linku", () => {
   const html = read("dist/index.html");
   assert.match(html, /href="https:\/\/dobrana-wizytowka\.lukaszzychal\.dev\/"/);
-  assert.equal((html.match(/W planie/g) ?? []).length, 2);
-  assert.equal((html.match(/Gotowe/g) ?? []).length, 2);
-  assert.equal((html.match(/<a class="btn"/g) ?? []).length, 2);
+  assert.equal((html.match(/W planie/g) ?? []).length, 1);
+  assert.equal((html.match(/Gotowe/g) ?? []).length, 3);
+  assert.equal((html.match(/<a class="btn"/g) ?? []).length, 3);
+  assert.match(html, /href="https:\/\/dobrana-panel\.lukaszzychal\.dev\/"/);
   assert.match(html, /href="https:\/\/dobrana-zamowienia\.lukaszzychal\.dev\/"/);
 });
 test("hub: link do strony autora i 404", () => {
@@ -26,7 +27,7 @@ test("hub EN: noindex, lang, jeden link do K1, trzy Planned, link do autora EN, 
   assert.match(html, /<html lang="en">/);
   assert.match(html, /name="robots" content="noindex, nofollow"/);
   assert.equal((html.match(/href="https:\/\/dobrana-wizytowka\.lukaszzychal\.dev\/"/g) ?? []).length, 1);
-  assert.equal((html.match(/Planned/g) ?? []).length, 2);
+  assert.equal((html.match(/Planned/g) ?? []).length, 1);
   assert.match(html, /Polish only/);
   assert.match(html, /href="https:\/\/lukaszzychal\.dev\/en\/"/);
   assert.match(html, /hreflang="pl"[^>]*href="https:\/\/dobrana\.lukaszzychal\.dev\/"/);
