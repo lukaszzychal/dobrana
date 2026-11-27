@@ -38,7 +38,7 @@ function render(o: Order, fresh = "") {
   }).join("")}</ol>` : "";
   const live = idx >= 0 && liveState ? `<span class="live-dot" data-state="${liveState}"><i aria-hidden="true"></i>${liveState === "on" ? "Na żywo" : "Bez połączenia"}</span>` : "";
   const freshNote = fresh ? `<p class="fresh"><b>Przed chwilą:</b> ${esc(fresh)} Ta strona odświeża się sama.</p>` : "";
-  const panel = idx >= 0 ? `<p class="hint panel-link">Demo: <a href="${esc(panelUrl(token))}">zobacz to zamówienie w panelu florysty</a> i przesuń je dalej sam. Zmiana pojawi się tutaj od razu.</p>` : "";
+  const panel = idx >= 0 ? `<p class="hint panel-link">Demo: <a href="${esc(panelUrl(token))}" target="_blank" rel="noopener">zobacz to zamówienie w panelu florysty<span class="sr-only"> (otworzy się w nowej karcie)</span> ↗</a> i przesuń je dalej sam. Ta strona zostaje otwarta, a zmiana pojawi się tutaj od razu.</p>` : "";
   box.innerHTML = `<div class="status-top"><p class="label">Zamówienie ${esc(o.number)}</p>${live}</div><h1 style="font-size:32px;line-height:38px;margin-top:8px">${head}</h1>${freshNote}${note}${list}${panel}` +
     `<div style="border-top:1px solid var(--rule);margin-top:12px;padding-top:12px">${o.items.map((i) => `<div class="line"><span>${esc(i.name)} × ${i.qty}</span></div>`).join("")}<div class="line sum"><span>Razem</span><span>${zl(o.totalGr)}</span></div><p class="hint">Dla: ${esc(o.recipient)} · dostawa ${slotLabel(o.slot)}</p></div>` +
     `<p class="hint" style="margin-top:10px">Ten link pokazuje aktualny stan zamówienia. Zapisz go albo wróć tu później.</p>`;
