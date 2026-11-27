@@ -3,6 +3,9 @@
 // Dane z /api/panel/board, zmiany na żywo przez /api/live (WebSocket). Tryb pokazowy: przesuwasz tylko swoje zamówienie.
 import Base from "../../layouts/Base.astro";
 import "../../styles/panel.css";
+
+// Na domenie panelu „/” to sam panel, więc zamawianie linkujemy pełnym adresem K2 (site z astro.config).
+const orderUrl = new URL("/", Astro.site).href;
 ---
 <Base title="Panel florysty · Dobrana (demo)" panel>
   <main class="wrap p-page" id="panel">
@@ -11,7 +14,7 @@ import "../../styles/panel.css";
     <details class="p-help">
       <summary>Jak przetestować panel</summary>
       <ol>
-        <li>Złóż i opłać zamówienie testowe w <a href="/">zamówieniach Dobrany</a> (karta <code>4242 4242 4242 4242</code> albo BLIK <code>123456</code>).</li>
+        <li>Złóż i opłać zamówienie testowe w <a href={orderUrl}>zamówieniach Dobrany</a> (karta <code>4242 4242 4242 4242</code> albo BLIK <code>123456</code>).</li>
         <li>Na stronie statusu kliknij „zobacz to zamówienie w panelu florysty”: panel otworzy się w nowej karcie z Twoim zamówieniem w czerwonej ramce.</li>
         <li>Przesuwaj je przyciskiem w pasku na dole; strona statusu w drugiej karcie zmienia się od razu. „Cofnij” wraca o jeden etap.</li>
         <li>Przykładowe zamówienia (fikcyjne) przesuwają się same co kilka minut. Zamówień innych osób nie widać.</li>
@@ -23,7 +26,7 @@ import "../../styles/panel.css";
       <button type="button" data-view="tablica" aria-pressed="false">Tablica</button>
     </nav>
 
-    <p class="p-empty" id="noMine" hidden>Nie masz jeszcze zamówienia w panelu: oglądasz same przykłady. <a href="/">Złóż zamówienie testowe</a>, a po opłaceniu wróć tu linkiem ze strony statusu.</p>
+    <p class="p-empty" id="noMine" hidden>Nie masz jeszcze zamówienia w panelu: oglądasz same przykłady. <a href={orderUrl}>Złóż zamówienie testowe</a>, a po opłaceniu wróć tu linkiem ze strony statusu.</p>
     <p class="alert" id="fatal" hidden></p>
 
     <div id="queue" class="p-wins"></div>
