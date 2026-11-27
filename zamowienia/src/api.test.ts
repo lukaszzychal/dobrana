@@ -51,7 +51,9 @@ const order = (over: Record<string, unknown> = {}) => ({
 
 beforeAll(async () => {
   const p = await getPlatformProxy<Env>({ configPath: "wrangler.jsonc", persist: false });
-  env = { ...p.env, ...SECRETS }; dispose = p.dispose;
+  // Limity zapytań z wrangler.jsonc wyłączone w testach (różne wersje Miniflare liczą je różnie); sprawdza je osobny test z własnym licznikiem.
+  const { ORDER_LIMIT: _o, STATUS_LIMIT: _s, ...bindings } = p.env;
+  env = { ...bindings, ...SECRETS }; dispose = p.dispose;
   for (const f of readdirSync("migrations").filter((n) => n.endsWith(".sql")).sort().map((n) => `migrations/${n}`)) {
     await env.DB.exec(readFileSync(f, "utf8").split("\n").filter((l) => l.trim() && !l.startsWith("--")).join("\n"));
   }
