@@ -10,3 +10,7 @@ build/
 .vscode/
 *.log
 docs/audit/shots/
+
+.astro/
+dist-indexable/
+zamowienia/web/.astro/

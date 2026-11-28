@@ -1,53 +1,42 @@
+# Dobrana CI: K1 landing page, K2+K3 ordering and dashboard, hub. No deployment here: the author deploys after approval.
 name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
   contents: read
 
 jobs:
-  quality:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            zamowienia/package-lock.json
+            hub/package-lock.json
 
-      - name: Template files present
-        run: make check-template
+      - name: K1 landing page (tests and build)
+        run: npm ci && npm run build && npm test
 
-      - name: Lint
-        run: make lint
+      - name: K2+K3 ordering and dashboard (types, tests, build, dependency audit)
+        working-directory: zamowienia
+        run: npm ci && make lint && make test && npm audit --omit=dev --audit-level=high
 
-      - name: Tests
-        run: make test
+      - name: Hub (tests and build)
+        working-directory: hub
+        run: npm ci && make test
 
       - name: Secrets scan (Gitleaks)
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Filesystem scan (Trivy)
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          scan-type: fs
-          severity: HIGH,CRITICAL
-          exit-code: "1"
-          ignore-unfixed: true
-
-      - name: Dependency audit
-        run: make audit
-
-  # Enable per project once a build/preview URL exists:
-  # lighthouse (enable once the project has a build and an `npm run preview` script; config in lighthouserc.json):
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - uses: actions/checkout@v4
-  #     - uses: actions/setup-node@v4
-  #       with: { node-version: 22 }
-  #     - run: npm ci && npm run build
-  #     - run: make perf-ci
-  # a11y:
-  #   run: npx playwright test --grep @a11y   # axe-core checks (@axe-core/playwright)

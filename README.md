@@ -1,25 +1,74 @@
-# Dobrana (kwiaciarnia): „kwiaciarnia, która dobiera bukiet”
+# Dobrana — from a business card to SaaS
 
-Fikcyjna kwiaciarnia z dostawą w Warszawie: landing z **kreatorem bukietu** (4 pytania, żywy podgląd, podpowiedź na bilecik, gotowa wiadomość do zamówienia). Ścieżka K z `docs/PLAN-REALIZACJI.md` (K1). Strona demonstracyjna: dane, ceny i opinie są przykładowe, indeksowanie wyłączone.
+[![CI](https://github.com/lukaszzychal/dobrana/actions/workflows/ci.yml/badge.svg)](https://github.com/lukaszzychal/dobrana/actions/workflows/ci.yml)
 
-## Uruchomienie
+A fictional Warsaw flower shop built in stages, from a static landing page to a small SaaS. Each stage is a live demo on its own subdomain. All data, prices and people are fictional, payments run in Stripe **test mode**, and search indexing is off.
+
+**Hub:** https://dobrana.lukaszzychal.dev (Polish, with an English version)
+
+| Stage | What it shows | Live | Stack |
+|---|---|---|---|
+| K1 | Landing page with a **bouquet builder**: 4 questions, live recommendation, card-note suggestions, ready-made order message | [dobrana-wizytowka](https://dobrana-wizytowka.lukaszzychal.dev/) | Astro, TypeScript, pure matching engine tested with Vitest |
+| K2 | **Orders with timed delivery**: postcode zones, 2-hour slots with capacity, "order by 2 pm", Stripe Checkout (card, BLIK), status page | [dobrana-zamowienia](https://dobrana-zamowienia.lukaszzychal.dev/) | Hono on Cloudflare Workers, D1 (SQLite), Stripe |
+| K3 | **Live florist dashboard**: queue and board views, one-step status changes with undo, customer status page updated in real time | [dobrana-panel](https://dobrana-panel.lukaszzychal.dev/) | Durable Objects + WebSocket (hibernation) |
+| K4 | **The builder as a product (SaaS)**: florists upload bouquets and rules, embed the quiz widget, test-mode subscription | in progress | Workers, D1, Stripe Billing (test) |
+
+## Try it in two minutes
+
+1. Open [dobrana-zamowienia](https://dobrana-zamowienia.lukaszzychal.dev/), pick a bouquet, enter postcode `02-583` and choose a free slot.
+2. Pay with the test card `4242 4242 4242 4242` (any future date, CVC `123`) or BLIK `123456`.
+3. On the status page open the florist dashboard link: move the order there and watch the status page change live. The confirmation e-mail preview is shown on the status page (nothing is sent).
+
+## Engineering highlights
+
+- **Pure domain core, adapters at the edges.** Matching, delivery rules, status transitions and sample orders are pure functions with unit tests; HTTP, D1, Stripe and Durable Objects are injected ports (`zamowienia/src/env.ts`).
+- **Correct under concurrency.** Slot reservation is one conditional SQL update; a status change and its history row go in one D1 batch (`INSERT … WHERE changes() = 1`), so double clicks give one transition and stale clicks get `409` with the current state.
+- **Payments done properly.** Amounts are computed only on the server; the Stripe webhook verifies the signature on the raw body, is idempotent (`webhook_events`) and ignores events from other apps sharing the sandbox (`metadata.app`).
+- **Real time without a server.** One Durable Object per order sends changes only to that order's tabs; polling stays as a fallback.
+- **Security.** Unguessable order tokens instead of accounts (showcase mode), per-IP rate limits on public writes, strict CSP (`script-src 'self'`), no secrets in the repository (history scanned with gitleaks).
+- **Quality gates.** WCAG 2.2 AA checks (axe, keyboard, reduced motion), Lighthouse ≥ 95 on mobile, CI with type checks, tests, build, dependency audit and a secrets scan.
+- **Single source of truth.** Status labels, board columns, token format and "my orders" rules live in `zamowienia/src/domain/` and are imported by both the Worker and the browser scripts.
+
+## Architecture (K2 + K3)
+
+```mermaid
+flowchart LR
+  C[Customer browser] -->|HTTPS| W[Worker: Hono API + static assets]
+  F[Florist dashboard] -->|HTTPS + WebSocket| W
+  W --> D[(D1: orders, slots, history, webhook events)]
+  W -->|Checkout session| S[Stripe test mode]
+  S -->|signed webhook| W
+  W -->|notify| O[Durable Object per order]
+  O -->|WebSocket| C
+  O -->|WebSocket| F
 ```
-npm install
-npm run dev                        # tryb deweloperski
-npm run build && npm run preview   # build produkcyjny (zmienne: szablon w pliku z przykładem)
-make lint                          # astro check
-make test                          # Vitest (silnik, kroki, wiadomość) + testy buildu
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `src/`, `tests/` | K1 landing page and bouquet builder (`src/lib/matcher.ts` is the matching engine) |
+| `zamowienia/` | K2 + K3 Worker: `src/domain` (pure rules), `src/routes` (one file per subdomain: ordering, payments, dashboard, live), `src/db/orders.ts` (all SQL), `web/` (Astro front), `migrations/` |
+| `hub/` | Hub page linking the stages (PL + EN) |
+| `docs/`, `zamowienia/docs/` | Briefs, design system, ADRs, audits, design variants (Polish) |
+
+Architecture decisions: [K1 ADRs](docs/adr/) and [K2/K3 ADRs](zamowienia/docs/adr/) (Workers + D1, Stripe test mode, Durable Objects). Code review: [zamowienia/docs/audit/code-review-2026-11-27.md](zamowienia/docs/audit/code-review-2026-11-27.md).
+
+## Run locally
+
+Node ≥ 22.
+
+```bash
+npm ci && npm test                          # K1: unit and build tests
+cd zamowienia && npm ci && make lint test   # K2 + K3: types and tests
+npm run dev                                 # Worker + local D1 (copy .dev.vars.example to .dev.vars, Stripe test keys)
+cd ../hub && npm ci && make test
 ```
-Node ≥ 22.13. Wdrożenie: `docs/DEPLOY.md` (tylko za zgodą autora).
 
-## Stack i decyzje
-Astro (statyczny) + TypeScript ścisły, czysty CSS z tokenami, kreator bez frameworka; ADR w `docs/adr/` (0001 stack, 0002 dopasowanie, 0003 zamówienie jako wiadomość). Fonty przycięte do używanych znaków (`scripts/subset-fonts.sh`), zdjęcia Pexels (`docs/CREDITS.md`).
+## How it was built
 
-## Struktura
-- `src/lib/`: silnik dopasowania (`matcher.ts`), kroki (`quiz.ts`), zamówienie (`order.ts`), podpowiedzi (`notes.ts`) + testy.
-- `src/data/bouquets.json`: bukiety i tagi (wagi i tagi zatwierdza autor, ADR 0002).
-- `src/scripts/quiz.ts`: sterownik kreatora (DOM).
-- `docs/`: brief, design, referencje, warianty i makieta (`docs/variants/hybrid/`), audyty.
+Built by Łukasz Zychal with Claude Code as a pair, following a gated process (brief → design variants → ADR → slices → audits → release). The author made the product and architecture decisions at each gate; the ADRs and history record the trade-offs. Author-facing documentation is in Polish; code, comments and commits are in English.
 
-## Stan
-Etapy 0–4 i 5 (implementacja) gotowe; audyt wstępny w `docs/audit/audit-2026-10-29.md`. Czeka bramka 3 (autor). Szczegóły: `STATUS.md`.
+## Licence
+
+Code: MIT ([LICENSE](LICENSE)). Photos: Pexels License ([docs/CREDITS.md](docs/CREDITS.md)). Fonts: SIL OFL 1.1.

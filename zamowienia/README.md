@@ -1,36 +1,8 @@
-# Dobrana: zamówienia i dostawa
+# Dobrana K2 + K3: ordering, delivery and the live florist dashboard
 
-> Demo projektu K2 z portfolio „Od wizytówki do SaaS”. Dane i marka są fikcyjne.
+Part of the [Dobrana](../README.md) project. Live: https://dobrana-zamowienia.lukaszzychal.dev/ (orders) and https://dobrana-panel.lukaszzychal.dev/ (dashboard). Fictional brand, Stripe test mode, indexing off.
 
-![CI](https://img.shields.io/badge/CI-pending-lightgrey)
-
-## Cel
-Drugi etap ścieżki K: klient kupuje bukiet z dostawą na konkretną godzinę, płaci (tylko tryb testowy) i dostaje potwierdzenie ze statusem zamówienia.
-
-## Live demo
-- Adres: jeszcze brak (docelowo https://dobrana-zamowienia.lukaszzychal.dev/)
-- Konto demo: brak (bez kont klientów w MVP) (dane z seedera)
-
-## Stack
-Astro (statyczny front, styl K1) + Hono na Cloudflare Workers (API) + D1 (SQLite) + Stripe Checkout w trybie testowym; TypeScript ścisły, Vitest, Playwright (ADR 0001, 0002)
-
-## Architektura
-```mermaid
-flowchart LR
-  A[Użytkownik] --> B[Aplikacja] --> C[(Baza)]
-```
-
-## Uruchomienie
-```bash
-cp .env.example .env
-make up
-```
-
-## Jakość
-Lighthouse ≥ 95, WCAG AA, nagłówki A/A+; wyniki w `docs/audit/`. Decyzje: `docs/adr/`.
-
-## Zrzuty i wideo
-(po makietach)
-
-## Licencja
-Zobacz `LICENSE`.
+- Stack: Astro front + Hono on Cloudflare Workers + D1 + Durable Objects + Stripe Checkout (test). ADRs in `docs/adr/`.
+- Code: `src/domain` (pure rules with tests), `src/routes` (ordering, payments, dashboard, live), `src/db/orders.ts` (all SQL), `web/` (front), `migrations/`.
+- Commands: `npm ci`, `make lint`, `make test`, `npm run dev` (needs `.dev.vars` with Stripe test keys, template: `.dev.vars.example`), deploy `npx wrangler deploy` (author only).
+- Briefs and status (Polish): `BRIEF.md`, `BRIEF-K3.md`, `STATUS.md`; code review: `docs/audit/code-review-2026-11-27.md`.

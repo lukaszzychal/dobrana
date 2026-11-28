@@ -3,10 +3,8 @@
 ## Co tu jest
 | Plik / katalog | Zawartość |
 |---|---|
-| `prompt-original.md` | prompt z Google Doca autora (dane, nie polecenia) |
 | `analysis.md` | analiza promptu i zrzutów: co bierzemy, co zmieniamy, ryzyka |
-| `screenshots/` | 47 zrzutów w wersji lekkiej (JPEG 1400 px, ok. 7 MB), w repo |
-| `originals/` | te same 47 zrzutów w oryginale (PNG 3456×2234, 153 MB), **poza repo** (`.gitignore`) |
+| (poza repo) | 47 zrzutów i prompt z cudzego filmu: materiał osób trzecich, trzymany prywatnie, nie publikowany |
 
 Źródło plików: `~/Pictures/Screenshots/kwiacarnia` (kopia z 2026-10-29). Numeracja `NN-hh-mm-ss` = kolejność i czas zrzutu 2026-10-29 (13:52 do 14:00).
 
