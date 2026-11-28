@@ -1,6 +1,6 @@
 # ADR 0001: Dobrana Studio (K4): wielodostępny SaaS na Workers + D1, widżet w Shadow DOM, Stripe Billing
 
-- Status: proponowane (bramka 2; stack zatwierdzony przez autora 2026-11-28, wariant A)
+- Status: zaakceptowane (bramka 2, autor: „zatwierdzam”, 2026-11-28)
 - Kontekst: K4 zamienia kreator z K1 w produkt dla wielu kwiaciarni: pracownia, bukiety, wagi dopasowania, widżet na cudzej stronie, abonament. Brief: `../BRIEF.md`. Makiety: `../variants/` (wybór autora: B „warsztat z podglądem” jako panel + C „kroki uruchomienia” jako pierwszy ekran).
 
 ## 1. Stack
