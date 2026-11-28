@@ -24,7 +24,8 @@ import Base from "../../layouts/Base.astro";
     </section>
 
     <!-- B: workshop with live preview -->
-    <section id="workshop" class="s-work" hidden>
+    <section id="workshop" class="s-work" aria-labelledby="workTitle" hidden>
+      <h1 class="sr-only" id="workTitle">Warsztat pracowni</h1>
       <div class="s-main">
         <div class="s-bar">
           <nav class="s-tabs" aria-label="Edytujesz">
@@ -37,7 +38,7 @@ import Base from "../../layouts/Base.astro";
         </div>
 
         <div id="tab-bouquets">
-          <div class="s-chips" id="chips" role="list" aria-label="Twoje bukiety"></div>
+          <div class="s-chips" id="chips" role="group" aria-label="Twoje bukiety"></div>
           <form class="card s-editor" id="editor" novalidate>
             <p class="label" id="edLabel">Edycja bukietu</p>
             <div class="field"><label for="fName">Nazwa</label><input id="fName" maxlength="60" required /><p class="err" hidden></p></div>
@@ -80,7 +81,7 @@ import Base from "../../layouts/Base.astro";
           <div class="card">
             <p class="label">Widżet na Twoją stronę</p>
             <h2>Wklej jedną linijkę</h2>
-            <pre class="s-code" id="snippet"></pre>
+            <pre class="s-code" id="snippet" tabindex="0" aria-label="Kod widżetu do wklejenia"></pre>
             <button class="btn" type="button" id="copySnippet">Kopiuj kod</button>
             <a class="btn ghost" id="sampleLink" href="/przyklad/" target="_blank" rel="noopener">Zobacz na stronie testowej<span class="sr-only"> (nowa karta)</span> ↗</a>
             <p class="hint">Opcjonalnie <code>data-order-url</code>: adres, pod który przycisk „Zapytaj o ten bukiet” przekaże nazwę bukietu.</p>
@@ -94,7 +95,7 @@ import Base from "../../layouts/Base.astro";
         <div class="s-phone">
           <img id="pvImg" alt="" width="240" height="300" />
           <p class="hint">Najlepiej pasuje</p>
-          <h3 id="pvName"></h3>
+          <h2 class="s-pv" id="pvName"></h2>
           <ol class="s-rank" id="rank"></ol>
         </div>
       </aside>

@@ -63,7 +63,7 @@ function render() {
     const actions = st !== "plan" ? `<button class="s-link" type="button" data-step="${st}">${a}</button>`
       : s.plan === "pro" ? `<p class="hint"><b>Plan Pro</b>${s.subscription.status === "trialing" && s.subscription.trialEndsAt ? `, okres próbny do ${new Date(s.subscription.trialEndsAt).toLocaleDateString("pl-PL")}` : ""}.</p>${s.subscription.portal ? '<button class="s-link" type="button" data-billing="portal">Zarządzaj subskrypcją</button>' : ""}`
       : `<div class="s-actions"><button class="btn" type="button" data-billing="checkout">Wypróbuj Pro przez 14 dni</button><button class="s-link" type="button" data-step="plan">${a}</button></div>`;
-    return `<li class="s-step${s.onboarding[st] ? " done" : ""}"><span class="n" aria-hidden="true">${s.onboarding[st] ? "✓" : i + 1}</span><div><h3>${t}${s.onboarding[st] ? '<span class="sr-only"> (gotowe)</span>' : ""}</h3><p class="hint">${d}</p>${actions}</div></li>`;
+    return `<li class="s-step${s.onboarding[st] ? " done" : ""}"><span class="n" aria-hidden="true">${s.onboarding[st] ? "✓" : i + 1}</span><div><h2>${t}${s.onboarding[st] ? '<span class="sr-only"> (gotowe)</span>' : ""}</h2><p class="hint">${d}</p>${actions}</div></li>`;
   }).join("");
   $<HTMLInputElement>("keyLink").value = key ? studioLink(key) : "";
   $("toSteps").textContent = s.launched ? "Kroki uruchomienia ✓" : `${done} z 4 kroków gotowe`;
@@ -79,7 +79,7 @@ function render() {
 
 function renderBouquets() {
   const s = studio!;
-  $("chips").innerHTML = s.bouquets.map((b) => `<button type="button" role="listitem" class="s-chip${b.id === selected ? " on" : ""}${b.hidden ? " off" : ""}" data-pick="${b.id}" aria-pressed="${b.id === selected}"><img src="/img/${esc(b.image)}.webp" alt="" width="36" height="44">${esc(b.name)}${b.hidden ? ' <span class="hint">(ukryty)</span>' : ""}</button>`).join("");
+  $("chips").innerHTML = s.bouquets.map((b) => `<button type="button" class="s-chip${b.id === selected ? " on" : ""}${b.hidden ? " off" : ""}" data-pick="${b.id}" aria-pressed="${b.id === selected}"><img src="/img/${esc(b.image)}.webp" alt="" width="36" height="44">${esc(b.name)}${b.hidden ? ' <span class="hint">(ukryty)</span>' : ""}</button>`).join("");
   const b = s.bouquets.find((x) => x.id === selected);
   $("editor").hidden = !b;
   $("add").textContent = s.bouquets.length >= s.limits.bouquets ? `Dodaj bukiet (limit planu: ${s.limits.bouquets})` : "Dodaj bukiet";

@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getPlatformProxy } from "wrangler";
 import { checkoutParams, TRIAL_DAYS, type Billing, type CheckoutInput } from "../src/billing";
 import { createApp } from "../src/app";
+import { cleanupExpired } from "../src/cleanup";
 import { studios } from "../src/db/studios";
 import { GALLERY } from "../src/domain/bouquet";
 import type { Env } from "../src/env";
@@ -14,9 +15,11 @@ let clock = new Date("2026-11-28T10:00:00Z");
 let n = 0;
 // Fake Stripe: records checkouts; a webhook is "signed" when the signature header is "valid".
 const checkouts: CheckoutInput[] = [];
+const cancelled: string[] = [];
 const billing: Billing = {
   createCheckout: async (i) => { checkouts.push(i); return { url: `https://checkout.stripe.test/${i.studioId}` }; },
   createPortal: async (customerId) => ({ url: `https://billing.stripe.test/${customerId}` }),
+  cancelSubscription: async (id) => { cancelled.push(id); },
   verifyEvent: async (payload, signature) => { if (signature !== "valid") throw new Error("bad signature"); return JSON.parse(payload); },
 };
 const app = createApp({ now: () => clock, id: () => `id-${++n}`, key: () => (++n).toString(16).padStart(32, "0"), publicId: () => (++n).toString(16).padStart(12, "0"), billing: () => billing });
@@ -237,5 +240,20 @@ describe("widget statistics (Pro)", () => {
     expect((await event("a".repeat(12), JSON.stringify({ type: "start" }))).status).toBe(204);
     const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM stats_daily WHERE studio_id NOT IN (SELECT id FROM studios)").first<number>("n");
     expect(n).toBe(0);
+  });
+});
+
+describe("cleanup with subscriptions", () => {
+  it("cancels the Stripe subscription of an expired Pro studio before deleting it", async () => {
+    const { key } = await create();
+    await call("/studio/billing/checkout", { method: "POST" }, key);
+    await hook({ ...subEvent("evt_c1", "customer.subscription.created", checkouts.at(-1)!.studioId, "trialing"), data: { object: { ...subEvent("x", "", "", "").data.object, id: "sub_cleanup", status: "trialing", metadata: { app: "dobrana-studio", studio_id: checkouts.at(-1)!.studioId } } } });
+    clock = new Date("2026-12-06T10:00:00Z");
+    const deps = { now: () => clock, id: () => "x", key: () => "x", publicId: () => "x", billing: () => billing };
+    const r = await cleanupExpired(env, deps);
+    expect(cancelled).toContain("sub_cleanup");
+    expect(r.cancelFailed).toBe(0);
+    expect(r.removed).toBeGreaterThan(0);
+    clock = new Date("2026-11-28T10:00:00Z");
   });
 });

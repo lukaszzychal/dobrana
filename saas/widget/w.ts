@@ -38,6 +38,8 @@ function mount(el: HTMLScriptElement) {
   const origin = new URL(el.src).origin;
   const host = document.createElement("div");
   host.className = "dobrana-widget";
+  // Reserve the height of a quiz step so the florist's page does not jump when the widget loads (CLS).
+  host.style.display = "block"; host.style.minHeight = "400px";
   el.insertAdjacentElement("afterend", host);
   const root = host.attachShadow({ mode: "open" });
   try {

@@ -13,6 +13,7 @@ export type CheckoutInput = { studioId: string; publicId: string; customerId: st
 export interface Billing {
   createCheckout(i: CheckoutInput): Promise<{ url: string }>;
   createPortal(customerId: string): Promise<{ url: string }>;
+  cancelSubscription(subscriptionId: string): Promise<void>;
   verifyEvent(payload: string, signature: string): Promise<Stripe.Event>;
 }
 
@@ -59,6 +60,9 @@ export function stripeBilling(env: BillingEnv): Billing {
     async createPortal(customerId) {
       const s = await stripe.billingPortal.sessions.create({ customer: customerId, return_url: `${publicUrl}/studio/`, locale: "pl" });
       return { url: s.url };
+    },
+    async cancelSubscription(subscriptionId) {
+      await stripe.subscriptions.cancel(subscriptionId);
     },
     verifyEvent(payload, signature) {
       return stripe.webhooks.constructEventAsync(payload, signature, env.STRIPE_WEBHOOK_SECRET ?? "", undefined, crypto);

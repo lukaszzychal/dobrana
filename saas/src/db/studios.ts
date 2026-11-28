@@ -42,6 +42,9 @@ export const studios = {
       .bind(studioId, sub.customerId, sub.subscriptionId, sub.status, sub.plan, sub.trialEndsAt).run();
     return r.meta.changes === 1;
   },
+  /** Expired studios that still have a Stripe subscription (cancelled before deletion). */
+  expiredWithSubscription: async (db: D1Database, now: string) =>
+    (await db.prepare("SELECT stripe_subscription_id AS id FROM studios WHERE expires_at <= ?1 AND stripe_subscription_id IS NOT NULL AND COALESCE(subscription_status, '') NOT IN ('canceled', 'incomplete_expired')").bind(now).all<{ id: string }>()).results.map((r) => r.id),
   /** Deletes expired demo studios with their bouquets; returns how many studios were removed. */
   async deleteExpired(db: D1Database, now: string): Promise<number> {
     const expired = "SELECT id FROM studios WHERE expires_at <= ?1";
