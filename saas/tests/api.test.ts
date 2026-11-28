@@ -175,6 +175,7 @@ describe("subscriptions (Stripe test mode, fake adapter)", () => {
     const p = checkoutParams({ studioId: "s1", publicId: "p1", customerId: null }, "price_1", "https://studio.test");
     expect(p).toMatchObject({ mode: "subscription", client_reference_id: "s1", metadata: { app: "dobrana-studio", studio_id: "s1" }, line_items: [{ price: "price_1", quantity: 1 }], success_url: "https://studio.test/studio/?plan=ok" });
     expect(p.subscription_data?.trial_period_days).toBe(TRIAL_DAYS);
+    expect((p.custom_text?.submit as { message: string }).message).toContain("4242 4242 4242 4242");
     expect(p).not.toHaveProperty("customer");
   });
   it("trialing subscription unlocks Pro (no bouquet limit, no branding); cancellation returns to free and the widget shows at most 8", async () => {

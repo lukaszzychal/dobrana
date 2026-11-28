@@ -3,6 +3,7 @@
 import { rank, type Answers, type Bouquet as EngineBouquet } from "../../../../src/lib/matcher";
 import { STEPS as QUIZ } from "../../../../src/lib/quiz";
 import { GALLERY } from "../../../src/domain/bouquet";
+import { TEST_CARD_HINT } from "../../../src/domain/plans";
 import { STEPS, type Onboarding, type Step } from "../../../src/domain/onboarding";
 import { toEngine, WEIGHT_MAX, type StudioWeights } from "../../../src/domain/weights";
 import { api, readKey, studioLink } from "./api";
@@ -62,7 +63,7 @@ function render() {
     const [t, d, a] = STEP_TEXT[st];
     const actions = st !== "plan" ? `<button class="s-link" type="button" data-step="${st}">${a}</button>`
       : s.plan === "pro" ? `<p class="hint"><b>Plan Pro</b>${s.subscription.status === "trialing" && s.subscription.trialEndsAt ? `, okres próbny do ${new Date(s.subscription.trialEndsAt).toLocaleDateString("pl-PL")}` : ""}.</p>${s.subscription.portal ? '<button class="s-link" type="button" data-billing="portal">Zarządzaj subskrypcją</button>' : ""}`
-      : `<div class="s-actions"><button class="btn" type="button" data-billing="checkout">Wypróbuj Pro przez 14 dni</button><button class="s-link" type="button" data-step="plan">${a}</button></div>`;
+      : `<p class="s-testcard">${esc(TEST_CARD_HINT)}</p><div class="s-actions"><button class="btn" type="button" data-billing="checkout">Wypróbuj Pro przez 14 dni</button><button class="s-link" type="button" data-step="plan">${a}</button></div>`;
     return `<li class="s-step${s.onboarding[st] ? " done" : ""}"><span class="n" aria-hidden="true">${s.onboarding[st] ? "✓" : i + 1}</span><div><h2>${t}${s.onboarding[st] ? '<span class="sr-only"> (gotowe)</span>' : ""}</h2><p class="hint">${d}</p>${actions}</div></li>`;
   }).join("");
   $<HTMLInputElement>("keyLink").value = key ? studioLink(key) : "";

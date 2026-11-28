@@ -12,3 +12,6 @@ export const DEMO_DAYS = 7;
 export const canAddBouquet = (plan: Plan, current: number): boolean => current < PLAN_LIMITS[plan].bouquets;
 
 export const expiresAt = (now: Date): string => new Date(now.getTime() + DEMO_DAYS * 86_400_000).toISOString();
+
+/** Test card hint, shown in the panel and on the Stripe Checkout page (single source). */
+export const TEST_CARD_HINT = "Tryb testowy: karta 4242 4242 4242 4242, dowolna przyszła data (np. 12/34), CVC 123. Nie wpisuj prawdziwej karty. Przez 14 dni nic nie jest naliczane.";

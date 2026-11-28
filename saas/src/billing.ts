@@ -1,6 +1,7 @@
 // K4 subscriptions: Stripe Billing in test mode (ADR saas 0001). Checkout in subscription mode with a 14-day trial,
 // Customer Portal for changes and cancellation, webhooks as the only source of the plan.
 import Stripe from "stripe";
+import { TEST_CARD_HINT } from "./domain/plans";
 
 export type BillingEnv = { STRIPE_SECRET_KEY?: string; STRIPE_WEBHOOK_SECRET?: string; PUBLIC_URL?: string; STRIPE_PRO_LOOKUP?: string };
 
@@ -27,6 +28,7 @@ export function checkoutParams(i: CheckoutInput, priceId: string, publicUrl: str
     metadata: meta,
     line_items: [{ price: priceId, quantity: 1 }],
     subscription_data: { trial_period_days: TRIAL_DAYS, metadata: meta, description: "Dobrana Studio Pro (demo)" },
+    custom_text: { submit: { message: TEST_CARD_HINT } },
     ...(i.customerId ? { customer: i.customerId } : {}),
     success_url: `${publicUrl}/studio/?plan=ok`,
     cancel_url: `${publicUrl}/studio/?plan=anulowany`,
