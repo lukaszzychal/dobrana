@@ -124,3 +124,14 @@ describe("bouquet data", () => {
     }
   });
 });
+
+describe("custom weights (K4 studios)", () => {
+  it("default weights give the same ranking as before; changed weights change the winner", () => {
+    const a = { who: "mama", mood: "elegancki" } as const;
+    expect(rank(bouquets, a).map((r) => r.bouquet.id)).toEqual(rank(bouquets, a, WEIGHTS).map((r) => r.bouquet.id));
+    const moodOnly = { who: 0, occasion: 0, mood: 5, budgetSame: 0, budgetAdjacent: 0 };
+    const top = rank(bouquets, { who: "praca", mood: "romantyczny" }, moodOnly)[0]!;
+    expect(top.bouquet.moods).toContain("romantyczny");
+    expect(top.score).toBe(5);
+  });
+});
