@@ -70,3 +70,22 @@ describe("onboarding", () => {
     expect(launched(parseOnboarding("{\"bouquets\":true,\"weights\":true,\"widget\":true,\"plan\":true}"))).toBe(true);
   });
 });
+
+import { parseEvent, sinceDay, summarize } from "./stats";
+describe("stats", () => {
+  it("parses only start and finish events with a bounded bouquet name", () => {
+    expect(parseEvent('{"type":"start"}')).toEqual({ type: "start" });
+    expect(parseEvent('{"type":"finish","bouquet":"Słoneczna"}')).toEqual({ type: "finish", bouquet: "Słoneczna" });
+    expect(parseEvent('{"type":"finish"}')).toBeNull();
+    expect(parseEvent(`{"type":"finish","bouquet":"${"x".repeat(61)}"}`)).toBeNull();
+    expect(parseEvent('{"type":"click"}')).toBeNull();
+    expect(parseEvent("nope")).toBeNull();
+  });
+  it("summary: completion rate rounded and capped, top 5, window of 14 days", () => {
+    expect(summarize({ starts: 0, finishes: 0 }, []).completion).toBe(0);
+    expect(summarize({ starts: 3, finishes: 2 }, []).completion).toBe(67);
+    expect(summarize({ starts: 1, finishes: 2 }, []).completion).toBe(100);
+    expect(summarize({ starts: 9, finishes: 9 }, Array.from({ length: 7 }, (_, i) => ({ bouquet: `b${i}`, wins: 7 - i }))).top).toHaveLength(5);
+    expect(sinceDay(new Date("2026-11-28T10:00:00Z"))).toBe("2026-11-15");
+  });
+});

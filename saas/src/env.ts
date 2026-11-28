@@ -7,6 +7,7 @@ export type Env = BillingEnv & {
   /** Workers Rate Limiting bindings; missing binding = no limit (tests, wrangler dev without config). */
   STUDIO_CREATE_LIMIT?: RateLimit;
   WRITE_LIMIT?: RateLimit;
+  EVENT_LIMIT?: RateLimit;
 };
 export type Deps = { now: () => Date; id: () => string; key: () => string; publicId: () => string; billing: (env: Env) => Billing };
 export type Vars = { studioId: string; plan: "free" | "pro" };

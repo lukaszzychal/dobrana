@@ -29,9 +29,9 @@ const bouquet = { name: "Nowy", price: 199, description: "", image: GALLERY[1], 
 beforeAll(async () => {
   const p = await getPlatformProxy<Env>({ configPath: "wrangler.jsonc", persist: false });
   // Rate limits from wrangler.jsonc are disabled here; the limiter itself is a Cloudflare binding.
-  const { STUDIO_CREATE_LIMIT: _c, WRITE_LIMIT: _w, ...bindings } = p.env;
+  const { STUDIO_CREATE_LIMIT: _c, WRITE_LIMIT: _w, EVENT_LIMIT: _e, ...bindings } = p.env;
   env = bindings; dispose = p.dispose;
-  for (const f of ["migrations/0001_init.sql", "migrations/0002_onboarding.sql", "migrations/0003_billing.sql"]) {
+  for (const f of ["migrations/0001_init.sql", "migrations/0002_onboarding.sql", "migrations/0003_billing.sql", "migrations/0004_stats.sql"]) {
   const sql = readFileSync(f, "utf8").split("\n").filter((l) => !l.trim().startsWith("--")).join("\n");
   await env.DB.batch(sql.split(";").map((q) => q.trim()).filter(Boolean).map((q) => env.DB.prepare(q)));
   }
@@ -210,5 +210,32 @@ describe("subscriptions (Stripe test mode, fake adapter)", () => {
     const dup = await hook(subEvent("evt_b3", "customer.subscription.deleted", id, "canceled"));
     expect(((await dup.json()) as { duplicate?: boolean }).duplicate).toBe(true);
     expect(((await (await call("/studio", {}, key)).json()) as { plan: string }).plan).toBe("pro");
+  });
+});
+
+describe("widget statistics (Pro)", () => {
+  const event = (publicId: string, body: string) => app.request(`http://x/api/w/${publicId}/events`, { method: "POST", headers: { "content-type": "text/plain" }, body }, env);
+  it("counts anonymous starts, finishes and wins; ignores junk and unknown bouquets; free plan cannot see them", async () => {
+    const { key, publicId } = await create();
+    const [first] = (await studio(key)).bouquets;
+    for (let i = 0; i < 4; i++) expect((await event(publicId, JSON.stringify({ type: "start" }))).status).toBe(204);
+    for (let i = 0; i < 3; i++) await event(publicId, JSON.stringify({ type: "finish", bouquet: first!.name }));
+    await event(publicId, JSON.stringify({ type: "finish", bouquet: "Nie ma takiego" }));
+    await event(publicId, "not json");
+    expect((await event(publicId, JSON.stringify({ type: "start" }))).headers.get("access-control-allow-origin")).toBe("*");
+    const free = await call("/studio/stats", {}, key);
+    expect(free.status).toBe(403);
+    expect(((await free.json()) as { code: string }).code).toBe("plan_required");
+
+    await call("/studio/billing/checkout", { method: "POST" }, key);
+    await hook(subEvent("evt_s1", "customer.subscription.created", checkouts.at(-1)!.studioId, "trialing"));
+    const r = await call("/studio/stats", {}, key);
+    expect(r.status).toBe(200);
+    expect(await r.json()).toEqual({ days: 14, starts: 5, finishes: 3, completion: 60, top: [{ bouquet: first!.name, wins: 3 }] });
+  });
+  it("events for unknown or expired studios are accepted silently and not stored", async () => {
+    expect((await event("a".repeat(12), JSON.stringify({ type: "start" }))).status).toBe(204);
+    const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM stats_daily WHERE studio_id NOT IN (SELECT id FROM studios)").first<number>("n");
+    expect(n).toBe(0);
   });
 });

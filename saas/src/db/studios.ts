@@ -44,8 +44,11 @@ export const studios = {
   },
   /** Deletes expired demo studios with their bouquets; returns how many studios were removed. */
   async deleteExpired(db: D1Database, now: string): Promise<number> {
-    const [, del] = await db.batch([
-      db.prepare("DELETE FROM bouquets WHERE studio_id IN (SELECT id FROM studios WHERE expires_at <= ?1)").bind(now),
+    const expired = "SELECT id FROM studios WHERE expires_at <= ?1";
+    const [, , , del] = await db.batch([
+      db.prepare(`DELETE FROM bouquets WHERE studio_id IN (${expired})`).bind(now),
+      db.prepare(`DELETE FROM stats_daily WHERE studio_id IN (${expired})`).bind(now),
+      db.prepare(`DELETE FROM stats_wins WHERE studio_id IN (${expired})`).bind(now),
       db.prepare("DELETE FROM studios WHERE expires_at <= ?1").bind(now),
     ]);
     return del?.meta.changes ?? 0;
@@ -80,4 +83,18 @@ export const webhookEvents = {
   seen: async (db: D1Database, id: string) => (await db.prepare("SELECT 1 AS ok FROM webhook_events WHERE id = ?1").bind(id).first("ok")) !== null,
   record: (db: D1Database, id: string, type: string, at: string) =>
     db.prepare("INSERT OR IGNORE INTO webhook_events (id, type, received_at) VALUES (?1, ?2, ?3)").bind(id, type, at).run(),
+};
+
+export const stats = {
+  /** Counts an event for today; a finish also counts a win for the bouquet (one UPSERT each). */
+  async record(db: D1Database, studioId: string, day: string, e: { type: "start" } | { type: "finish"; bouquet: string }) {
+    const col = e.type === "start" ? "starts" : "finishes";
+    const writes = [db.prepare(`INSERT INTO stats_daily (studio_id, day, ${col}) VALUES (?1, ?2, 1) ON CONFLICT (studio_id, day) DO UPDATE SET ${col} = ${col} + 1`).bind(studioId, day)];
+    if (e.type === "finish") writes.push(db.prepare("INSERT INTO stats_wins (studio_id, day, bouquet, wins) VALUES (?1, ?2, ?3, 1) ON CONFLICT (studio_id, day, bouquet) DO UPDATE SET wins = wins + 1").bind(studioId, day, e.bouquet));
+    await db.batch(writes);
+  },
+  totals: async (db: D1Database, studioId: string, since: string) =>
+    (await db.prepare("SELECT COALESCE(SUM(starts), 0) AS starts, COALESCE(SUM(finishes), 0) AS finishes FROM stats_daily WHERE studio_id = ?1 AND day >= ?2").bind(studioId, since).first<{ starts: number; finishes: number }>()) ?? { starts: 0, finishes: 0 },
+  wins: async (db: D1Database, studioId: string, since: string) =>
+    (await db.prepare("SELECT bouquet, SUM(wins) AS wins FROM stats_wins WHERE studio_id = ?1 AND day >= ?2 GROUP BY bouquet ORDER BY wins DESC, bouquet LIMIT 5").bind(studioId, since).all<{ bouquet: string; wins: number }>()).results,
 };

@@ -54,6 +54,14 @@ function mount(el: HTMLScriptElement) {
   live.className = "sr"; live.setAttribute("aria-live", "polite");
   root.append(live);
 
+  // Anonymous counters (no cookies, no personal data): one start per quiz run, one finish with the winner.
+  const send = (body: object) => {
+    const url = `${origin}/api/w/${encodeURIComponent(studio)}/events`;
+    const data = JSON.stringify(body);
+    try { if (navigator.sendBeacon?.(url, data)) return; } catch { /* fall back to fetch */ }
+    void fetch(url, { method: "POST", body: data, keepalive: true, mode: "no-cors" }).catch(() => undefined);
+  };
+  let started = false;
   let cfg: Config | null = null;
   let answers: Answers = {};
   let step = 0;
@@ -86,15 +94,19 @@ function mount(el: HTMLScriptElement) {
       <div><h2 tabindex="-1">${esc(b.name)}</h2><p class="price">${b.price} zł</p><p>${esc(b.description)}</p>
       <div class="row">${href ? `<a class="btn" href="${esc(href)}">Zapytaj o ten bukiet</a>` : ""}<button class="link" type="button" data-restart>Zacznij od nowa</button></div></div></div>${brand()}`;
     live.textContent = `Polecamy: ${b.name}, ${b.price} zł.`;
+    send({ type: "finish", bouquet: b.name });
     host.dispatchEvent(new CustomEvent("dobrana:result", { bubbles: true, composed: true, detail: { name: b.name, price: b.price } }));
   }
 
   box.addEventListener("click", (e) => {
     const t = e.target as HTMLElement;
     const opt = t.closest<HTMLElement>("[data-v]");
-    if (opt) { answers = { ...answers, [STEPS[step]!.key as Axis]: opt.dataset.v } as Answers; step += 1; render(); focusHeading(); return; }
+    if (opt) {
+      if (!started) { started = true; send({ type: "start" }); }
+      answers = { ...answers, [STEPS[step]!.key as Axis]: opt.dataset.v } as Answers; step += 1; render(); focusHeading(); return;
+    }
     if (t.closest("[data-back]")) { step -= 1; const k = STEPS[step]!.key; const { [k]: _, ...rest } = answers; answers = rest; render(); focusHeading(); return; }
-    if (t.closest("[data-restart]")) { answers = {}; step = 0; render(); focusHeading(); }
+    if (t.closest("[data-restart]")) { answers = {}; step = 0; started = false; render(); focusHeading(); }
   });
 
   box.innerHTML = `<p class="hint">Ładujemy kreator bukietu…</p>`;

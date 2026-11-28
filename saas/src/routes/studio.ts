@@ -1,11 +1,12 @@
 // "Studio" subdomain (K4): demo studio creation, key authentication and bouquet management.
 import K1_BOUQUETS from "../../../src/data/bouquets.json";
 import { WEIGHTS } from "../../../src/lib/matcher";
-import { bouquets, studios } from "../db/studios";
+import { bouquets, stats, studios } from "../db/studios";
 import { hashKey, KEY_RE } from "../domain/access";
 import { validateBouquet, type BouquetInput } from "../domain/bouquet";
 import { isStep, launched, parseOnboarding } from "../domain/onboarding";
 import { canAddBouquet, expiresAt, PLAN_LIMITS } from "../domain/plans";
+import { sinceDay, summarize } from "../domain/stats";
 import { fromEngine, toEngine, validateWeights } from "../domain/weights";
 import { NOT_FOUND, overLimit, TOO_MANY, type App, type Ctx, type Deps } from "../env";
 
@@ -95,6 +96,14 @@ export function registerStudio(app: App, deps: Deps) {
     if (!isStep(step)) return c.json({ error: "Nieznany krok." }, 400);
     await studios.markStep(c.env.DB, c.get("studioId"), step);
     return c.json({ ok: true });
+  });
+
+  // Statistics are a Pro feature; counters are collected for every plan, so they appear right after upgrading.
+  app.get("/studio/stats", async (c) => {
+    if (!PLAN_LIMITS[c.get("plan")].stats) return c.json({ error: "Statystyki są w planie Pro.", code: "plan_required" }, 403);
+    const since = sinceDay(deps.now());
+    const id = c.get("studioId");
+    return c.json(summarize(await stats.totals(c.env.DB, id, since), await stats.wins(c.env.DB, id, since)));
   });
 
   app.delete("/studio/bouquets/:id", async (c) => {

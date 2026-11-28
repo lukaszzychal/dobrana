@@ -26,7 +26,7 @@ const key = readKey();
 let studio: Studio | null = null;
 let selected = "";
 let view: "steps" | "workshop" = "steps";
-let tab: "bouquets" | "weights" | "widget" = "bouquets";
+let tab: "bouquets" | "weights" | "widget" | "stats" = "bouquets";
 let weights: StudioWeights = { who: 2, occasion: 3, mood: 2, budget: 3 };
 const sample: Answers = { who: "mama", occasion: "urodziny", mood: "radosny", budget: "low" };
 
@@ -68,7 +68,8 @@ function render() {
   $<HTMLInputElement>("keyLink").value = key ? studioLink(key) : "";
   $("toSteps").textContent = s.launched ? "Kroki uruchomienia ✓" : `${done} z 4 kroków gotowe`;
   document.querySelectorAll<HTMLButtonElement>("[data-tab]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tab === tab)));
-  for (const t of ["bouquets", "weights", "widget"] as const) $(`tab-${t}`).hidden = tab !== t;
+  for (const t of ["bouquets", "weights", "widget", "stats"] as const) $(`tab-${t}`).hidden = tab !== t;
+  if (tab === "stats") void loadStats();
   renderBouquets();
   renderRanges();
   $("snippet").textContent = `<script src="${location.origin}/w.js"\n        data-studio="${s.publicId}" data-order-url="/kontakt" async></script>`;
@@ -169,6 +170,22 @@ async function saveWeights(e: Event) {
   $("wSaved").textContent = r.status === 200 ? "Zapisano wagi. Widżet używa ich od razu." : (r.body.error ?? "Nie udało się zapisać wag.");
   if (r.status === 200) await load();
 }
+type Stats = { days: number; starts: number; finishes: number; completion: number; top: { bouquet: string; wins: number }[] };
+async function loadStats() {
+  if (!key) return;
+  const box = $("stats");
+  const r = await api<Stats & { code?: string; error?: string }>(key, "/studio/stats");
+  if (r.status === 403) {
+    box.innerHTML = `<p>Statystyki są w planie Pro. Zbieramy je już teraz, więc po przejściu na Pro zobaczysz także dane sprzed zmiany planu.</p><button class="btn" type="button" data-billing="checkout">Wypróbuj Pro przez 14 dni</button>`;
+    return;
+  }
+  if (r.status !== 200) { box.innerHTML = `<p class="hint">Nie udało się wczytać statystyk.</p>`; return; }
+  const s = r.body;
+  const max = Math.max(1, ...s.top.map((t) => t.wins));
+  box.innerHTML = `<dl class="s-kpis"><div><dt>Rozpoczęte</dt><dd>${s.starts}</dd></div><div><dt>Ukończone</dt><dd>${s.finishes}</dd></div><div><dt>Ukończenia</dt><dd>${s.completion}%</dd></div></dl>
+    <h3 class="s-h3">Najczęściej polecane</h3>${s.top.length ? `<ol class="s-bars">${s.top.map((t) => `<li><span>${esc(t.bouquet)}</span><span class="s-meter" style="--w:${Math.round((t.wins / max) * 100)}%"><i></i></span><b>${t.wins}</b></li>`).join("")}</ol>` : `<p class="hint">Jeszcze nikt nie ukończył quizu. Przejdź go na stronie testowej, a wynik pojawi się tutaj.</p>`}`;
+}
+
 async function billing(kind: "checkout" | "portal") {
   if (!key) return;
   const r = await api<{ url?: string; error?: string }>(key, `/studio/billing/${kind}`, { method: "POST" });
