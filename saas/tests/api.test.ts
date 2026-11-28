@@ -125,3 +125,30 @@ describe("weights and launch checklist", () => {
     expect(sb.weights).toEqual({ who: 2, occasion: 3, mood: 2, budget: 3 });
   });
 });
+
+describe("public widget endpoint", () => {
+  it("serves only visible bouquets and weights, with CORS for any site and no internal ids or keys", async () => {
+    const { key, publicId } = await create();
+    const [first] = (await studio(key)).bouquets;
+    await call(`/studio/bouquets/${first!.id}/visibility`, { method: "PATCH", body: JSON.stringify({ hidden: true }) }, key);
+    const r = await app.request(`http://x/api/w/${publicId}`, {}, env);
+    expect(r.status).toBe(200);
+    expect(r.headers.get("access-control-allow-origin")).toBe("*");
+    const body = (await r.json()) as { branding: boolean; weights: Record<string, number>; bouquets: Record<string, unknown>[] };
+    expect(body.branding).toBe(true);
+    expect(body.weights).toMatchObject({ who: 2, occasion: 3 });
+    expect(body.bouquets).toHaveLength(7);
+    expect(body.bouquets.map((b) => b.name)).not.toContain(first!.name);
+    const raw = JSON.stringify(body);
+    expect(raw).not.toContain(key);
+    expect(Object.keys(body.bouquets[0]!).sort()).toEqual(["description", "image", "moods", "name", "occasions", "price", "who"]);
+  });
+  it("404 for malformed, unknown and expired studios", async () => {
+    const { publicId } = await create();
+    expect((await app.request("http://x/api/w/not-an-id", {}, env)).status).toBe(404);
+    expect((await app.request(`http://x/api/w/${"a".repeat(12)}`, {}, env)).status).toBe(404);
+    clock = new Date("2026-12-06T10:00:00Z");
+    expect((await app.request(`http://x/api/w/${publicId}`, {}, env)).status).toBe(404);
+    clock = new Date("2026-11-28T10:00:00Z");
+  });
+});

@@ -26,6 +26,9 @@ export const studios = {
   /** Active studio for a key hash; expired studios do not authenticate. */
   byKeyHash: (db: D1Database, keyHash: string, now: string) =>
     db.prepare("SELECT id, public_id, name, plan, weights, onboarding, expires_at FROM studios WHERE key_hash = ?1 AND expires_at > ?2").bind(keyHash, now).first<StudioRow>(),
+  /** Active studio by its public widget id (expired studios are not served). */
+  byPublicId: (db: D1Database, publicId: string, now: string) =>
+    db.prepare("SELECT id, public_id, name, plan, weights, onboarding, expires_at FROM studios WHERE public_id = ?1 AND expires_at > ?2").bind(publicId, now).first<StudioRow>(),
   byId: (db: D1Database, id: string) =>
     db.prepare("SELECT id, public_id, name, plan, weights, onboarding, expires_at FROM studios WHERE id = ?1").bind(id).first<StudioRow>(),
   setWeights: (db: D1Database, id: string, weights: string) =>

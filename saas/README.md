@@ -2,7 +2,7 @@
 
 Multi-tenant SaaS version of the bouquet builder: florists manage their bouquets and matching weights, embed the quiz widget on their own site and subscribe to a plan (Stripe test mode). Brief and decisions (Polish): `BRIEF.md`, `docs/adr/0001-multi-tenant-studio-on-workers.md`.
 
-Status: slice 2 (panel: launch checklist and workshop with live preview, weights). Slice 1: studios, access key, bouquets, plan limit, tenant isolation, daily cleanup. Not deployed yet.
+Status: slice 3 (embeddable widget `w.js` in a Shadow DOM, public read-only endpoint, sample florist page `/przyklad/`). Slice 2: panel with launch checklist, workshop, live preview, weights. Slice 1: studios, access key, bouquets, plan limit, tenant isolation, daily cleanup. Not deployed yet.
 
 - `src/domain`: access key (only the SHA-256 hash is stored), plans, bouquet validation (tag values and gallery come from K1).
 - `src/db/studios.ts`: every tenant-owned query is scoped by `studio_id`.

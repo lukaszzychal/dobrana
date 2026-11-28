@@ -68,7 +68,8 @@ function render() {
   for (const t of ["bouquets", "weights", "widget"] as const) $(`tab-${t}`).hidden = tab !== t;
   renderBouquets();
   renderRanges();
-  $("snippet").textContent = `<script src="https://dobrana-studio.lukaszzychal.dev/w.js"\n        data-studio="${s.publicId}" async></script>`;
+  $("snippet").textContent = `<script src="${location.origin}/w.js"\n        data-studio="${s.publicId}" data-order-url="/kontakt" async></script>`;
+  $<HTMLAnchorElement>("sampleLink").href = `/przyklad/?s=${s.publicId}`;
   renderPreview();
 }
 

@@ -9,9 +9,10 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "build": "astro build --root web",
-    "dev": "astro build --root web && wrangler dev --port 8789 --ip 127.0.0.1",
-    "check:web": "astro check --root web"
+    "build": "npm run build:widget && astro build --root web",
+    "dev": "npm run build && wrangler dev --port 8789 --ip 127.0.0.1",
+    "check:web": "astro check --root web",
+    "build:widget": "esbuild widget/w.ts --bundle --minify --format=iife --target=es2020 --outfile=web/public/w.js"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261123.1",
