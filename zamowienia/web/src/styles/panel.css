@@ -39,13 +39,17 @@
 .p-st{font:500 13px/16px var(--sans);display:inline-flex;align-items:center;gap:6px}.p-st::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
 .p-st.paid{color:var(--poppy)}.p-st.preparing{color:#8a5a00}.p-st.on_the_way{color:#2a5d8a}.p-st.delivered{color:var(--mid)}.p-st.pending_payment,.p-st.cancelled{color:var(--mid)}
 .p-mine{position:relative;width:100%;text-align:left;display:block;padding:12px 14px;border:1px dashed var(--poppy);border-radius:2px;background:transparent;color:var(--poppy);font:inherit;font-size:15px;cursor:pointer}
+.p-mine.is-sel{border-style:solid;border-width:2px;padding:11px 13px}
 .p-stamp{position:absolute;top:-11px;right:10px;font:600 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--poppy);border:1.5px solid var(--poppy);padding:3px 6px;border-radius:2px;background:#fffaf0;pointer-events:none;opacity:0;transform:rotate(-5deg)}
 /* Dolny pasek */
 .p-bar{position:fixed;left:0;right:0;bottom:0;z-index:8;background:#fffaf0;border-top:2px solid var(--poppy);padding:10px var(--pad) calc(10px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center}
 .p-what{flex:1;min-width:0;min-height:44px;background:none;border:0;padding:0;text-align:left;cursor:pointer;font:inherit;display:flex;flex-direction:column;justify-content:center}
 .p-what-top{font-size:13px;line-height:18px;color:var(--mid)}.p-what b{font:400 20px/24px var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-other{flex:0 0 auto;min-height:44px;padding:0 10px;background:none;border:1px solid var(--poppy);border-radius:2px;color:var(--poppy);font:500 14px/1 var(--sans);cursor:pointer}
 .p-bar .btn{min-height:52px;padding:0 16px;flex:0 0 auto}
 .p-bar .btn:disabled,.p-ticket .btn:disabled{background:var(--paper);color:var(--mid);opacity:1;cursor:default}
+/* Kilka własnych zamówień na telefonie: opis w pierwszym wierszu, przełącznik i akcja w drugim */
+@media (max-width:899px){body:has(.p-bar.multi:not([hidden])) .p-page{padding-bottom:190px}.p-bar.multi{flex-wrap:wrap;row-gap:8px}.p-bar.multi .p-what{flex:1 1 100%}.p-bar.multi .btn{flex:1 1 auto}}
 @media (min-width:900px){.p-bar{left:auto;right:24px;bottom:24px;width:560px;border:2px solid var(--poppy);border-radius:2px}}
 /* Arkusz: telefon z dołu, komputer panel z prawej */
 .p-scrim{position:fixed;inset:0;background:rgba(23,33,28,.35);z-index:9}

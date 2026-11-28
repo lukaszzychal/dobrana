@@ -1,5 +1,7 @@
 // Status zamówienia (K2 + K3). Stan zawsze z API, nigdy z samego adresu powrotu.
 // K3: zmiany na żywo przez WebSocket (/api/live), gdy florysta przesuwa zamówienie; odpytywanie zostaje jako zapas.
+import { confirmationEmail } from "../../../src/domain/email";
+import { MINE_PARAM, parseMine } from "../../../src/domain/mine";
 import { CUSTOMER_LABEL, FLOW, TOKEN_RE } from "../../../src/domain/status";
 import { esc, slotLabel, zl } from "./format";
 
@@ -17,9 +19,20 @@ const HEAD: Record<string, string> = {
   on_the_way: "Bukiet jest w drodze.",
   delivered: "Dostarczone. Dziękujemy!",
 };
+// Twoje zamówienia z tej przeglądarki (najnowsze pierwsze): link do panelu przekazuje je wszystkie,
+// bo panel działa pod inną domeną i nie widzi pamięci tej strony.
+const MINE_KEY = "dobrana-moje";
+const mine = (() => {
+  let saved: unknown[] = [];
+  try { saved = JSON.parse(localStorage.getItem(MINE_KEY) ?? "[]") as unknown[]; } catch { /* prywatne okno */ }
+  const list = parseMine([token, ...(Array.isArray(saved) ? saved : [])]);
+  try { localStorage.setItem(MINE_KEY, JSON.stringify(list)); } catch { /* bez pamięci: link przekaże choć to zamówienie */ }
+  return list;
+})();
 // Panel florysty (K3) pod własną domeną na produkcji, lokalnie ścieżka /panel/ tego samego Workera.
-const panelUrl = (t: string) =>
-  (location.hostname === "dobrana-zamowienia.lukaszzychal.dev" ? "https://dobrana-panel.lukaszzychal.dev/" : "/panel/") + `?t=${t}`;
+const panelUrl = () =>
+  (location.hostname === "dobrana-zamowienia.lukaszzychal.dev" ? "https://dobrana-panel.lukaszzychal.dev/" : "/panel/") + `?${MINE_PARAM}=${mine.join(",")}`;
+const statusUrl = () => `${location.origin}/zamowienie/?t=${token}`;
 const hhmm = (iso?: string) => (iso ? new Intl.DateTimeFormat("pl-PL", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Warsaw" }).format(new Date(iso)) : "");
 
 let current: Order | null = null;
@@ -39,10 +52,19 @@ function render(o: Order, fresh = "") {
   }).join("")}</ol>` : "";
   const live = idx >= 0 && liveState ? `<span class="live-dot" data-state="${liveState}"><i aria-hidden="true"></i>${liveState === "on" ? "Na żywo" : "Bez połączenia"}</span>` : "";
   const freshNote = fresh ? `<p class="fresh"><b>Przed chwilą:</b> ${esc(fresh)} Ta strona odświeża się sama.</p>` : "";
-  const panel = idx >= 0 ? `<p class="hint panel-link">Demo: <a href="${esc(panelUrl(token))}" target="_blank" rel="noopener">zobacz to zamówienie w panelu florysty<span class="sr-only"> (otworzy się w nowej karcie)</span> ↗</a> i przesuń je dalej sam. Ta strona zostaje otwarta, a zmiana pojawi się tutaj od razu.</p>` : "";
+  const panel = idx >= 0 ? `<p class="hint panel-link">Demo: <a href="${esc(panelUrl())}" target="_blank" rel="noopener">zobacz to zamówienie w panelu florysty<span class="sr-only"> (otworzy się w nowej karcie)</span> ↗</a> i przesuń je dalej sam. Ta strona zostaje otwarta, a zmiana pojawi się tutaj od razu.</p>` : "";
   box.innerHTML = `<div class="status-top"><p class="label">Zamówienie ${esc(o.number)}</p>${live}</div><h1 style="font-size:32px;line-height:38px;margin-top:8px">${head}</h1>${freshNote}${note}${list}${panel}` +
     `<div style="border-top:1px solid var(--rule);margin-top:12px;padding-top:12px">${o.items.map((i) => `<div class="line"><span>${esc(i.name)} × ${i.qty}</span></div>`).join("")}<div class="line sum"><span>Razem</span><span>${zl(o.totalGr)}</span></div><p class="hint">Dla: ${esc(o.recipient)} · dostawa ${slotLabel(o.slot)}</p></div>` +
-    `<p class="hint" style="margin-top:10px">Ten link pokazuje aktualny stan zamówienia. Zapisz go albo wróć tu później.</p>`;
+    `<p class="hint" style="margin-top:10px">Ten link pokazuje aktualny stan zamówienia. Zapisz go albo wróć tu później.</p>` +
+    (idx >= 0 ? mailPreview(o) : "");
+}
+
+/** Podgląd e-maila z potwierdzeniem: w demo nic nie wysyłamy, pokazujemy, co dostałby klient. */
+function mailPreview(o: Order): string {
+  const m = confirmationEmail({ number: o.number, items: o.items, when: slotLabel(o.slot), recipient: o.recipient, total: zl(o.totalGr), statusUrl: statusUrl() });
+  return `<details class="mail"><summary>Tak wyglądałby e-mail do klienta <span class="muted">(demo: nic nie wysyłamy)</span></summary>
+    <div class="mail-box"><dl class="mail-head"><div><dt>Od</dt><dd>${esc(m.from)}</dd></div><div><dt>Do</dt><dd>e-mail podany w zamówieniu</dd></div><div><dt>Temat</dt><dd><b>${esc(m.subject)}</b></dd></div></dl>
+    ${m.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}<p><a class="btn" href="${esc(m.link.href)}">${esc(m.link.text)}</a></p><p>${esc(m.signature)}</p></div></details>`;
 }
 
 const notFound = () => { box.innerHTML = `<h1 style="font-size:28px">Nie znaleziono zamówienia.</h1><p><a href="/">Wróć do bukietów</a></p>`; };

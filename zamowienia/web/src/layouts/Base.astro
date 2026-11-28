@@ -16,7 +16,7 @@ const { title, panel = false } = Astro.props;
   </head>
   <body>
     {panel
-      ? <div class="demo-bar">Demo: panel florysty fikcyjnej kwiaciarni. Przesuwasz tylko swoje zamówienie testowe</div>
+      ? <div class="demo-bar">Demo: panel florysty fikcyjnej kwiaciarni. Przesuwasz tylko swoje zamówienia testowe</div>
       : <div class="demo-bar">Demo: fikcyjna kwiaciarnia, płatność testowa, nic nie zostanie pobrane ani dostarczone</div>}
     {panel
       ? <header class="top p-top"><div class="wrap"><span class="p-who"><a class="logo" href={K1_URL}>Dobrana</a><span class="p-role">Panel florysty</span></span><span class="p-live" id="live" data-state="connecting"><i aria-hidden="true"></i><span id="liveText">Łączenie…</span></span></div></header>

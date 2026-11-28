@@ -1,6 +1,6 @@
 ---
 // Panel florysty (K3): makieta R2-3, dwa widoki (Kolejka / Tablica), dolny pasek i arkusz „Twoje zamówienie”, ruch „Połączenie”.
-// Dane z /api/panel/board, zmiany na żywo przez /api/live (WebSocket). Tryb pokazowy: przesuwasz tylko swoje zamówienie.
+// Dane z /api/panel/board, zmiany na żywo przez /api/live (WebSocket). Tryb pokazowy: przesuwasz tylko swoje zamówienia (kilka z jednej przeglądarki).
 import Base from "../../layouts/Base.astro";
 import "../../styles/panel.css";
 
@@ -17,6 +17,7 @@ const orderUrl = new URL("/", Astro.site).href;
         <li>Złóż i opłać zamówienie testowe w <a href={orderUrl}>zamówieniach Dobrany</a> (karta <code>4242 4242 4242 4242</code> albo BLIK <code>123456</code>).</li>
         <li>Na stronie statusu kliknij „zobacz to zamówienie w panelu florysty”: panel otworzy się w nowej karcie z Twoim zamówieniem w czerwonej ramce.</li>
         <li>Przesuwaj je przyciskiem w pasku na dole; strona statusu w drugiej karcie zmienia się od razu. „Cofnij” wraca o jeden etap.</li>
+        <li>Możesz złożyć kilka zamówień: wszystkie Twoje pojawią się w kolejce, a przycisk z licznikiem w pasku (np. „1/2 ›”) przełącza, które przesuwasz.</li>
         <li>Przykładowe zamówienia (fikcyjne) przesuwają się same co kilka minut. Zamówień innych osób nie widać.</li>
       </ol>
     </details>
@@ -33,11 +34,12 @@ const orderUrl = new URL("/", Astro.site).href;
     <div id="board" class="p-cols" hidden></div>
   </main>
 
-  <div class="p-bar" id="bar" role="region" aria-label="Twoje zamówienie" hidden>
+  <div class="p-bar" id="bar" role="region" aria-label="Twoje zamówienia" hidden>
     <button class="p-what" type="button" id="openSheet" aria-haspopup="dialog">
       <span class="p-what-top">Twoje · <span id="barWin"></span> · <span class="p-st" id="barStatus"></span></span>
       <b id="barName"></b>
     </button>
+    <button class="p-other" type="button" id="barOther" hidden>1/2 ›</button>
     <button class="btn" type="button" id="barAct"></button>
   </div>
 

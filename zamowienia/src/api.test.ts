@@ -274,7 +274,7 @@ describe("Na żywo (K3): powiadomienia i połączenie", () => {
 describe("Tablica dnia (K3): przykłady i własne zamówienie", () => {
   it("bez tokenu: same przykłady z etapem, przepisem i bez telefonów", async () => {
     const b = (await (await call("/panel/board")).json()) as Record<string, any>;
-    expect(b.mine).toBeNull();
+    expect(b.mine).toEqual([]);
     expect(b.date).toBe("2026-11-23");
     expect(b.samples).toHaveLength(6);
     expect(b.samples[0]).toMatchObject({ sample: true, inFlow: true, items: [expect.objectContaining({ recipe: expect.any(Object) })] });
@@ -284,8 +284,16 @@ describe("Tablica dnia (K3): przykłady i własne zamówienie", () => {
     const r = await post(order({ slot: "2026-11-24T10" }));
     const { token } = (await r.json()) as { token: string };
     const b = (await (await call(`/panel/board?t=${token}`)).json()) as Record<string, any>;
-    expect(b.mine).toMatchObject({ status: "pending_payment", inFlow: false, delivery: { phone: "600100200" } });
-    expect(((await (await call(`/panel/board?t=${"f".repeat(32)}`)).json()) as Record<string, any>).mine).toBeNull();
+    expect(b.mine).toEqual([expect.objectContaining({ token, status: "pending_payment", inFlow: false, delivery: expect.objectContaining({ phone: "600100200" }) })]);
+    expect(((await (await call(`/panel/board?t=${"f".repeat(32)}`)).json()) as Record<string, any>).mine).toEqual([]);
+  });
+  it("kilka własnych zamówień z jednej przeglądarki: wszystkie znane, w kolejności z linku, nieznane i złe pominięte", async () => {
+    const tokens: string[] = [];
+    for (const slot of ["2026-11-24T10", "2026-11-24T12"]) tokens.push(((await (await post(order({ slot }))).json()) as { token: string }).token);
+    const q = [tokens[1], "zly", "f".repeat(32), tokens[0], tokens[1]].join(",");
+    const b = (await (await call(`/panel/board?t=${q}`)).json()) as { mine: { token: string; slot: string }[] };
+    expect(b.mine.map((m) => m.token)).toEqual([tokens[1], tokens[0]]);
+    expect(b.mine.map((m) => m.slot)).toEqual(["2026-11-24T12", "2026-11-24T10"]);
   });
 });
 

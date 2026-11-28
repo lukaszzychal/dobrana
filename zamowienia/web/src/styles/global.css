@@ -112,3 +112,10 @@ footer.foot a{color:inherit}
 .status .fresh{background:#eef4ef;border-left:3px solid var(--green);padding:10px 12px;font-size:15px;margin-top:12px}
 .status .panel-link a{color:inherit;text-underline-offset:3px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Podgląd e-maila z potwierdzeniem (demo: nic nie wysyłamy) */
+.mail{margin-top:16px;border-top:1px solid var(--rule);padding-top:12px}
+.mail summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font:500 16px/22px var(--sans);color:var(--green)}
+.mail-box{margin-top:8px;background:#fffaf0;border:1px solid var(--rule);border-radius:2px;padding:16px 18px;font-size:16px;line-height:24px}
+.mail-box p{margin:0 0 10px}.mail-box .btn{margin:4px 0}
+.mail-head{margin:0 0 14px;padding-bottom:10px;border-bottom:1px dashed var(--rule);font-size:14px;line-height:20px}
+.mail-head div{display:flex;gap:8px}.mail-head dt{min-width:52px;color:var(--mid)}.mail-head dd{margin:0}

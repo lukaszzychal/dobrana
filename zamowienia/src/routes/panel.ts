@@ -4,6 +4,7 @@ import { CATALOG } from "../catalog";
 import RECIPES from "../data/recipes.json";
 import { orders, type PanelOrder } from "../db/orders";
 import { warsawTime } from "../domain/delivery";
+import { MINE_PARAM, parseMine } from "../domain/mine";
 import { sampleOrders } from "../domain/samples";
 import { FLOW, isFlowStatus, NEXT_ACTION, STATUS_LABEL, TOKEN_RE, transition, TRANSITION_MESSAGE, type OrderStatus } from "../domain/status";
 import { NOT_FOUND, overLimit, TOO_MANY, type App, type Deps } from "../env";
@@ -40,7 +41,8 @@ export function registerPanel(app: App, deps: Deps) {
     return o ? c.json(await panelView(c.env.DB, o)) : c.json(NOT_FOUND, 404);
   });
 
-  // Tablica dnia: przykłady i, z tokenem, własne zamówienie. Bez tokenu albo z nieznanym: sam podgląd przykładów.
+  // Tablica dnia: przykłady i własne zamówienia z tokenów w linku (?t=a,b,c, najwyżej MINE_MAX). Nieznane tokeny pomijamy;
+  // bez żadnego: sam podgląd przykładów. Token wraca w odpowiedzi tylko do tego, kto go podał (potrzebny do zmiany statusu).
   app.get("/panel/board", async (c) => {
     const now = deps.now();
     const samples = sampleOrders(now).map((s) => ({
@@ -48,9 +50,12 @@ export function registerPanel(app: App, deps: Deps) {
       items: [{ id: s.bouquetId, name: CATALOG.get(s.bouquetId)?.name ?? s.bouquetId, qty: s.qty, recipe: recipeOf(s.bouquetId) }],
       card: s.card, delivery: { name: s.to, street: s.street, notes: s.courier ?? null, surprise: s.surprise === true },
     }));
-    const token = c.req.query("t") ?? "";
-    const o = TOKEN_RE.test(token) ? await orders.findForPanel(c.env.DB, token) : null;
-    return c.json({ date: warsawTime(now).date, now: now.toISOString(), samples, mine: o ? await panelView(c.env.DB, o) : null });
+    const db = c.env.DB;
+    const found = await Promise.all(parseMine(c.req.query(MINE_PARAM)).map(async (token) => {
+      const o = await orders.findForPanel(db, token);
+      return o ? { token, ...(await panelView(db, o)) } : null;
+    }));
+    return c.json({ date: warsawTime(now).date, now: now.toISOString(), samples, mine: found.filter((o) => o !== null) });
   });
 
   // Zmiana statusu o jeden krok. `seen` = stan widziany przez florystkę; zapis warunkowy i historia w jednej transakcji,
