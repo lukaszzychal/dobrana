@@ -1,0 +1,28 @@
+---
+// Shared base styles of the Dobrana apps (tokens, fonts, buttons, fields) + studio styles.
+import "../../../../orders/web/src/styles/global.css";
+import "../styles/studio.css";
+import StageNav from "../../../../shared/StageNav.astro";
+import { HUB_URL } from "../../../../shared/stages";
+interface Props { title: string }
+const { title } = Astro.props;
+---
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="Demo: kreator bukietu jako usługa dla kwiaciarni (fikcyjna marka Dobrana, płatności testowe)." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="demo-bar">Demo: Dobrana Studio, kreator bukietów dla kwiaciarni. Płatności w trybie testowym</div>
+      <div class="wrap s-top"><a class="logo" href="/">Dobrana Studio</a><span class="s-ws" id="wsName"></span></div>
+    </header>
+    <slot />
+    <footer class="foot"><StageNav current="K4" /><p>Dobrana Studio · demo · <a href={HUB_URL}>Wszystkie etapy projektu Dobrana</a> · Dane pracowni demo znikają po 7 dniach.</p></footer>
+  </body>
+</html>

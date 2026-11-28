@@ -1,0 +1,24 @@
+---
+// Navigation between the Dobrana stages, shown in the footer of every app. Uses the shared design tokens.
+import { HUB_URL, STAGES, type StageId } from "./stages";
+interface Props { current: StageId }
+const { current } = Astro.props;
+---
+<nav class="stage-nav" aria-label="Etapy projektu Dobrana">
+  <span class="stage-nav__label">Etapy projektu:</span>
+  <ol>
+    {STAGES.map((s) => (
+      <li><a href={s.url} aria-current={s.id === current ? "page" : undefined}><span class="stage-nav__id">{s.id}</span> {s.label}</a></li>
+    ))}
+  </ol>
+  <a class="stage-nav__hub" href={HUB_URL}>O projekcie</a>
+</nav>
+<style>
+  .stage-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px 0;border-top:1px solid var(--rule);font-size:15px;line-height:22px}
+  .stage-nav ol{display:flex;flex-wrap:wrap;gap:6px 14px;list-style:none;margin:0;padding:0}
+  .stage-nav a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}
+  .stage-nav a[aria-current="page"]{text-decoration:none;font-weight:600;color:var(--poppy)}
+  .stage-nav__label{color:var(--mid)}
+  .stage-nav__id{font:500 12px/1 var(--sans);letter-spacing:.06em;color:var(--mid);margin-right:4px}
+  .stage-nav__hub{margin-left:auto}
+</style>

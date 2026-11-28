@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import { HUB_URL, K1_URL } from "../data";
+import StageNav from "../../../../shared/StageNav.astro";
 interface Props { title: string; panel?: boolean }
 const { title, panel = false } = Astro.props;
 ---
@@ -22,6 +23,6 @@ const { title, panel = false } = Astro.props;
       ? <header class="top p-top"><div class="wrap"><span class="p-who"><a class="logo" href={K1_URL}>Dobrana</a><span class="p-role">Panel florysty</span></span><span class="p-live" id="live" data-state="connecting"><i aria-hidden="true"></i><span id="liveText">Łączenie…</span></span></div></header>
       : <header class="top"><div class="wrap"><a class="logo" href={K1_URL}>Dobrana</a><a class="back" href={`${K1_URL}#bukiety`}>Wróć do bukietów</a></div></header>}
     <slot />
-    <footer class="foot"><p>Dobrana · Warszawa (demo) · <a href={HUB_URL}>Wszystkie etapy projektu Dobrana</a> · Płatności w trybie testowym Stripe.</p></footer>
+    <footer class="foot"><StageNav current={panel ? "K3" : "K2"} /><p>Dobrana · Warszawa (demo) · <a href={HUB_URL}>Wszystkie etapy projektu Dobrana</a> · Płatności w trybie testowym Stripe.</p></footer>
   </body>
 </html>

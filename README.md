@@ -11,7 +11,7 @@ A fictional Warsaw flower shop built in stages, from a static landing page to a 
 | K1 | Landing page with a **bouquet builder**: 4 questions, live recommendation, card-note suggestions, ready-made order message | [dobrana-wizytowka](https://dobrana-wizytowka.lukaszzychal.dev/) | Astro, TypeScript, pure matching engine tested with Vitest |
 | K2 | **Orders with timed delivery**: postcode zones, 2-hour slots with capacity, "order by 2 pm", Stripe Checkout (card, BLIK), status page | [dobrana-zamowienia](https://dobrana-zamowienia.lukaszzychal.dev/) | Hono on Cloudflare Workers, D1 (SQLite), Stripe |
 | K3 | **Live florist dashboard**: queue and board views, one-step status changes with undo, customer status page updated in real time | [dobrana-panel](https://dobrana-panel.lukaszzychal.dev/) | Durable Objects + WebSocket (hibernation) |
-| K4 | **The builder as a product (SaaS)**: florists upload bouquets and rules, embed the quiz widget, test-mode subscription | in progress | Workers, D1, Stripe Billing (test) |
+| K4 | **The builder as a product (SaaS)**: demo studio in one click, bouquets and matching weights with a live preview, embeddable quiz widget (Shadow DOM, ~3 kB), Pro plan with a trial, anonymous stats | [dobrana-studio](https://dobrana-studio.lukaszzychal.dev/) | Workers, D1, Stripe Billing (test), multi-tenant |
 
 ## Try it in two minutes
 
@@ -49,6 +49,7 @@ flowchart LR
 |---|---|
 | `src/`, `tests/` | K1 landing page and bouquet builder (`src/lib/matcher.ts` is the matching engine) |
 | `orders/` | K2 + K3 Worker: `src/domain` (pure rules), `src/routes` (one file per subdomain: ordering, payments, dashboard, live), `src/db/orders.ts` (all SQL), `web/` (Astro front), `migrations/` |
+| `saas/` | K4 Studio Worker: `src/domain` (access key, plans, weights, stats), `src/db/studios.ts` (every query scoped by `studio_id`), `src/routes` (studio, widget, billing), `widget/w.ts` (embeddable quiz), `web/` (panel) |
 | `hub/` | Hub page linking the stages (PL + EN) |
 | `docs/`, `orders/docs/` | Briefs, design system, ADRs, audits, design variants (Polish) |
 

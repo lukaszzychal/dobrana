@@ -1,0 +1,17 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base title="Dobrana Studio: kreator bukietu na Twojej stronie (demo)">
+  <main class="wrap s-start">
+    <p class="label">Dla kwiaciarni</p>
+    <h1>Kreator bukietu na Twojej stronie</h1>
+    <p class="s-lead">Klient odpowiada na cztery pytania i dostaje bukiet z Twojej oferty. Ty wpisujesz bukiety, ustawiasz, co liczy się bardziej, i wklejasz jedną linijkę kodu na swoją stronę.</p>
+    <div class="s-cta">
+      <button class="btn" type="button" id="create">Załóż pracownię demo</button>
+      <a class="btn ghost" id="resume" href="/studio/" hidden>Wróć do swojej pracowni</a>
+    </div>
+    <p class="alert" id="err" role="alert" hidden></p>
+    <p class="note-login">Pracownia demo powstaje od razu, z 8 przykładowymi bukietami, i działa przez 7 dni. Wchodzisz przez link z kluczem, zapamiętany w tej przeglądarce. W prawdziwym produkcie zamiast tego byłoby logowanie (link e-mail albo passkey). W demo chodzi o to, żeby nie trzeba było niczego wypełniać.</p>
+  </main>
+  <script src="../scripts/start.ts"></script>
+</Base>

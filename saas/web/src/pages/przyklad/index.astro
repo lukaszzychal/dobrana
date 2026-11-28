@@ -1,0 +1,40 @@
+---
+// Sample florist site (fictional) that embeds the widget with one script tag. Its own aggressive styles
+// (fonts, colours, global button rules) show that the widget is isolated in a Shadow DOM.
+---
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kwiaty u Ani (przykładowa strona florysty, demo)</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>
+      body{margin:0;font:18px/1.6 "Times New Roman",serif;background:#fff;color:#222}
+      header,footer{padding:16px 20px;background:#2f4f4f;color:#fff;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+      footer{font-size:15px}footer a{color:#fff}
+      main{max-width:760px;margin:0 auto;padding:16px 20px 48px}
+      h1{font:700 32px/1.2 Arial,sans-serif;margin:24px 0 8px}
+      button{background:#ff00aa;color:#fff;border-radius:999px;font-family:Comic Sans MS,cursive}
+      .demo{background:#ffe9a8;padding:8px 20px;font:14px/1.4 Arial,sans-serif;color:#222}
+      .code{font:13px/1.5 monospace;background:#f2f2f2;padding:10px;overflow-x:auto;white-space:pre;min-height:40px;margin:0 0 16px}
+      #slot{min-height:400px}
+      #contact{margin-top:32px;padding:16px;border:2px dashed #2f4f4f}
+    </style>
+  </head>
+  <body>
+    <aside class="demo" aria-label="Informacja o demo">Demo: fikcyjna strona florysty. Kreator poniżej to widżet Dobrana Studio osadzony jedną linijką kodu. Strona celowo ma własne, krzykliwe style przycisków, żeby pokazać, że widżet ich nie przejmuje.</aside>
+    <header><b>Kwiaty u Ani</b><span>Kraków (fikcja)</span></header>
+    <main>
+      <h1>Nie wiesz, jakie kwiaty wybrać?</h1>
+      <p>Odpowiedz na cztery pytania, a podpowiemy bukiet z naszej oferty.</p>
+      <pre class="code" id="snippet" tabindex="0" aria-label="Kod osadzenia widżetu"></pre>
+      <div id="slot"></div>
+      <p id="missing" hidden>Brak identyfikatora pracowni. Otwórz tę stronę z panelu Dobrana Studio (zakładka „Widżet”).</p>
+      <section id="contact"><h2 id="kontakt">Kontakt</h2><p>Tu florysta przyjmuje zamówienie. Widżet przekazuje nazwę bukietu w adresie (<code>?bukiet=…</code>).</p><p id="picked"></p></section>
+    </main>
+    <footer><span>Przykładowa strona, nie prawdziwa kwiaciarnia.</span><a href="/">Dobrana Studio</a></footer>
+    <script src="../../scripts/sample.ts"></script>
+  </body>
+</html>

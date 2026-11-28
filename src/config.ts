@@ -1,8 +1,9 @@
 // Fictional flower shop data (demo). No real companies, addresses, reviews or numbers.
 export const allowIndexing = process.env.ALLOW_INDEXING === "true";
-export const hubUrl = "https://dobrana.lukaszzychal.dev/";
+import { HUB_URL, stageUrl } from "../shared/stages";
+export const hubUrl = HUB_URL;
 // K2: ordering with delivery and test payment (separate app). Locally: ORDERS_URL=http://127.0.0.1:8787
-export const ordersUrl = process.env.ORDERS_URL ?? "https://dobrana-zamowienia.lukaszzychal.dev";
+export const ordersUrl = process.env.ORDERS_URL ?? stageUrl("K2").replace(/\/$/, "");
 export const orderLink = (bouquetId: string) => `${ordersUrl}/zamowienie/nowe/?bukiet=${encodeURIComponent(bouquetId)}`;
 export const siteUrl = process.env.SITE_URL ?? "https://dobrana.example.dev";
 

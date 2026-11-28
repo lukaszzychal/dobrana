@@ -8,6 +8,7 @@
     "dist",
     "dist-indexable",
     "hub",
-    "orders"
+    "orders",
+    "saas"
   ]
 }

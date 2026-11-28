@@ -1,0 +1,106 @@
+---
+// Studio workspace (K4, layouts C + B): launch checklist first, then the workshop with a live widget preview.
+import Base from "../../layouts/Base.astro";
+---
+<Base title="Pracownia · Dobrana Studio (demo)">
+  <main class="wrap s-page" id="app">
+    <p class="s-loading" id="loading">Ładujemy pracownię…</p>
+    <div class="alert" id="fatal" role="alert" hidden></div>
+
+    <!-- C: launch checklist -->
+    <section id="steps" class="s-steps" aria-labelledby="stepsTitle" hidden>
+      <div>
+        <h1 id="stepsTitle">Uruchom kreator na swojej stronie</h1>
+        <div class="s-prog" role="progressbar" aria-label="Postęp uruchomienia" aria-valuemin="0" aria-valuemax="4" id="prog"><i></i></div>
+        <ol class="s-steplist" id="stepList"></ol>
+        <button class="btn ghost" type="button" id="toWorkshop">Przejdź do warsztatu</button>
+      </div>
+      <aside class="s-keybox" aria-labelledby="keyTitle">
+        <h2 id="keyTitle">Twój link do pracowni</h2>
+        <p class="hint">Zapisz go, żeby wrócić z innego urządzenia. Kto ma ten link, ma dostęp do pracowni.</p>
+        <div class="s-keyrow"><input id="keyLink" readonly aria-label="Link do pracowni" /><button class="btn ghost" type="button" id="copyKey">Kopiuj</button></div>
+        <p class="note-login">W prawdziwym produkcie zamiast tego byłoby logowanie (link e-mail albo passkey). W demo chodzi o to, żeby nie trzeba było niczego wypełniać.</p>
+      </aside>
+    </section>
+
+    <!-- B: workshop with live preview -->
+    <section id="workshop" class="s-work" aria-labelledby="workTitle" hidden>
+      <h1 class="sr-only" id="workTitle">Warsztat pracowni</h1>
+      <div class="s-main">
+        <div class="s-bar">
+          <nav class="s-tabs" aria-label="Edytujesz">
+            <button type="button" data-tab="bouquets" aria-pressed="true">Bukiety</button>
+            <button type="button" data-tab="weights" aria-pressed="false">Wagi</button>
+            <button type="button" data-tab="widget" aria-pressed="false">Widżet</button>
+            <button type="button" data-tab="stats" aria-pressed="false">Statystyki</button>
+          </nav>
+          <button class="s-count" type="button" id="toSteps"></button>
+        </div>
+
+        <div id="tab-bouquets">
+          <div class="s-chips" id="chips" role="group" aria-label="Twoje bukiety"></div>
+          <form class="card s-editor" id="editor" novalidate>
+            <p class="label" id="edLabel">Edycja bukietu</p>
+            <div class="field"><label for="fName">Nazwa</label><input id="fName" maxlength="60" required /><p class="err" hidden></p></div>
+            <div class="field"><label for="fPrice">Cena (zł)</label><input id="fPrice" inputmode="numeric" required /><p class="err" hidden></p></div>
+            <div class="field"><label for="fDesc">Opis (opcjonalnie)</label><textarea id="fDesc" maxlength="300"></textarea></div>
+            <fieldset class="s-gallery"><legend class="label">Zdjęcie z galerii</legend><div id="gallery"></div></fieldset>
+            <div class="s-upload"><button class="btn ghost" type="button" disabled aria-describedby="uploadNote">Wgraj własne zdjęcie</button><p class="hint" id="uploadNote">Wgrywanie jest zablokowane w demo. W produkcji: plik JPG, PNG lub WebP do 5 MB, zapis w R2.</p></div>
+            <div id="tagGroups"></div>
+            <p class="alert" id="edErr" role="alert" hidden></p>
+            <div class="s-actions">
+              <button class="btn" type="submit" id="save">Zapisz</button>
+              <button class="btn ghost" type="button" id="hide">Ukryj w kreatorze</button>
+              <button class="btn ghost" type="button" id="remove">Usuń</button>
+            </div>
+          </form>
+          <button class="btn ghost" type="button" id="add">Dodaj bukiet</button>
+        </div>
+
+        <div id="tab-weights" hidden>
+          <form class="card" id="weightsForm">
+            <p class="label">Zasady dopasowania</p>
+            <h2>Co liczy się bardziej?</h2>
+            <p class="hint">Im wyższa waga, tym mocniej ta odpowiedź klienta wpływa na wybór bukietu.</p>
+            <div id="ranges"></div>
+            <button class="btn" type="submit">Zapisz wagi</button>
+            <p class="hint" id="wSaved" role="status"></p>
+          </form>
+        </div>
+
+        <div id="tab-stats" hidden>
+          <div class="card">
+            <p class="label">Ostatnie 14 dni</p>
+            <h2>Jak klienci korzystają z kreatora</h2>
+            <div id="stats"><p class="hint">Ładujemy statystyki…</p></div>
+            <p class="hint">Liczymy tylko anonimowe zdarzenia z widżetu: start quizu, koniec i wybrany bukiet. Bez cookies i danych osobowych.</p>
+          </div>
+        </div>
+
+        <div id="tab-widget" hidden>
+          <div class="card">
+            <p class="label">Widżet na Twoją stronę</p>
+            <h2>Wklej jedną linijkę</h2>
+            <pre class="s-code" id="snippet" tabindex="0" aria-label="Kod widżetu do wklejenia"></pre>
+            <button class="btn" type="button" id="copySnippet">Kopiuj kod</button>
+            <a class="btn ghost" id="sampleLink" href="/przyklad/" target="_blank" rel="noopener">Zobacz na stronie testowej<span class="sr-only"> (nowa karta)</span> ↗</a>
+            <p class="hint">Opcjonalnie <code>data-order-url</code>: adres, pod który przycisk „Zapytaj o ten bukiet” przekaże nazwę bukietu.</p>
+          </div>
+        </div>
+      </div>
+
+      <aside class="s-preview" aria-labelledby="pvTitle">
+        <p class="label" id="pvTitle">Tak widzi to klient · na żywo</p>
+        <div class="s-sample" id="sample"></div>
+        <div class="s-phone">
+          <img id="pvImg" alt="" width="240" height="300" />
+          <p class="hint">Najlepiej pasuje</p>
+          <h2 class="s-pv" id="pvName"></h2>
+          <ol class="s-rank" id="rank"></ol>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <div class="s-toast" id="toast" role="status" hidden></div>
+  <script src="../../scripts/studio.ts"></script>
+</Base>

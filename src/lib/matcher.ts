@@ -3,9 +3,13 @@
  * Weights and bouquet tags are the author's business knowledge: starting values come from the prototype
  * (docs/variants/hybrid) and await the author's approval; changing weights is a decision, not a code detail.
  */
-export type Who = "partner" | "mama" | "przyjaciolka" | "praca";
-export type Occasion = "urodziny" | "rocznica" | "randka" | "podziekowanie" | "bez";
-export type Mood = "romantyczny" | "delikatny" | "naturalny" | "elegancki" | "radosny";
+/** Allowed tag values: single source for the K1 builder and the K4 studio (runtime validation). */
+export const WHO = ["partner", "mama", "przyjaciolka", "praca"] as const;
+export const OCCASIONS = ["urodziny", "rocznica", "randka", "podziekowanie", "bez"] as const;
+export const MOODS = ["romantyczny", "delikatny", "naturalny", "elegancki", "radosny"] as const;
+export type Who = (typeof WHO)[number];
+export type Occasion = (typeof OCCASIONS)[number];
+export type Mood = (typeof MOODS)[number];
 export type Budget = "low" | "mid" | "high";
 export type Axis = "who" | "occasion" | "mood" | "budget";
 
@@ -35,7 +39,9 @@ export interface Ranked {
   matched: Axis[];
 }
 
-export const WEIGHTS = { who: 2, occasion: 3, mood: 2, budgetSame: 3, budgetAdjacent: 1 } as const;
+export type Weights = { who: number; occasion: number; mood: number; budgetSame: number; budgetAdjacent: number };
+/** Default weights (author-approved for K1); K4 studios can override them per studio. */
+export const WEIGHTS: Readonly<Weights> = { who: 2, occasion: 3, mood: 2, budgetSame: 3, budgetAdjacent: 1 };
 
 const BUDGETS: Budget[] = ["low", "mid", "high"];
 /** Upper range bounds in zł: low <= 180, mid <= 250, high above. */
@@ -58,14 +64,14 @@ export function matchedTags(b: Bouquet, a: Answers): Axis[] {
   return out;
 }
 
-export function score(b: Bouquet, a: Answers): number {
+export function score(b: Bouquet, a: Answers, w: Readonly<Weights> = WEIGHTS): number {
   let s = 0;
-  if (a.who && b.who.includes(a.who)) s += WEIGHTS.who;
-  if (a.occasion && b.occasions.includes(a.occasion)) s += WEIGHTS.occasion;
-  if (a.mood && b.moods.includes(a.mood)) s += WEIGHTS.mood;
+  if (a.who && b.who.includes(a.who)) s += w.who;
+  if (a.occasion && b.occasions.includes(a.occasion)) s += w.occasion;
+  if (a.mood && b.moods.includes(a.mood)) s += w.mood;
   if (a.budget) {
     const d = Math.abs(BUDGETS.indexOf(a.budget) - BUDGETS.indexOf(budgetOf(b.price)));
-    s += d === 0 ? WEIGHTS.budgetSame : d === 1 ? WEIGHTS.budgetAdjacent : 0;
+    s += d === 0 ? w.budgetSame : d === 1 ? w.budgetAdjacent : 0;
   }
   return s;
 }
@@ -74,9 +80,9 @@ export function score(b: Bouquet, a: Answers): number {
  * Ranking: points descending; tie: price closer to the chosen budget midpoint (if given);
  * further tie: order in the data file (curated). Always returns every bouquet.
  */
-export function rank(bouquets: readonly Bouquet[], a: Answers): Ranked[] {
+export function rank(bouquets: readonly Bouquet[], a: Answers, w: Readonly<Weights> = WEIGHTS): Ranked[] {
   return bouquets
-    .map((bouquet, index) => ({ bouquet, index, score: score(bouquet, a), matched: matchedTags(bouquet, a) }))
+    .map((bouquet, index) => ({ bouquet, index, score: score(bouquet, a, w), matched: matchedTags(bouquet, a) }))
     .sort((x, y) => {
       if (y.score !== x.score) return y.score - x.score;
       if (a.budget) {
