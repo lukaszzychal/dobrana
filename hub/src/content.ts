@@ -26,7 +26,7 @@ const stagesEn: Stage[] = [
 const pl = {
   htmlLang: "pl",
   title: "Dobrana: od wizytówki do SaaS (demo)",
-  description: "Jedna fikcyjna kwiaciarnia, cztery etapy: od strony z kreatorem bukietu po narzędzie dla florystów. Demonstracje technologii Łukasza Zychala, nie realizacje dla klientów.",
+  description: "Jedna fikcyjna kwiaciarnia, cztery etapy: od strony z kreatorem bukietu po narzędzie dla florystów. Projekt demonstracyjny Łukasza Zychala, dane są przykładowe.",
   banner: "Demo: fikcyjna firma, nie realizacja dla klienta",
   skip: "Przejdź do treści",
   eyebrow: "Dobrana",
@@ -40,7 +40,7 @@ const pl = {
   stages: stagesPl,
   aboutTitle: "Co to jest",
   about: [
-    "To demonstracje moich umiejętności na wymyślonej firmie. Nie są to realizacje dla klientów, a dane (adres, telefon, ceny) są przykładowe.",
+    "Dobrana to wymyślona firma, a te strony to projekty demonstracyjne. Adres, telefon i ceny są przykładowe.",
     "Prawdziwe zrealizowane prace znajdziesz na stronie autora, w sekcji „Projekty”.",
   ],
   authorLink: "Strona autora: lukaszzychal.dev",
@@ -51,7 +51,7 @@ const pl = {
 const en: typeof pl = {
   htmlLang: "en",
   title: "Dobrana: from a brochure site to SaaS (demo)",
-  description: "One fictional flower shop, four stages: from a site with a bouquet builder to a tool for florists. Technology demos by Łukasz Zychal, not client work.",
+  description: "One fictional flower shop, four stages: from a site with a bouquet builder to a tool for florists. A demo project by Łukasz Zychal; the data is sample data.",
   banner: "Demo: fictional company, not client work",
   skip: "Skip to content",
   eyebrow: "Dobrana",
@@ -65,7 +65,7 @@ const en: typeof pl = {
   stages: stagesEn,
   aboutTitle: "What this is",
   about: [
-    "These are demos of my skills on an invented company. They are not client projects, and the data (address, phone, prices) is sample data.",
+    "Dobrana is an invented company and these sites are demo projects. The address, phone and prices are sample data.",
     "My real, delivered work is on the author's site, in the “Projects” section.",
   ],
   authorLink: "Author's site: lukaszzychal.dev",
