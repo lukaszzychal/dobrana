@@ -1,0 +1,33 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>K4 C: kroki uruchomienia</title><link rel="stylesheet" href="../shared.css"><style>
+.sbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.ws{font:500 14px/20px var(--sans);color:var(--mid)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--rule);border-radius:2px;font:500 12px/16px var(--sans);letter-spacing:.06em;text-transform:uppercase}
+.pill.pro{border-color:var(--poppy);color:var(--poppy)}
+.note-login{font-size:14px;line-height:20px;color:var(--mid);border-left:3px solid var(--green);padding:8px 12px;background:var(--card)}
+.thumb{width:56px;height:70px;object-fit:cover;border-radius:2px;background:var(--paper);flex:0 0 auto}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tg{font-size:13px;line-height:18px;padding:2px 8px;background:var(--paper);border-radius:2px}
+.range{display:grid;grid-template-columns:110px 1fr 28px;align-items:center;gap:12px;min-height:44px}.range input{width:100%;accent-color:var(--poppy)}
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:6px}.rank li{display:flex;justify-content:space-between;padding:8px 12px;background:var(--card);border:1px solid var(--rule);border-radius:2px}
+.rank li:first-child{border-color:var(--poppy)}
+.code{font:13px/20px ui-monospace,Menlo,monospace;background:var(--green-deep);color:var(--ivory);padding:14px;border-radius:2px;overflow-x:auto;white-space:pre}
+.upload{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.upload button[disabled]{opacity:1;background:var(--paper);color:var(--mid);border:1px dashed var(--rule);cursor:not-allowed}
+.lock{font-size:13px;line-height:18px;color:var(--mid)}
+.layA>*,.layB>*,.layC>*,.card{min-width:0}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:2px;padding:16px}
+.sec h2{font-size:26px;line-height:32px;margin-bottom:10px}
+.phone{width:300px;max-width:100%;border:10px solid var(--ink);border-radius:28px;background:var(--ivory);padding:14px;margin-inline:auto}
+.phone h3{font-size:22px;line-height:28px}.opt{display:block;width:100%;text-align:left;min-height:44px;padding:10px 12px;margin-top:8px;border:1px solid var(--rule);border-radius:2px;background:var(--card);font:inherit;font-size:15px}
+.opt.on{border-color:var(--poppy);box-shadow:inset 0 0 0 1px var(--poppy)}
+.layC{display:grid;gap:18px;padding-block:16px 48px}.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}.step{display:flex;gap:14px;align-items:flex-start;padding:14px;background:var(--card);border:1px solid var(--rule);border-radius:2px}.step h3{font-size:22px;line-height:28px}
+.step .n{flex:0 0 36px;height:36px;display:grid;place-items:center;border:1px solid var(--rule);border-radius:50%;font:500 15px/1 var(--sans)}.step.done .n{background:var(--green);color:var(--ivory);border-color:var(--green)}.step.cur{border-color:var(--poppy);box-shadow:inset 0 0 0 1px var(--poppy)}
+.prog{height:4px;background:var(--rule);margin:8px 0 16px}.prog i{display:block;height:4px;width:50%;background:var(--poppy)}
+@media (min-width:1000px){.layC{grid-template-columns:420px minmax(0,1fr);align-items:start}}</style></head><body>
+<div class="demo-bar">Demo: Dobrana Studio, kreator bukietów dla kwiaciarni. Płatności w trybie testowym</div>
+<header class="top"><div class="wrap sbar" style="justify-content:space-between"><span class="sbar"><span class="logo">Dobrana Studio</span><span class="ws">Pracownia demo „Kwiaty u Ani”</span></span><span class="pill">Plan darmowy · 14 dni Pro gratis</span></div></header>
+<main class="wrap layC"><section><h1 style="font-size:clamp(30px,5vw,40px);line-height:1.1">Uruchom kreator na swojej stronie</h1><div class="prog" aria-label="Postęp: 2 z 4"><i></i></div><ol class="steps"><li class="step done"><span class="n">✓</span><div><h3>Bukiety</h3><p class="hint" style="margin:2px 0 0">8 bukietów z przykładu. Popraw ceny i zdjęcia.</p></div></li><li class="step done"><span class="n">✓</span><div><h3>Dopasowanie</h3><p class="hint" style="margin:2px 0 0">Ustaw, co liczy się bardziej: okazja czy nastrój.</p></div></li><li class="step cur"><span class="n">3</span><div><h3>Widżet</h3><p class="hint" style="margin:2px 0 0">Skopiuj jedną linijkę na swoją stronę.</p></div></li><li class="step"><span class="n">4</span><div><h3>Plan</h3><p class="hint" style="margin:2px 0 0">14 dni Pro za darmo, potem 49 zł/mies. albo plan darmowy.</p></div></li></ol><div style="margin-top:14px"><p class="note-login">Wchodzisz przez link z kluczem, zapamiętany w tej przeglądarce. W prawdziwym produkcie zamiast tego byłoby logowanie (link e-mail albo passkey). W demo chodzi o to, żeby nie trzeba było niczego wypełniać.</p></div></section>
+<section style="display:grid;gap:16px"><div class="card"><p class="label">Widżet na Twoją stronę</p><h2 style="font-size:28px;line-height:34px;margin:4px 0 12px">Wklej jedną linijkę</h2>
+<pre class="code">&lt;script src="https://dobrana-studio.lukaszzychal.dev/w.js"
+        data-studio="ks_7f3a…" async&gt;&lt;/script&gt;</pre>
+<div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"><button class="btn" type="button">Kopiuj kod</button><a class="btn ghost" href="../widget/index.html">Zobacz na stronie testowej</a></div></div><div class="phone" aria-label="Podgląd widżetu"><p class="label">Krok 3 z 4</p><h3>Jaki ma być nastrój?</h3>
+<button class="opt" type="button">Romantyczny</button><button class="opt on" type="button">Radosny</button><button class="opt" type="button">Delikatny</button>
+<p class="hint" style="margin-top:12px">Na razie pasuje: <b>Ciepły Papier</b></p></div></section></main>
+</body></html>
