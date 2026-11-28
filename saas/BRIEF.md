@@ -1,6 +1,6 @@
 # Brief: Dobrana Studio, kreator jako produkt (K4)
 
-> Etap 4 ścieżki K. Marka, paleta i fonty jak w K1–K3 (`../DESIGN.md`). Stack: Cloudflare Workers + Hono + D1, Stripe w trybie testowym (decyzja autora 2026-11-28, wariant A). Szkic do zatwierdzenia (bramka 1).
+> Etap 4 ścieżki K. Marka, paleta i fonty jak w K1–K3 (`../DESIGN.md`). Stack: Cloudflare Workers + Hono + D1, Stripe w trybie testowym (decyzja autora 2026-11-28, wariant A). Bramka 1 zaliczona 2026-11-28: autor przyjął wszystkie rekomendacje.
 
 ## Cel
 Pokazać, że kreator bukietu z K1 może być **produktem dla wielu kwiaciarni**: florysta zakłada pracownię, wpisuje swoje bukiety i zasady dopasowania, dostaje kod widżetu na własną stronę i płaci abonament. Dla portfolio: wielodostępność (multi-tenant), rozliczenia subskrypcyjne, osadzany widżet, bezpieczeństwo danych między klientami.
@@ -11,8 +11,8 @@ Pokazać, że kreator bukietu z K1 może być **produktem dla wielu kwiaciarni**
 - **Rekruter / klient portfolio**: w 3 minuty zakłada pracownię demo, zmienia bukiet, widzi zmianę w widżecie, przechodzi płatność testową.
 
 ## Zakres MVP
-1. **Pracownia demo jednym kliknięciem** (bez rejestracji): tajny link do pracowni zapamiętany w przeglądarce; dane znikają po 7 dniach. Przykładowe 8 bukietów z K1 na start.
-2. **Bukiety**: dodaj, edytuj, ukryj; nazwa, cena, opis, zdjęcie, tagi (dla kogo, okazja, nastrój), automatycznie budżet z ceny.
+1. **Pracownia demo jednym kliknięciem** (bez rejestracji): przycisk „Załóż pracownię demo” tworzy pracownię i losowy klucz dostępu (128 bitów). Przeglądarka zapamiętuje go sama; dodatkowo panel pokazuje link z kluczem („zapisz, żeby wrócić z innego urządzenia”). Kto nie ma linku, nie wejdzie i nie zgadnie go. Dane znikają po 7 dniach. Na start 8 bukietów z K1.
+2. **Bukiety**: dodaj, edytuj, ukryj; nazwa, cena, opis, zdjęcie z galerii Pexels, tagi (dla kogo, okazja, nastrój), automatycznie budżet z ceny. Przycisk „Wgraj własne zdjęcie” jest widoczny, ale wyłączony, z informacją, że w demo wgrywanie jest zablokowane (w produkcji: upload do R2 z limitem rozmiaru i typu).
 3. **Zasady dopasowania**: wagi czterech pytań (suwaki) z podglądem na żywo, jak zmienia się ranking dla przykładowych odpowiedzi. Silnik z K1 bez zmian (czysta funkcja, testy).
 4. **Widżet**: jedna linijka do wklejenia (`<script>` z identyfikatorem pracowni); kreator renderuje się w izolacji od stylów strony florysty; wynik prowadzi do zamówienia florysty (link, WhatsApp albo e-mail, do wyboru w ustawieniach).
 5. **Strona testowa widżetu**: przykładowa „strona florysty”, na której widżet działa od razu.
@@ -32,7 +32,7 @@ Prawdziwe konta i logowanie (opis docelowy: e-mail z linkiem lub passkey), zespo
 ## Zasady przekrojowe
 Mobile-first, `noindex`, Stripe tylko w trybie testowym, brak sekretów w repo, limity zapytań na zapisach, kod i commity po angielsku, dokumentacja robocza po polsku.
 
-## Decyzje do podjęcia (bramka 1), z rekomendacją
+## Decyzje (bramka 1, przyjęte rekomendacje 2026-11-28)
 1. **Dostęp do pracowni demo.** A) tajny link bez rejestracji, dane 7 dni (**rekomendacja**: zero tarcia, bez wysyłki e-maili); B) logowanie linkiem e-mail (wymaga wysyłki poczty i ochrony przed nadużyciami); C) passkey (nowocześnie, ale część osób utknie na pierwszym kroku).
 2. **Technika widżetu.** A) `<script>` + Shadow DOM (**rekomendacja**: dopasowuje wysokość, dostępny, lekki); B) `<iframe>` (najsilniejsza izolacja, ale problemy z wysokością, fokusem i SEO); C) gotowy komponent dla React/Vue (wąski zasięg).
 3. **Zdjęcia bukietów.** A) wybór z galerii zdjęć Pexels przygotowanej w projekcie (**rekomendacja** dla publicznego demo: brak moderacji i nadużyć); B) upload do R2 z limitem rozmiaru i typu (prawdziwszy produkt, ale publiczny upload w demo to ryzyko); C) link do zdjęcia z zewnątrz (łatwe, ale łamie CSP i bywa zepsute).
