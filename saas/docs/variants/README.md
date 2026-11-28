@@ -9,3 +9,6 @@ Trzy układy panelu pracowni + wspólny widżet na przykładowej stronie floryst
 | C | Kroki uruchomienia: lista 4 kroków (bukiety, dopasowanie, widżet, plan) | najprostszy start dla nowej pracowni, prowadzi za rękę | po uruchomieniu i tak potrzebny zwykły panel |
 
 Wspólne: przycisk „Wgraj własne zdjęcie” wyłączony z informacją o demo, informacja o logowaniu w produkcji, plan darmowy + 14 dni Pro.
+
+## Wybór autora (2026-11-28)
+**B + C**: pierwsze wejście do pracowni pokazuje kroki uruchomienia (C), potem praca w warsztacie z podglądem widżetu (B). W warsztacie w nagłówku zostaje licznik kroków („2 z 4 gotowe”), dopóki pracownia nie jest uruchomiona.

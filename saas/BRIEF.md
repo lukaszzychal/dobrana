@@ -44,3 +44,6 @@ Mobile-first, `noindex`, Stripe tylko w trybie testowym, brak sekretów w repo, 
 - Widżet na cudzych stronach: CSP strony florysty może blokować skrypt; dokumentujemy wymagane wpisy.
 - Wspólne elementy z A5 (Lumi Cloud): wzorce wielodostępności i rozliczeń opisujemy w ADR, żeby dało się je porównać z wersją Laravel.
 - Czas: 2–3 tygodnie w plastrach (pracownia i bukiety → zasady i podgląd → widżet → abonament → statystyki → audyty).
+
+## Makiety
+Wybór autora 2026-11-28: **B + C** (kroki uruchomienia na start, potem warsztat z podglądem). Szczegóły: `docs/variants/README.md`, decyzje techniczne: `docs/adr/0001-multi-tenant-studio-on-workers.md`.
