@@ -3,17 +3,22 @@
   "private": true,
   "type": "module",
   "version": "0.0.1",
-  "engines": { "node": ">=22.13.0" },
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "dev": "wrangler dev --port 8789 --ip 127.0.0.1"
+    "build": "astro build --root web",
+    "dev": "astro build --root web && wrangler dev --port 8789 --ip 127.0.0.1",
+    "check:web": "astro check --root web"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261123.1",
     "typescript": "^6.0.3",
     "vitest": "^5.0.5",
-    "wrangler": "^4.166.0"
+    "wrangler": "^4.166.0",
+    "astro": "^7.3.8"
   },
   "dependencies": {
     "hono": "^4.13.21"
