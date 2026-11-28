@@ -1,6 +1,6 @@
-// Panel florysty K3 (tryb pokazowy). Stan zawsze z API; zmiany na żywo przez WebSocket (/api/live), przykłady odświeżane co minutę.
-// Własnych zamówień z jednej przeglądarki może być kilka (najwyżej MINE_MAX): wszystkie są w kolejce, florysta wybiera, które przesuwa.
-// Ruch „Połączenie”: karteczka dla nowego zamówienia, przejazd karty w Tablicy, mała pieczątka w Kolejce, arkusz z boku / z dołu.
+// K3 florist dashboard (showcase mode). State always comes from the API; live changes via WebSocket (/api/live), samples refreshed every minute.
+// One browser can have several own orders (at most MINE_MAX): all are in the queue and the florist picks which one to move.
+// "Połączenie" motion: a note drop for a new order, cards travelling on the Board, a small stamp in the Queue, a sheet from the side / bottom.
 import { MINE_PARAM, parseMine } from "../../../src/domain/mine";
 import { BOARD_COLUMN, FLOW, STATUS_LABEL, type FlowStatus } from "../../../src/domain/status";
 import { esc, slotLabel } from "./format";
@@ -19,16 +19,16 @@ type Live = { type: "status"; token: string; status: string; label: string; step
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-// Tokeny własnych zamówień: z linku ze strony statusu (?t=a,b) i zapamiętane w tej przeglądarce (pamięć domeny panelu).
-// Inne karty panelu dowiadują się o nowym zamówieniu ze zdarzenia „storage”.
+// Own order tokens: from the status page link (?t=a,b) and remembered in this browser (dashboard domain storage).
+// Other dashboard tabs learn about a new order from the "storage" event.
 const MINE_KEY = "k3-mine";
 const readSaved = (): unknown[] => { try { const v = JSON.parse(localStorage.getItem(MINE_KEY) ?? "[]") as unknown; return Array.isArray(v) ? v : []; } catch { return []; } };
 const fromLink = parseMine(new URLSearchParams(location.search).get(MINE_PARAM));
 let tokens = parseMine([...fromLink, ...readSaved()]);
-try { localStorage.setItem(MINE_KEY, JSON.stringify(tokens)); } catch { /* prywatne okno: działa w tej karcie */ }
+try { localStorage.setItem(MINE_KEY, JSON.stringify(tokens)); } catch { /* private window: works in this tab only */ }
 
 let data: Board | null = null;
-let selected = fromLink[0] ?? ""; // zamówienie w pasku i arkuszu
+let selected = fromLink[0] ?? ""; // order shown in the bar and the sheet
 let view: "kolejka" | "tablica" = (() => { try { return localStorage.getItem("k3-view") === "tablica" ? "tablica" : "kolejka"; } catch { return "kolejka"; } })();
 let busy = false;
 
@@ -49,10 +49,10 @@ function card(o: Order): string {
 const mineLink = (o: Mine) =>
   `<button class="p-mine${o.token === selected ? " is-sel" : ""}" type="button" data-key="mine-${esc(o.number)}" data-open="${esc(o.token)}" aria-haspopup="dialog">Twoje zamówienie: <b>${esc(o.items[0]?.name ?? "")}</b> · <span class="p-st ${o.status}">${esc(o.label)}</span> · szczegóły ↑<span class="p-stamp" aria-hidden="true">${esc(o.label)}</span></button>`;
 const isMine = (o: Order): o is Mine => "token" in o;
-/** Własne zamówienia w panelu według okna dostawy (tak liczy licznik i przełącza „›” w pasku). */
+/** Own orders on the dashboard by delivery slot (drives the counter and the "›" switch in the bar). */
 const active = (b: Board) => b.mine.filter((m) => m.inFlow).sort((a, z) => a.slot.localeCompare(z.slot));
 const sel = (): Mine | undefined => data?.mine.find((m) => m.token === selected);
-/** Domyślny wybór: najpilniejsze własne zamówienie, które jeszcze nie jest dostarczone. */
+/** Default selection: the most urgent own order that is not delivered yet. */
 function pickSelected(b: Board) {
   const list = active(b);
   if (list.some((m) => m.token === selected)) return;
@@ -107,7 +107,7 @@ function renderTicket(o: Mine): string {
     <p class="p-meta">Przesuwasz tylko swoje zamówienia (każde osobno); przykładowe zmieniają się same. Pomyłka? „Cofnij” wraca o jeden etap.</p>`;
 }
 
-/** Przejazd kart między kolumnami Tablicy (FLIP): zapamiętaj pozycje przed zmianą, animuj po. */
+/** Cards travelling between Board columns (FLIP): record positions before the change, animate after. */
 function flip(update: () => void) {
   const boardEl = $("board");
   if (reduce || boardEl.hidden) { update(); return; }
@@ -159,7 +159,7 @@ function render() {
   if (m && !$("sheet").hidden) $("ticket").innerHTML = renderTicket(m);
 }
 
-// ---------- Dane i akcje ----------
+// ---------- Data and actions ----------
 async function load() {
   const r = await fetch(`/api/panel/board${tokens.length ? `?${MINE_PARAM}=${tokens.join(",")}` : ""}`);
   if (!r.ok) throw new Error(String(r.status));
@@ -179,7 +179,7 @@ function applyMine(token: string, v: View) {
   const before = data.mine[i]!;
   const changed = before.status !== v.status;
   data.mine[i] = { ...before, ...v };
-  // Echo tej samej zmiany (WebSocket po własnym kliknięciu) nie przerysowuje listy, żeby nie zgasić animacji.
+  // An echo of the same change (WebSocket after our own click) does not re-render, so the animation is not cut off.
   if (!changed) return;
   render();
   const link = view === "kolejka" ? $("queue").querySelector<HTMLElement>(`.p-mine[data-open="${token}"]`) : null;
@@ -187,7 +187,7 @@ function applyMine(token: string, v: View) {
   announce(`Twoje zamówienie ${before.items[0]?.name ?? ""}: ${v.label}.`);
 }
 
-/** Blokada przycisków na czas zapisu bez przerysowania listy (animacja pieczątki musi dożyć do końca). */
+/** Locks buttons during a save without re-rendering (the stamp animation must finish). */
 function setBusy(on: boolean) {
   busy = on;
   document.querySelectorAll<HTMLButtonElement>("#barAct, [data-move]").forEach((b) => { b.toggleAttribute("aria-busy", on); if (on) b.disabled = true; });
@@ -243,12 +243,12 @@ document.addEventListener("click", (e) => {
   }
   if (t.closest("#closeSheet") || t.id === "scrim") { closeSheet(); return; }
   const v = t.closest<HTMLButtonElement>("[data-view]");
-  if (v) { view = v.dataset.view === "tablica" ? "tablica" : "kolejka"; try { localStorage.setItem("k3-view", view); } catch { /* bez pamięci */ } render(); }
+  if (v) { view = v.dataset.view === "tablica" ? "tablica" : "kolejka"; try { localStorage.setItem("k3-view", view); } catch { /* no storage */ } render(); }
 });
 $("barAct").addEventListener("click", () => void move("forward"));
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !$("sheet").hidden) closeSheet();
-  // Pułapka fokusu w arkuszu (dialog modalny).
+  // Focus trap in the sheet (modal dialog).
   if (e.key === "Tab" && !$("sheet").hidden) {
     const f = [...$("sheet").querySelectorAll<HTMLElement>("button:not([disabled]), a[href]")];
     if (!f.length) return;
@@ -258,8 +258,8 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// ---------- Na żywo ----------
-// Jedno połączenie na własne zamówienie (każde ma swój Durable Object); przykłady odświeżane co minutę.
+// ---------- Live ----------
+// One connection per own order (each has its own Durable Object); samples refreshed every minute.
 const sockets = new Map<string, WebSocket>();
 const retries = new Map<string, number>();
 function setLive() {
@@ -286,12 +286,12 @@ function connect(token: string) {
     window.setTimeout(() => { if (sockets.get(token) === ws) connect(token); }, Math.min(30000, 1000 * 2 ** n));
   };
 }
-/** Połączenia tylko dla znalezionych własnych zamówień (nieznane tokeny pomijamy). */
+/** Connections only for own orders that were found (unknown tokens are skipped). */
 function syncSockets() {
   for (const m of data?.mine ?? []) if (!sockets.has(m.token)) connect(m.token);
   setLive();
 }
-// Nowe zamówienie z innej karty tej przeglądarki: dopisz je i odśwież.
+// A new order from another tab of this browser: add it and refresh.
 window.addEventListener("storage", (e) => {
   if (e.key !== MINE_KEY) return;
   tokens = parseMine([...tokens, ...readSaved()]);
@@ -317,5 +317,5 @@ async function refresh() {
 }
 
 void refresh();
-// Przykładowe zamówienia przesuwają się z czasem: odświeżenie na początku każdej minuty.
+// Sample orders move over time: refresh at the start of every minute.
 window.setTimeout(() => { void refresh(); window.setInterval(() => void refresh(), 60000); }, (60 - new Date().getSeconds()) * 1000 + 300);

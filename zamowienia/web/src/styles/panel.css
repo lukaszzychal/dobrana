@@ -1,4 +1,4 @@
-/* Panel florysty K3 (makieta R2-3, ruch „Połączenie”). Tokeny z global.css (K1/K2). Klasy z prefiksem p- (bez kolizji z K2). */
+/* K3 florist dashboard (mockup R2-3, "Połączenie" motion). Tokens from global.css (K1/K2). Classes prefixed p- (no clashes with K2). */
 .p-top .wrap{gap:12px}.p-who{display:flex;align-items:baseline;gap:10px}.p-role{font-size:14px;color:var(--mid)}
 .p-live{display:inline-flex;align-items:center;gap:8px;font:500 13px/16px var(--sans);color:var(--mid)}
 .p-live i{width:9px;height:9px;border-radius:50%;background:var(--mid)}
@@ -48,10 +48,10 @@
 .p-other{flex:0 0 auto;min-height:44px;padding:0 10px;background:none;border:1px solid var(--poppy);border-radius:2px;color:var(--poppy);font:500 14px/1 var(--sans);cursor:pointer}
 .p-bar .btn{min-height:52px;padding:0 16px;flex:0 0 auto}
 .p-bar .btn:disabled,.p-ticket .btn:disabled{background:var(--paper);color:var(--mid);opacity:1;cursor:default}
-/* Kilka własnych zamówień na telefonie: opis w pierwszym wierszu, przełącznik i akcja w drugim */
+/* Several own orders on a phone: description on the first row, switch and action on the second */
 @media (max-width:899px){body:has(.p-bar.multi:not([hidden])) .p-page{padding-bottom:190px}.p-bar.multi{flex-wrap:wrap;row-gap:8px}.p-bar.multi .p-what{flex:1 1 100%}.p-bar.multi .btn{flex:1 1 auto}}
 @media (min-width:900px){.p-bar{left:auto;right:24px;bottom:24px;width:560px;border:2px solid var(--poppy);border-radius:2px}}
-/* Arkusz: telefon z dołu, komputer panel z prawej */
+/* Sheet: from the bottom on phones, a right-hand panel on desktop */
 .p-scrim{position:fixed;inset:0;background:rgba(23,33,28,.35);z-index:9}
 .p-sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;width:min(100%,560px);z-index:10}
 .p-ticket{background:#fffaf0;border:2px solid var(--poppy);border-radius:2px;padding:18px;display:grid;gap:12px;max-height:88vh;overflow:auto}
@@ -70,7 +70,7 @@
 .p-toast{position:fixed;left:50%;top:72px;transform:translateX(-50%);background:var(--green-deep);color:var(--ivory);padding:12px 16px;border-radius:4px;font-size:15px;line-height:20px;max-width:min(92vw,420px);box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:11}
 .p-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 [hidden]{display:none!important}
-/* Ruch „Połączenie” (decyzja autora 2026-11-26): karteczka dla nowego, mała pieczątka w Kolejce; przejazd w Tablicy i arkusz w JS. */
+/* "Połączenie" motion (author's decision 2026-11-26): note drop for a new order, small stamp in the Queue; Board travel and sheet in JS. */
 .is-new{animation:pDrop .55s cubic-bezier(.34,1.4,.64,1) both}
 .p-mine.is-moved{animation:pNudge .4s var(--ease)}.p-mine.is-moved .p-stamp{animation:pStamp .75s var(--ease) both}
 @keyframes pNudge{0%{transform:none}40%{transform:translateX(8px)}100%{transform:none}}

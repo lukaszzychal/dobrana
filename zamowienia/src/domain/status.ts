@@ -1,10 +1,10 @@
-// Reguła przejść statusów K3 (panel florysty). Decyzja autora 2026-11-26: o jeden krok do przodu
-// albo o jeden krok wstecz (poprawka pomyłki); zamówienia nieopłacone i anulowane są poza panelem.
+// K3 status transition rule (florist dashboard). Author's decision 2026-11-26: one step forward
+// or one step back (to fix a mistake); unpaid and cancelled orders stay outside the dashboard.
 
 export type OrderStatus = "pending_payment" | "paid" | "preparing" | "on_the_way" | "delivered" | "cancelled";
 export type Direction = "forward" | "back";
 
-/** Etapy pracy florysty, w kolejności. */
+/** Florist workflow stages, in order. */
 export const FLOW = ["paid", "preparing", "on_the_way", "delivered"] as const;
 export type FlowStatus = (typeof FLOW)[number];
 
@@ -17,7 +17,7 @@ export const STATUS_LABEL: Record<OrderStatus, string> = {
   cancelled: "Anulowane",
 };
 
-/** Etykiety dla klienta (strona statusu): język klienta, nie pracowni. Jedno źródło dla serwera i przeglądarki. */
+/** Customer-facing labels (status page): the customer's wording, not the workshop's. Single source for server and browser. */
 export const CUSTOMER_LABEL: Record<FlowStatus, string> = {
   paid: "Opłacone",
   preparing: "W przygotowaniu",
@@ -25,7 +25,7 @@ export const CUSTOMER_LABEL: Record<FlowStatus, string> = {
   delivered: "Dostarczone",
 };
 
-/** Nagłówki kolumn Tablicy w panelu florysty. */
+/** Column headings of the dashboard Board view. */
 export const BOARD_COLUMN: Record<FlowStatus, string> = {
   paid: "Do ułożenia",
   preparing: "Układane",
@@ -33,10 +33,10 @@ export const BOARD_COLUMN: Record<FlowStatus, string> = {
   delivered: "Dostarczone",
 };
 
-/** Token zamówienia (32 znaki hex): uprawnienie do podglądu i, w trybie pokazowym, do przesuwania własnego zamówienia. */
+/** Order token (32 hex chars): grants viewing and, in showcase mode, moving your own order. */
 export const TOKEN_RE = /^[0-9a-f]{32}$/;
 
-/** Tekst przycisku „dalej” dla danego etapu (null: koniec). */
+/** Next-button text for a stage (null: end). */
 export const NEXT_ACTION: Record<FlowStatus, string | null> = {
   paid: "Zacznij układać",
   preparing: "Wydaj kurierowi",
@@ -48,7 +48,7 @@ export const isFlowStatus = (s: string): s is FlowStatus => (FLOW as readonly st
 
 export type TransitionError = "not_in_flow" | "stale" | "at_end" | "at_start";
 
-/** Komunikaty odrzuconego przejścia (pokazywane florystce). */
+/** Messages for a rejected transition (shown to the florist). */
 export const TRANSITION_MESSAGE: Record<TransitionError, string> = {
   not_in_flow: "To zamówienie nie jest opłacone albo zostało anulowane.",
   stale: "Status zmienił się w międzyczasie. Pokazujemy aktualny.",
@@ -58,9 +58,9 @@ export const TRANSITION_MESSAGE: Record<TransitionError, string> = {
 export type Transition = { ok: true; from: FlowStatus; to: FlowStatus } | { ok: false; error: TransitionError };
 
 /**
- * Przejście o jeden krok. `current` to stan w bazie, `seen` to stan, który widział florysta, klikając.
- * Gdy się różnią (drugie kliknięcie, inna karta przeglądarki), przejście jest odrzucane jako „stale”,
- * więc dwa szybkie kliknięcia nie przeskoczą o dwa etapy.
+ * One-step transition. `current` is the state in the database, `seen` is the state the florist saw when clicking.
+ * When they differ (a second click, another browser tab) the transition is rejected as "stale",
+ * so two quick clicks never skip two stages.
  */
 export function transition(current: string, seen: string, dir: Direction): Transition {
   if (!isFlowStatus(current)) return { ok: false, error: "not_in_flow" };

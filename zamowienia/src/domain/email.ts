@@ -1,11 +1,11 @@
-// Treść e-maila z potwierdzeniem zamówienia. W demo nic nie wysyłamy: strona statusu pokazuje podgląd tej wiadomości.
-// Czysta funkcja (dane już sformatowane), żeby prawdziwa wysyłka z serwera mogła później użyć tej samej treści.
+// Order confirmation e-mail content. The demo sends nothing: the status page shows a preview of this message.
+// Pure function (data already formatted) so real sending from the server can reuse the same content later.
 export type EmailInput = {
   number: string;
   items: readonly { name: string; qty: number }[];
-  when: string; // np. „sob. 29.11, 10–12”
+  when: string; // e.g. "sob. 29.11, 10–12"
   recipient: string;
-  total: string; // np. „189 zł”
+  total: string; // e.g. "189 zł"
   statusUrl: string;
 };
 export type Email = { from: string; subject: string; paragraphs: string[]; link: { text: string; href: string }; signature: string };

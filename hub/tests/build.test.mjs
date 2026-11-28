@@ -8,7 +8,7 @@ test("hub: noindex, robots, baner demo", () => {
   assert.match(read("dist/robots.txt"), /Disallow: \//);
   assert.match(html, /Demo: fikcyjna firma/);
 });
-test("hub: K1 live z linkiem, K2-K4 planowane bez linku", () => {
+test("hub: K1 live with a link, K2-K4 planned without a link", () => {
   const html = read("dist/index.html");
   assert.match(html, /href="https:\/\/dobrana-wizytowka\.lukaszzychal\.dev\/"/);
   assert.equal((html.match(/W planie/g) ?? []).length, 1);
@@ -17,12 +17,12 @@ test("hub: K1 live z linkiem, K2-K4 planowane bez linku", () => {
   assert.match(html, /href="https:\/\/dobrana-panel\.lukaszzychal\.dev\/"/);
   assert.match(html, /href="https:\/\/dobrana-zamowienia\.lukaszzychal\.dev\/"/);
 });
-test("hub: link do strony autora i 404", () => {
+test("hub: link to the author's site and 404", () => {
   assert.match(read("dist/index.html"), /href="https:\/\/lukaszzychal\.dev\/pl\/"/);
   assert.match(read("dist/404.html"), /Nie ma takiej strony/);
 });
 
-test("hub EN: noindex, lang, jeden link do K1, trzy Planned, link do autora EN, przełącznik języka", () => {
+test("hub EN: noindex, lang, one link to K1, three Planned, EN author link, language switch", () => {
   const html = read("dist/en/index.html");
   assert.match(html, /<html lang="en">/);
   assert.match(html, /name="robots" content="noindex, nofollow"/);
@@ -32,6 +32,6 @@ test("hub EN: noindex, lang, jeden link do K1, trzy Planned, link do autora EN, 
   assert.match(html, /href="https:\/\/lukaszzychal\.dev\/en\/"/);
   assert.match(html, /hreflang="pl"[^>]*href="https:\/\/dobrana\.lukaszzychal\.dev\/"/);
 });
-test("hub PL: przełącznik języka prowadzi do /en/", () => {
+test("hub PL: language switch leads to /en/", () => {
   assert.match(read("dist/index.html"), /href="\/en\/" lang="en"/);
 });

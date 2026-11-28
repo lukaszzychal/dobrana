@@ -1,6 +1,6 @@
 import type { Occasion } from "./matcher";
 
-/** Podpowiedzi na bilecik wg okazji (szkice do wyboru i poprawy przez autora). */
+/** Card note suggestions per occasion (drafts for the author to pick and edit). */
 export const NOTES: Record<Occasion, readonly string[]> = {
   urodziny: ["Wszystkiego dobrego, niech ten rok będzie lekki.", "Urodzinowe życzenia i trochę kwiatów od serca.", "Żeby cały rok pachniał tak jak ten bukiet."],
   rocznica: ["Dobrze, że jesteśmy razem.", "Za każdy wspólny rok. Dziękuję.", "Kocham Cię tak samo jak pierwszego dnia."],

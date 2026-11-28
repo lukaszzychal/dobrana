@@ -1,7 +1,7 @@
-// K3: zmiany na żywo (ADR 0003). Jeden Durable Object na zamówienie (nazwa z tokenu, src/routes/realtime.ts) trzyma połączenia
-// WebSocket panelu florysty i strony statusu tego zamówienia i rozsyła im zmiany (tryb pokazowy: nikt nie widzi cudzych zamówień).
-// Tag tokenu na połączeniu zostaje jako druga zapora.
-// API hibernacji: obiekt nie zużywa czasu, gdy nic się nie dzieje (darmowy plan Cloudflare).
+// K3: live updates (ADR 0003). One Durable Object per order (named after the token, src/routes/realtime.ts) holds the
+// WebSocket connections of the florist dashboard and the status page for that order and broadcasts changes to them
+// (showcase mode: nobody sees other people's orders). The token tag on each connection stays as a second safeguard.
+// Hibernation API: the object uses no compute while idle (Cloudflare free plan).
 import { DurableObject } from "cloudflare:workers";
 
 export type LiveMsg =
@@ -9,7 +9,7 @@ export type LiveMsg =
   | { type: "paid"; token: string; number: string; at: string };
 
 export class Board extends DurableObject {
-  /** Otwarcie połączenia: token i rola (panel lub status) sprawdza wcześniej Worker. */
+  /** Opens a connection: the Worker has already checked the token and role (panel or status). */
   async fetch(req: Request): Promise<Response> {
     if (req.headers.get("Upgrade") !== "websocket") return new Response("Oczekiwano połączenia WebSocket.", { status: 426 });
     const url = new URL(req.url);
@@ -21,23 +21,23 @@ export class Board extends DurableObject {
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  /** Rozesłanie zmiany do wszystkich otwartych kart tego zamówienia; zwraca liczbę odbiorców. */
+  /** Sends a change to every open tab of this order; returns the number of recipients. */
   async notify(msg: LiveMsg): Promise<number> {
     const sockets = this.ctx.getWebSockets(`t:${msg.token}`);
     const data = JSON.stringify(msg);
     let sent = 0;
     for (const ws of sockets) {
-      try { ws.send(data); sent += 1; } catch { /* zamknięte połączenie: pomijamy */ }
+      try { ws.send(data); sent += 1; } catch { /* closed connection: skip */ }
     }
     return sent;
   }
 
-  /** Utrzymanie połączenia: klient wysyła „ping” co kilkadziesiąt sekund. */
+  /** Keep-alive: the client sends "ping" every few dozen seconds. */
   async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
     if (message === "ping") ws.send("pong");
   }
 
   async webSocketClose(ws: WebSocket, code: number): Promise<void> {
-    try { ws.close(code, "koniec"); } catch { /* już zamknięte */ }
+    try { ws.close(code, "koniec"); } catch { /* already closed */ }
   }
 }

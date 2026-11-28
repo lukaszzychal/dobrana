@@ -41,7 +41,7 @@ jobs:
         run: make audit
 
   # Enable per project once a build/preview URL exists:
-  # lighthouse (włącz, gdy projekt ma build i skrypt `npm run preview`; konfiguracja w lighthouserc.json):
+  # lighthouse (enable once the project has a build and an `npm run preview` script; config in lighthouserc.json):
   #   runs-on: ubuntu-latest
   #   steps:
   #     - uses: actions/checkout@v4

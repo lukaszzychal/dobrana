@@ -1,5 +1,5 @@
-// Worker K2 + K3. Ta sama aplikacja pod dwiema domenami: zamówienia (K2) i panel florysty (K3, ADR 0003).
-// Na domenie panelu strona główna „/” to panel (/panel/); reszta (API, obrazy, skrypty) wspólna.
+// K2 + K3 Worker. One app on two domains: ordering (K2) and the florist dashboard (K3, ADR 0003).
+// On the dashboard domain the home page "/" is the dashboard (/panel/); everything else (API, images, scripts) is shared.
 import { createApp, type Env } from "./app";
 
 export { Board } from "./live";

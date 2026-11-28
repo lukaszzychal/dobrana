@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { allowIndexing, paths, shop, siteUrl } from "../config";
 
-// Opcjonalny, nieformalny plik dla agentów AI (bez gwarancji wpływu). Pełna treść tylko przy ALLOW_INDEXING=true.
+// Optional, informal file for AI agents (no guaranteed effect). Full content only with ALLOW_INDEXING=true.
 export const GET: APIRoute = () => {
   const body = allowIndexing
     ? [

@@ -1,8 +1,8 @@
 #!/bin/sh
-# Przycina fonty (Newsreader, Hanken Grotesk, licencja OFL 1.1, bez zastrzeżonej nazwy) do znaków używanych na stronie:
-# podstawowa łacina, polskie litery, cudzysłowy „ ”, myślniki, kropka środkowa. Zostaje oś wagi (i optyczna w Newsreader).
-# Wymaga fonttools i brotli (np. w venv: pip install fonttools brotli) oraz `npm install` (źródła w node_modules).
-# Użycie: PYTHON=/ścieżka/do/venv/bin/python sh scripts/subset-fonts.sh
+# Subsets the fonts (Newsreader, Hanken Grotesk, OFL 1.1, no reserved font name) to the glyphs used on the site:
+# basic Latin, Polish letters, „ ” quotes, dashes, middle dot. Keeps the weight axis (and optical size in Newsreader).
+# Needs fonttools and brotli (e.g. in a venv: pip install fonttools brotli) plus `npm install` (sources in node_modules).
+# Usage: PYTHON=/path/to/venv/bin/python sh scripts/subset-fonts.sh
 set -e
 PY=${PYTHON:-python3}
 NR=node_modules/@fontsource-variable/newsreader/files

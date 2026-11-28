@@ -1,7 +1,7 @@
 /**
- * Silnik dopasowania bukietu (ADR 0002): czysta funkcja, bez DOM i losowości.
- * Wagi i tagi bukietów to wiedza biznesowa autora: wartości startowe pochodzą z prototypu
- * (docs/variants/hybrid) i są do zatwierdzenia przez autora; zmiana wag = decyzja, nie szczegół kodu.
+ * Bouquet matching engine (ADR 0002): a pure function, no DOM and no randomness.
+ * Weights and bouquet tags are the author's business knowledge: starting values come from the prototype
+ * (docs/variants/hybrid) and await the author's approval; changing weights is a decision, not a code detail.
  */
 export type Who = "partner" | "mama" | "przyjaciolka" | "praca";
 export type Occasion = "urodziny" | "rocznica" | "randka" | "podziekowanie" | "bez";
@@ -21,7 +21,7 @@ export interface Bouquet {
   moods: Mood[];
 }
 
-/** Odpowiedzi klienta; brak klucza = brak odpowiedzi (podgląd na żywo działa na częściowych). */
+/** Customer answers; a missing key = no answer (the live preview works on partial answers). */
 export interface Answers {
   who?: Who;
   occasion?: Occasion;
@@ -38,9 +38,9 @@ export interface Ranked {
 export const WEIGHTS = { who: 2, occasion: 3, mood: 2, budgetSame: 3, budgetAdjacent: 1 } as const;
 
 const BUDGETS: Budget[] = ["low", "mid", "high"];
-/** Górne granice przedziałów w zł: low <= 180, mid <= 250, high powyżej. */
+/** Upper range bounds in zł: low <= 180, mid <= 250, high above. */
 export const BUDGET_LIMITS = { low: 180, mid: 250 } as const;
-/** Cena „środkowa” przedziału, do rozstrzygania remisów. */
+/** Range midpoint price, used to break ties. */
 const BUDGET_TARGET: Record<Budget, number> = { low: 150, mid: 215, high: 300 };
 
 export function budgetOf(price: number): Budget {
@@ -71,8 +71,8 @@ export function score(b: Bouquet, a: Answers): number {
 }
 
 /**
- * Ranking: punkty malejąco; remis: bliższa cena środkowi wybranego budżetu (jeśli podany);
- * dalszy remis: kolejność w pliku danych (kuratorska). Zawsze zwraca wszystkie bukiety.
+ * Ranking: points descending; tie: price closer to the chosen budget midpoint (if given);
+ * further tie: order in the data file (curated). Always returns every bouquet.
  */
 export function rank(bouquets: readonly Bouquet[], a: Answers): Ranked[] {
   return bouquets

@@ -1,4 +1,4 @@
 import { defineConfig } from "vitest/config";
 
-// Testy jednostkowe modułów TS leżą w src/lib; testy buildu (node:test) są w tests/.
+// Unit tests of TS modules live in src/lib; build tests (node:test) are in tests/.
 export default defineConfig({ test: { include: ["src/**/*.test.ts"] } });

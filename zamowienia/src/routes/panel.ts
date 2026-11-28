@@ -1,5 +1,5 @@
-// Poddomena „Realizacja” (K3, panel florysty) w trybie pokazowym: uprawnienie = niezgadywalny token własnego zamówienia z K2.
-// Przykładowe zamówienia wyliczane z czasu; zamówień innych osób nie zwracamy.
+// "Fulfilment" subdomain (K3, florist dashboard) in showcase mode: permission = the unguessable token of your own K2 order.
+// Sample orders are derived from the clock; other people's orders are never returned.
 import { CATALOG } from "../catalog";
 import RECIPES from "../data/recipes.json";
 import { orders, type PanelOrder } from "../db/orders";
@@ -11,7 +11,7 @@ import { NOT_FOUND, overLimit, TOO_MANY, type App, type Deps } from "../env";
 
 type Recipe = { items: string[]; size: string; wrap: string };
 
-/** Widok statusu: etykieta, tekst przycisku „dalej” i numer etapu (−1 poza panelem). */
+/** Status view: label, next-button text and stage index (−1 outside the dashboard). */
 export const statusView = (status: string) => {
   const inFlow = isFlowStatus(status);
   return { status, label: STATUS_LABEL[status as OrderStatus] ?? status, next: inFlow ? NEXT_ACTION[status] : null, inFlow, step: inFlow ? FLOW.indexOf(status) : -1 };
@@ -33,7 +33,7 @@ async function panelView(db: D1Database, o: PanelOrder) {
 }
 
 export function registerPanel(app: App, deps: Deps) {
-  // Pełne dane własnego zamówienia dla florysty: co ułożyć, bilecik, dostawa, historia.
+  // Full data of your own order for the florist: what to arrange, card note, delivery, history.
   app.get("/panel/orders/:token", async (c) => {
     const token = c.req.param("token");
     if (!TOKEN_RE.test(token)) return c.json(NOT_FOUND, 404);
@@ -41,8 +41,8 @@ export function registerPanel(app: App, deps: Deps) {
     return o ? c.json(await panelView(c.env.DB, o)) : c.json(NOT_FOUND, 404);
   });
 
-  // Tablica dnia: przykłady i własne zamówienia z tokenów w linku (?t=a,b,c, najwyżej MINE_MAX). Nieznane tokeny pomijamy;
-  // bez żadnego: sam podgląd przykładów. Token wraca w odpowiedzi tylko do tego, kto go podał (potrzebny do zmiany statusu).
+  // Day board: samples plus your own orders from the tokens in the link (?t=a,b,c, at most MINE_MAX). Unknown tokens are skipped;
+  // with none it is a samples-only preview. A token is only echoed back to whoever sent it (needed to change the status).
   app.get("/panel/board", async (c) => {
     const now = deps.now();
     const samples = sampleOrders(now).map((s) => ({
@@ -58,8 +58,8 @@ export function registerPanel(app: App, deps: Deps) {
     return c.json({ date: warsawTime(now).date, now: now.toISOString(), samples, mine: found.filter((o) => o !== null) });
   });
 
-  // Zmiana statusu o jeden krok. `seen` = stan widziany przez florystkę; zapis warunkowy i historia w jednej transakcji,
-  // więc dwa kliknięcia naraz dają jedno przejście, a drugie dostaje 409 z aktualnym stanem.
+  // One-step status change. `seen` = the state the florist saw; conditional write and history in one transaction,
+  // so two simultaneous clicks give one transition and the second gets 409 with the current state.
   app.post("/panel/orders/:token/status", async (c) => {
     const token = c.req.param("token");
     if (!TOKEN_RE.test(token)) return c.json(NOT_FOUND, 404);

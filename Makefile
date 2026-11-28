@@ -15,8 +15,8 @@ audit:
 	@[ -f composer.json ] && composer audit || true
 	@command -v trivy >/dev/null && trivy fs --quiet --severity HIGH,CRITICAL . || echo "skip: trivy not installed"
 
-# Szybkość i scoring (patrz Portfolio360 docs/PERF-TESTING.md). Wymaga Chrome i Node.
-# Użycie: make perf URL=http://localhost:4321   (mierz build produkcyjny, nie dev server)
+# Speed and scoring (see Portfolio360 docs/PERF-TESTING.md). Needs Chrome and Node.
+# Usage: make perf URL=http://localhost:4321   (measure the production build, not the dev server)
 URL ?= http://localhost:4321
 perf:
 	@mkdir -p docs/audit
@@ -34,8 +34,8 @@ check-template:
 	@missing=0; for f in $(REQUIRED); do [ -e "$$f" ] || { echo "missing: $$f"; missing=1; }; done; \
 	[ $$missing -eq 0 ] && echo "template OK" || exit 1
 
-# Wdrożenie na Cloudflare Pages (RĘCZNIE, po `npx wrangler login`; agent nie uruchamia tego bez zgody autora). Patrz docs/DEPLOY.md.
-# Produkcyjny build demo: indeksowanie WYŁĄCZONE (noindex).
+# Deploy to Cloudflare Pages (MANUAL, after `npx wrangler login`; the agent never runs this without the author's approval). See docs/DEPLOY.md.
+# Production demo build: indexing OFF (noindex).
 deploy:
 	ALLOW_INDEXING=false SITE_URL=https://dobrana-wizytowka.lukaszzychal.dev npm run build
 	npx wrangler pages deploy dist --project-name dobrana-wizytowka --branch main

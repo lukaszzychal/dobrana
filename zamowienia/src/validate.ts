@@ -1,4 +1,4 @@
-// Walidacja danych zamówienia z formularza (bez zewnętrznych bibliotek). Zwraca dane albo listę błędów pól.
+// Validates order form data (no external libraries). Returns the data or a list of field errors.
 
 export type OrderInput = {
   items: { bouquetId: string; qty: number }[];

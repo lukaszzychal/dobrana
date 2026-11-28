@@ -12,7 +12,7 @@ const featured = [byId("mala-wiosna"), byId("cieply-papier"), byId("biala-karta"
 const first = best(bouquets, {});
 const fromPrice = Math.min(...bouquets.map((b) => b.price));
 
-// Adresy zoptymalizowanych zdjęć do podglądu w kreatorze (podmiana po stronie klienta).
+// Optimised image URLs for the builder preview (swapped on the client).
 const previewUrls: Record<string, string> = {};
 for (const b of bouquets) previewUrls[b.id] = (await getImage({ src: img(b.image), width: 800, format: "webp" })).src;
 

@@ -1,4 +1,4 @@
-// Katalog bukietów z K1 (te same dane i ceny); miniatury w public/img/<id>.webp.
+// Bouquet catalogue from K1 (same data and prices); thumbnails in public/img/<id>.webp.
 import raw from "../../../src/data/bouquets.json";
 
 export type Bouquet = { id: string; name: string; price: number; description: string };

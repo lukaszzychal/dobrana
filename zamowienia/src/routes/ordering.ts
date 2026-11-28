@@ -1,5 +1,5 @@
-// Poddomena „Zamawianie” (K2): strefy, dni i okna dostawy, złożenie zamówienia z płatnością, publiczny status.
-// Ceny i dostępność liczone wyłącznie tutaj, nigdy w przeglądarce.
+// "Ordering" subdomain (K2): zones, delivery days and slots, placing an order with payment, public status.
+// Prices and availability are computed only here, never in the browser.
 import { CATALOG } from "../catalog";
 import { orders } from "../db/orders";
 import { canBook, deliveryDays, minutesToCutoff, SLOT_CAPACITY, slotsFor, warsawTime } from "../domain/delivery";
@@ -9,11 +9,11 @@ import { normalizeZip, zoneFor } from "../domain/zones";
 import { NOT_FOUND, overLimit, TOO_MANY, type App, type Deps } from "../env";
 import { validateOrder } from "../validate";
 
-export const CHECKOUT_MINUTES = 30; // minimum Stripe dla expires_at; po tym czasie okno wraca do puli
+export const CHECKOUT_MINUTES = 30; // Stripe minimum for expires_at; after that the slot place returns to the pool
 const DELIVERY_DAYS_SHOWN = 4;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Numer dla ludzi: DB-MMDD-XXXXXX (6 znaków z losowego id; UNIQUE w bazie pilnuje reszty). */
+/** Human-readable number: DB-MMDD-XXXXXX (6 chars of the random id; a UNIQUE constraint guards the rest). */
 export const orderNumber = (slot: string, id: string) => `DB-${slot.slice(5, 7)}${slot.slice(8, 10)}-${id.replace(/-/g, "").slice(-6).toUpperCase()}`;
 
 export function registerOrdering(app: App, deps: Deps) {
@@ -67,7 +67,7 @@ export function registerOrdering(app: App, deps: Deps) {
       throw err;
     }
 
-    // Sesja płatności Stripe: kwoty z serwera, e-mail kupującego wypełniony z góry.
+    // Stripe payment session: amounts from the server, buyer e-mail prefilled.
     let checkout: { id: string; url: string };
     try {
       checkout = await deps.payments(c.env).createCheckout({
@@ -85,7 +85,7 @@ export function registerOrdering(app: App, deps: Deps) {
     return c.json({ number, token, status: "pending_payment", checkoutUrl: checkout.url, ...total }, 201);
   });
 
-  // Publiczny podgląd statusu po niezgadywalnym tokenie: bez telefonów i pełnego adresu.
+  // Public status view by an unguessable token: no phone numbers or full address.
   app.get("/orders/:token", async (c) => {
     const token = c.req.param("token");
     if (!TOKEN_RE.test(token)) return c.json(NOT_FOUND, 404);
@@ -93,7 +93,7 @@ export function registerOrdering(app: App, deps: Deps) {
     const row = await orders.findPublic(db, token);
     if (!row) return c.json(NOT_FOUND, 404);
     const [items, events] = await Promise.all([orders.items(db, row.id), orders.events(db, row.id)]);
-    // Godziny etapów (K3): ostatnie wejście w każdy osiągnięty etap; cofnięcie usuwa godziny etapów, których już nie ma.
+    // Stage times (K3): the latest entry into each reached stage; stepping back drops times of stages no longer reached.
     const reached: readonly string[] = isFlowStatus(row.status) ? FLOW.slice(0, FLOW.indexOf(row.status) + 1) : [];
     const times: Record<string, string> = {};
     for (const e of events) if (reached.includes(e.to_status)) times[e.to_status] = e.at;

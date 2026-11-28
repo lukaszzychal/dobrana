@@ -1,4 +1,4 @@
-// Hub ścieżki K „Dobrana: od wizytówki do SaaS”. Fikcyjna firma, demo; żadnych prawdziwych danych.
+// Path K hub "Dobrana: from a business card to SaaS". Fictional company, demo; no real data.
 export type Lang = "pl" | "en";
 export const siteUrl = process.env.SITE_URL ?? "https://dobrana.lukaszzychal.dev";
 export const K1_URL = "https://dobrana-wizytowka.lukaszzychal.dev/";

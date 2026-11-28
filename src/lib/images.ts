@@ -1,4 +1,4 @@
-// Jawna lista używanych zdjęć (Pexels, patrz docs/CREDITS.md): bez tego bundler wciągałby wszystkie pliki z katalogu.
+// Explicit list of used photos (Pexels, see docs/CREDITS.md): otherwise the bundler would pull in every file in the folder.
 import type { ImageMetadata } from "astro";
 import bouquet_peony_black_wrap from "../../assets/photos/original/bouquet-peony-black-wrap.jpg";
 import bouquet_roses_lilac_wrap from "../../assets/photos/original/bouquet-roses-lilac-wrap.jpg";

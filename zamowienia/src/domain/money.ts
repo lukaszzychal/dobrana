@@ -1,4 +1,4 @@
-// Suma zamówienia liczona po stronie serwera, w groszach.
+// Order total computed on the server, in grosze.
 import type { Zone } from "./zones";
 
 export type Line = { priceGr: number; qty: number };

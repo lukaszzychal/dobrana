@@ -7,7 +7,7 @@ const read = (p) => readFileSync(p, "utf8");
 const strip = (html) => html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").replace(/\s+([.,!?])/g, "$1");
 const count = (html, re) => (html.match(re) ?? []).length;
 
-test("build domyślny: noindex, jeden H1, nagłówek zatwierdzony przez autora, brak JSON-LD i sitemap", () => {
+test("default build: noindex, one H1, author-approved headline, no JSON-LD or sitemap", () => {
   execSync("npx astro build", { stdio: "pipe", env: { ...process.env, ALLOW_INDEXING: "false" } });
   const html = read("dist/index.html");
   assert.match(html, /<html lang="pl"/);
@@ -20,7 +20,7 @@ test("build domyślny: noindex, jeden H1, nagłówek zatwierdzony przez autora, 
   assert.match(read("dist/_headers"), /X-Robots-Tag: noindex/);
 });
 
-test("baner demo, polityka prywatności i 404 istnieją", () => {
+test("demo banner, privacy policy and 404 exist", () => {
   assert.match(read("dist/index.html"), /Strona demonstracyjna/);
   assert.ok(existsSync("dist/polityka-prywatnosci/index.html"));
   assert.ok(existsSync("dist/404.html"));
@@ -28,7 +28,7 @@ test("baner demo, polityka prywatności i 404 istnieją", () => {
   assert.equal(count(read("dist/polityka-prywatnosci/index.html"), /<h1[ >]/g), 1);
 });
 
-test("dostępność i struktura: alt na każdym zdjęciu, landmarki, skip link, kreator z JS", () => {
+test("accessibility and structure: alt on every image, landmarks, skip link, builder with JS", () => {
   const html = read("dist/index.html");
   const imgs = html.match(/<img\b[^>]*>/g) ?? [];
   assert.ok(imgs.length >= 11, `za mało zdjęć: ${imgs.length}`);
@@ -41,7 +41,7 @@ test("dostępność i struktura: alt na każdym zdjęciu, landmarki, skip link, 
   assert.equal(count(html, /<h1[ >]/g), 1);
 });
 
-test("zasoby lokalne: brak zewnętrznych hostów (fonty, skrypty, obrazy), skrypty jako pliki", () => {
+test("local assets: no external hosts (fonts, scripts, images), scripts as files", () => {
   const html = read("dist/index.html");
   assert.doesNotMatch(html, /googleapis|gstatic|cdn\.|unpkg|jsdelivr|cloudflare\.com\/ajax/);
   assert.doesNotMatch(html, /https:\/\/images\.pexels\.com/);
@@ -54,7 +54,7 @@ test("zasoby lokalne: brak zewnętrznych hostów (fonty, skrypty, obrazy), skryp
   assert.match(csp, /script-src 'self'/);
 });
 
-test("dane bukietów trafiają do strony i zawierają przykładowe ceny", () => {
+test("bouquet data reaches the page and includes sample prices", () => {
   const text = strip(read("dist/index.html"));
   assert.match(text, /Mała Wiosna/);
   assert.match(text, /od 249 zł/);
@@ -84,7 +84,7 @@ test("nawigacja: menu mobilne, prawdziwa sekcja FAQ i brak martwych kotwic", () 
   const anchors = [...html.matchAll(/href="\/#([^"]+)"/g)].map((m) => m[1]);
   assert.ok(anchors.length > 0);
   for (const a of new Set(anchors)) assert.ok(ids.has(a), `kotwica #${a} nie ma celu`);
-  // spójność obietnic czasowych i zamówienia
+  // consistency of timing promises and ordering
   const text = strip(html);
   assert.doesNotMatch(text, /jednym kliknięciem/);
   assert.doesNotMatch(text, /Zamiast zgadywania/);
@@ -95,7 +95,7 @@ test("stopka: link do huba projektu Dobrana", () => {
   assert.match(html, /href="https:\/\/dobrana\.lukaszzychal\.dev\/"[^>]*>Wszystkie etapy projektu Dobrana</);
 });
 
-test("etykiety nad nagłówkami tylko w hero i kreatorze (bez powtarzalnego wzoru)", () => {
+test("eyebrow labels only in the hero and builder (no repeated pattern)", () => {
   const html = read("dist/index.html");
   const labels = [...html.matchAll(/<p class="label"[^>]*>([^<]*)<\/p>/g)].map((m) => m[1].trim());
   const allowed = [/^Kwiaciarnia z dostawą/, /^Kreator bukietu$/, /^Przykładowy bukiet$/, /^Pytanie /];
@@ -103,7 +103,7 @@ test("etykiety nad nagłówkami tylko w hero i kreatorze (bez powtarzalnego wzor
   assert.deepEqual(extra, [], "dodatkowe etykiety: " + extra.join(" | "));
 });
 
-test("K1 -> K2: link „Zamów z dostawą” przy każdym bukiecie kolekcji i adres zamówień w kreatorze", () => {
+test("K1 -> K2: \"Zamów z dostawą\" link on every collection bouquet and the ordering URL in the builder", () => {
   const html = read("dist/index.html");
   const links = [...html.matchAll(/href="https:\/\/dobrana-zamowienia\.lukaszzychal\.dev\/zamowienie\/nowe\/\?bukiet=([a-z-]+)"/g)].map((m) => m[1]);
   assert.ok(links.length >= 3, "za mało linków do zamówienia: " + links.length);

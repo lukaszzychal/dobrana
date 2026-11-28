@@ -1,5 +1,5 @@
-// Strefy dostawy po kodzie pocztowym. Dane przykładowe (demo), nie prawdziwy cennik.
-// Kwoty w groszach, żeby uniknąć błędów zaokrągleń.
+// Delivery zones by postcode. Sample data (demo), not a real price list.
+// Amounts in grosze to avoid rounding errors.
 
 export type Zone = { id: 1 | 2; name: string; areas: string; priceGr: number };
 
@@ -10,15 +10,15 @@ export const ZONES: readonly Zone[] = [
 
 const ZIP = /^(\d{2})-?(\d{3})$/;
 
-/** Kod w formacie 00-000 (myślnik opcjonalny); null dla złego formatu. */
+/** Postcode in the 00-000 format (dash optional); null for an invalid format. */
 export function normalizeZip(input: string): string | null {
   const m = ZIP.exec(input.trim());
   return m ? `${m[1]}-${m[2]}` : null;
 }
 
 /**
- * Strefa dla kodu warszawskiego (00-001 do 04-999). Przykładowy podział po prefiksie:
- * 00-02 → strefa 1, 03-04 → strefa 2. Poza Warszawą: null (w demo brak dostawy i odbioru osobistego).
+ * Zone for a Warsaw postcode (00-001 to 04-999). Sample split by prefix:
+ * 00-02 → zone 1, 03-04 → zone 2. Outside Warsaw: null (the demo has no delivery or pickup there).
  */
 export function zoneFor(input: string): Zone | null {
   const zip = normalizeZip(input);

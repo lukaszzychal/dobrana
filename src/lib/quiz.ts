@@ -10,7 +10,7 @@ export interface Step {
   options: readonly Option[];
 }
 
-/** Kroki kreatora (ADR 0002). Teksty to szkice do zatwierdzenia przez autora. */
+/** Builder steps (ADR 0002). Texts are drafts awaiting the author's approval. */
 export const STEPS: readonly Step[] = [
   {
     key: "who",
@@ -59,7 +59,7 @@ export function remaining(a: Answers): Step[] {
   return STEPS.filter((s) => a[s.key] === undefined);
 }
 
-/** Numer bieżącego pytania; okazja wybrana z listy („prefilled”) nie liczy się do kroków. */
+/** Current question number; an occasion picked from the list ("prefilled") does not count as a step. */
 export function position(a: Answers, prefilledOccasion: boolean): { n: number; total: number } {
   const pre = prefilledOccasion && a.occasion !== undefined ? 1 : 0;
   const total = STEPS.length - pre;

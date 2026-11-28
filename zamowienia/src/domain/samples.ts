@@ -1,12 +1,12 @@
-// Zamówienia przykładowe panelu (K3, tryb pokazowy): wyliczane z czasu, bez zapisu w bazie, więc nie trzeba ich resetować
-// i odwiedzający nie może ich zepsuć. Dane fikcyjne (demo): imiona, ulice bez numerów, bileciki.
+// Dashboard sample orders (K3, showcase mode): derived from the clock with no database writes, so they never need a reset
+// and visitors cannot break them. Fictional data (demo): first names, streets without numbers, card notes.
 import { addDays, isClosed, SLOT_HOURS, SLOT_STARTS, warsawTime } from "./delivery";
 import { FLOW, type FlowStatus } from "./status";
 
-export const STEP_MINUTES = 4; // co ile minut przykładowe zamówienie przechodzi do następnego etapu
+export const STEP_MINUTES = 4; // how often (minutes) a sample order moves to the next stage
 const CYCLE = STEP_MINUTES * FLOW.length;
 
-type Template = { key: string; bouquetId: string; qty: number; window: 0 | 1 | 2; /** okno względem bieżącego: 0 = teraz */ to: string; street: string; card: string; surprise?: boolean; courier?: string; offset: number };
+type Template = { key: string; bouquetId: string; qty: number; window: 0 | 1 | 2; /** slot relative to the current one: 0 = now */ to: string; street: string; card: string; surprise?: boolean; courier?: string; offset: number };
 
 const TEMPLATES: readonly Template[] = [
   { key: "01", bouquetId: "koralowy-wieczor", qty: 1, window: 0, to: "Halina", street: "ul. Puławska", card: "Za te wszystkie lata. Kocham.", surprise: true, offset: 4 },
@@ -19,11 +19,11 @@ const TEMPLATES: readonly Template[] = [
 
 export type SampleOrder = Omit<Template, "offset" | "window"> & { number: string; slot: string; status: FlowStatus; sample: true };
 
-/** Przykładowe zamówienia (data i okna względem czasu w Warszawie) z etapem zależnym od minuty; ten sam czas = ten sam wynik. */
+/** Sample orders (date and slots relative to Warsaw time) with a stage that depends on the minute; same time = same result. */
 export function sampleOrders(now: Date): SampleOrder[] {
   const t = warsawTime(now);
   const minute = t.hour * 60 + t.minute;
-  // Dzień i okna przykładów zawsze „przed nami”: bieżące okno i dwa następne; po ostatnim oknie i w niedzielę następny dzień roboczy.
+  // Sample day and slots are always ahead: the current slot and the next two; after the last slot and on Sunday, the next working day.
   let day = t.date;
   let base = SLOT_STARTS.findIndex((h) => t.hour < h + SLOT_HOURS);
   if (base < 0 || isClosed(day)) { day = addDays(day, 1); base = 0; }
@@ -32,7 +32,7 @@ export function sampleOrders(now: Date): SampleOrder[] {
   return TEMPLATES.map(({ offset, window, ...tpl }) => {
     const phase = (minute + offset) % CYCLE;
     const status = FLOW[Math.floor(phase / STEP_MINUTES)] as FlowStatus;
-    // Pod koniec dnia kolejne okna nie istnieją: przykłady zostają w ostatnim (nigdy w minionym).
+    // Late in the day there are no further slots: samples stay in the last one (never in a past one).
     const hour = SLOT_STARTS[Math.min(base + window, SLOT_STARTS.length - 1)];
     return { ...tpl, number: `DB-${mmdd}-PRZ${tpl.key}`, slot: `${day}T${String(hour).padStart(2, "0")}`, status, sample: true as const };
   });

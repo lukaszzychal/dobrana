@@ -95,7 +95,7 @@ const canonical = new URL(path, siteUrl).toString();
       </div>
     </footer>
     <script>
-      // Menu mobilne: zamknij po wyborze linku, klawiszem Escape i kliknięciem poza menu.
+      // Mobile menu: close on link choice, Escape key and a click outside the menu.
       document.querySelectorAll<HTMLDetailsElement>("details[data-menu]").forEach((d) => {
         d.addEventListener("click", (e) => {
           if ((e.target as HTMLElement).closest("a")) d.open = false;

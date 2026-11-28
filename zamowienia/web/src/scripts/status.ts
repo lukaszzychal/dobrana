@@ -1,5 +1,5 @@
-// Status zamówienia (K2 + K3). Stan zawsze z API, nigdy z samego adresu powrotu.
-// K3: zmiany na żywo przez WebSocket (/api/live), gdy florysta przesuwa zamówienie; odpytywanie zostaje jako zapas.
+// Order status (K2 + K3). State always comes from the API, never from the return URL alone.
+// K3: live changes via WebSocket (/api/live) when the florist moves the order; polling stays as a fallback.
 import { confirmationEmail } from "../../../src/domain/email";
 import { MINE_PARAM, parseMine } from "../../../src/domain/mine";
 import { CUSTOMER_LABEL, FLOW, TOKEN_RE } from "../../../src/domain/status";
@@ -19,17 +19,17 @@ const HEAD: Record<string, string> = {
   on_the_way: "Bukiet jest w drodze.",
   delivered: "Dostarczone. Dziękujemy!",
 };
-// Twoje zamówienia z tej przeglądarki (najnowsze pierwsze): link do panelu przekazuje je wszystkie,
-// bo panel działa pod inną domeną i nie widzi pamięci tej strony.
+// Your orders from this browser (newest first): the dashboard link passes all of them,
+// because the dashboard runs on another domain and cannot see this page's storage.
 const MINE_KEY = "dobrana-moje";
 const mine = (() => {
   let saved: unknown[] = [];
   try { saved = JSON.parse(localStorage.getItem(MINE_KEY) ?? "[]") as unknown[]; } catch { /* prywatne okno */ }
   const list = parseMine([token, ...(Array.isArray(saved) ? saved : [])]);
-  try { localStorage.setItem(MINE_KEY, JSON.stringify(list)); } catch { /* bez pamięci: link przekaże choć to zamówienie */ }
+  try { localStorage.setItem(MINE_KEY, JSON.stringify(list)); } catch { /* no storage: the link still passes this order */ }
   return list;
 })();
-// Panel florysty (K3) pod własną domeną na produkcji, lokalnie ścieżka /panel/ tego samego Workera.
+// Florist dashboard (K3) on its own domain in production; locally the /panel/ path of the same Worker.
 const panelUrl = () =>
   (location.hostname === "dobrana-zamowienia.lukaszzychal.dev" ? "https://dobrana-panel.lukaszzychal.dev/" : "/panel/") + `?${MINE_PARAM}=${mine.join(",")}`;
 const statusUrl = () => `${location.origin}/zamowienie/?t=${token}`;
@@ -59,7 +59,7 @@ function render(o: Order, fresh = "") {
     (idx >= 0 ? mailPreview(o) : "");
 }
 
-/** Podgląd e-maila z potwierdzeniem: w demo nic nie wysyłamy, pokazujemy, co dostałby klient. */
+/** Confirmation e-mail preview: the demo sends nothing, it shows what the customer would receive. */
 function mailPreview(o: Order): string {
   const m = confirmationEmail({ number: o.number, items: o.items, when: slotLabel(o.slot), recipient: o.recipient, total: zl(o.totalGr), statusUrl: statusUrl() });
   return `<details class="mail"><summary>Tak wyglądałby e-mail do klienta <span class="muted">(demo: nic nie wysyłamy)</span></summary>
@@ -80,11 +80,11 @@ async function load(attempt = 0): Promise<void> {
   const fresh = prev && prev !== o.status && label ? `zamówienie przeszło do etapu „${label}”.` : "";
   render(o, fresh);
   if (fresh && say) say.textContent = `Zamówienie: ${label}.`;
-  // Webhook Stripe może dojść kilka sekund po powrocie: odpytujemy przez ok. 30 s (zapas, gdy WebSocket niedostępny).
+  // The Stripe webhook may arrive a few seconds after the return: poll for about 30 s (fallback when WebSocket is unavailable).
   if (o.status === "pending_payment" && back === "ok" && attempt < 15) setTimeout(() => void load(attempt + 1), 2000);
 }
 
-// Na żywo: przy każdej zmianie od florysty lub opłaceniu pobieramy aktualny stan z API.
+// Live: on every change from the florist or on payment, fetch the current state from the API.
 let retry = 0;
 function connect() {
   if (!TOKEN_RE.test(token) || !("WebSocket" in window)) return;

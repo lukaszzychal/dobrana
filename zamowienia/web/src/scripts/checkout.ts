@@ -1,4 +1,4 @@
-// Ekran zamówienia K2 (makieta R2-2): dostawa → odbiorca i bilecik → dane i płatność. Ceny i dostępność liczy API.
+// K2 order screen (mockup R2-2): delivery → recipient and card note → buyer details and payment. The API computes prices and availability.
 import { dayLabel, esc, slotLabel, zl } from "./format";
 
 type Bouquet = { id: string; name: string; price: number };
@@ -20,7 +20,7 @@ async function api<T>(path: string, init?: RequestInit): Promise<{ status: numbe
   return { status: r.status, body: (await r.json().catch(() => ({}))) as T };
 }
 
-// ---------- kroki i ruch (zanikanie; wyłączone przy „ogranicz ruch” w CSS)
+// ---------- steps and motion (fade; disabled under reduced motion in CSS)
 document.body.classList.add("m-zanikanie");
 const steps = ["k1", "k2", "k3"];
 let current = 0;
@@ -39,7 +39,7 @@ document.querySelectorAll<HTMLElement>("[data-go]").forEach((b) => b.addEventLis
 $("back1").setAttribute("href", `/`);
 $("changeZip").addEventListener("click", (e) => { e.preventDefault(); go("k1"); $("zip").focus(); });
 
-// ---------- podsumowanie (wyświetlanie; kwotę wiążącą liczy serwer)
+// ---------- summary (display only; the binding amount comes from the server)
 function totals() {
   const items = bouquet.price * 100 * state.qty;
   const delivery = state.zone?.priceGr ?? 0;
@@ -61,13 +61,13 @@ function render() {
   document.querySelector("[data-sum]")!.innerHTML = summaryHtml();
   const to = val("recipientName");
   document.querySelector("[data-to]")!.textContent = `Dla: ${to || "imię odbiorcy (krok 2)"}`;
-  (document.querySelector("[data-msghint]") as HTMLElement).hidden = current === 1; // w kroku 2 pole bileciku jest obok
+  (document.querySelector("[data-msghint]") as HTMLElement).hidden = current === 1; // in step 2 the card note field is right there
   document.querySelector("[data-msg]")!.textContent = `„${val("note")}”`;
   const addr = [val("street"), val("flat")].filter(Boolean).join("/");
   document.querySelector("[data-when]")!.textContent = state.slot ? `Dostawa ${slotLabel(state.slot)}${addr ? " · " + addr + ", Warszawa" : ""}` : "Wybierz dzień i godzinę dostawy.";
   $<HTMLInputElement>("zipro").value = state.zip ? `${state.zip} Warszawa` : "";
   $<HTMLButtonElement>("next1").disabled = !(state.zone && state.slot);
-  // Dlaczego „Dalej” jest nieaktywne: jedno zdanie zamiast wyszarzonego przycisku bez wyjaśnienia.
+  // Why "Next" is disabled: one sentence instead of a greyed-out button with no explanation.
   const raw = val("zip");
   $("why1").textContent = state.zone && state.slot ? ""
     : !raw ? "Wpisz kod pocztowy odbiorcy, żeby przejść dalej."
@@ -83,7 +83,7 @@ $("sum").addEventListener("click", (e) => {
 });
 ["recipientName", "note", "street", "flat"].forEach((id) => $(id).addEventListener("input", render));
 
-// ---------- krok 1: strefa, dni, okna
+// ---------- step 1: zone, days, slots
 let zipTimer = 0;
 $("zip").addEventListener("input", () => {
   clearTimeout(zipTimer);
@@ -146,7 +146,7 @@ function pickSlot(id: string) {
 }
 $("next1").addEventListener("click", () => go("k2"));
 
-// ---------- błędy pól (te same klucze co walidacja na serwerze)
+// ---------- field errors (same keys as server-side validation)
 const FIELD_STEP: Record<string, string> = { zip: "k1", slot: "k1", items: "k1", recipientName: "k2", recipientPhone: "k2", street: "k2", flat: "k2", notes: "k2", note: "k2", buyerName: "k3", buyerEmail: "k3", buyerPhone: "k3", consent: "k3" };
 function clearErrors() {
   document.querySelectorAll(".field.bad").forEach((f) => f.classList.remove("bad"));
@@ -172,7 +172,7 @@ $("next2").addEventListener("click", () => {
   if (Object.keys(errs).length) showErrors(errs); else go("k3");
 });
 
-// ---------- płatność: zamówienie na serwerze, potem przekierowanie na stronę Stripe
+// ---------- payment: create the order on the server, then redirect to Stripe
 $("pay").addEventListener("click", async () => {
   clearErrors();
   const pay = $<HTMLButtonElement>("pay");
@@ -195,7 +195,7 @@ $("pay").addEventListener("click", async () => {
   }
 });
 
-// Treść bileciku z kreatora K1 (?bilecik=), przycięta jak walidacja na serwerze.
+// Card note from the K1 builder (?bilecik=), trimmed like the server-side validation.
 const fromK1 = params.get("bilecik")?.trim();
 if (fromK1) $<HTMLTextAreaElement>("note").value = fromK1.slice(0, 200);
 

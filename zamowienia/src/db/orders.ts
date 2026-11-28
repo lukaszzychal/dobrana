@@ -1,5 +1,5 @@
-// Zapytania o zamówienia (D1) w jednym miejscu: trasy nie piszą SQL. Zapisy, które muszą iść razem, idą w jednej
-// transakcji (`batch`), a warunki w SQL (`WHERE status = …`) chronią przed wyścigami i powtórzeniami.
+// All order queries (D1) in one place: routes do not write SQL. Writes that must happen together share one
+// transaction (`batch`), and SQL conditions (`WHERE status = …`) protect against races and replays.
 import type { Direction, FlowStatus } from "../domain/status";
 
 export type PublicOrder = { id: string; number: string; status: string; slot_id: string; total_gr: number; recipient_name: string };
@@ -26,7 +26,7 @@ export const orders = {
     const rows = await db.prepare("SELECT slot_id, used FROM slot_bookings WHERE slot_id LIKE ?1").bind(`${prefix}%`).all<{ slot_id: string; used: number }>();
     return Object.fromEntries(rows.results.map((r) => [r.slot_id, r.used]));
   },
-  /** Atomowa rezerwacja: licznik rośnie tylko poniżej limitu (jedno polecenie SQL). */
+  /** Atomic reservation: the counter only grows below the limit (a single SQL statement). */
   async reserveSlot(db: D1Database, slot: string, capacity: number): Promise<boolean> {
     const res = await db.prepare("INSERT INTO slot_bookings (slot_id, used) VALUES (?1, 1) ON CONFLICT(slot_id) DO UPDATE SET used = used + 1 WHERE used < ?2").bind(slot, capacity).run();
     return res.meta.changes === 1;
@@ -57,8 +57,8 @@ export const orders = {
   statusOf: (db: D1Database, orderId: string) => db.prepare("SELECT status FROM orders WHERE id = ?1").bind(orderId).first<string>("status"),
   tokenAndNumber: (db: D1Database, orderId: string) => db.prepare("SELECT token, number FROM orders WHERE id = ?1").bind(orderId).first<{ token: string; number: string }>(),
 
-  // --- Zmiany statusu (status i historia w jednej transakcji) ---
-  /** Przejście o krok; false, gdy ktoś zmienił status w międzyczasie (warunek na status „from”). */
+  // --- Status changes (status and history in one transaction) ---
+  /** One-step transition; false when someone changed the status meanwhile (condition on the "from" status). */
   async move(db: D1Database, id: string, from: FlowStatus, to: FlowStatus, dir: Direction, at: string): Promise<boolean> {
     const [upd] = await db.batch([
       db.prepare("UPDATE orders SET status = ?1 WHERE id = ?2 AND status = ?3").bind(to, id, from),
@@ -66,7 +66,7 @@ export const orders = {
     ]);
     return upd?.meta.changes === 1;
   },
-  /** Opłacenie (webhook Stripe); true tylko przy faktycznej zmianie, więc powtórzone zdarzenie nic nie robi. */
+  /** Marks as paid (Stripe webhook); true only on an actual change, so a replayed event does nothing. */
   async markPaid(db: D1Database, id: string, at: string): Promise<boolean> {
     const [upd] = await db.batch([
       db.prepare("UPDATE orders SET status = 'paid', paid_at = ?1 WHERE id = ?2 AND status = 'pending_payment'").bind(at, id),
@@ -74,7 +74,7 @@ export const orders = {
     ]);
     return upd?.meta.changes === 1;
   },
-  /** Anulowanie nieopłaconego i zwrot miejsca w oknie; bezpieczne przy powtórzeniu. */
+  /** Cancels an unpaid order and returns its slot; safe to repeat. */
   async cancelPending(db: D1Database, id: string): Promise<boolean> {
     const row = await db.prepare("UPDATE orders SET status = 'cancelled' WHERE id = ?1 AND status = 'pending_payment' RETURNING slot_id").bind(id).first<{ slot_id: string }>();
     if (!row) return false;
@@ -82,7 +82,7 @@ export const orders = {
     return true;
   },
 
-  // --- Webhook: każde zdarzenie najwyżej raz ---
+  // --- Webhook: each event at most once ---
   seenEvent: async (db: D1Database, eventId: string) => (await db.prepare("SELECT 1 AS ok FROM webhook_events WHERE id = ?1").bind(eventId).first("ok")) !== null,
   recordEvent: (db: D1Database, eventId: string, type: string, at: string) =>
     db.prepare("INSERT INTO webhook_events (id, type, received_at) VALUES (?1, ?2, ?3) ON CONFLICT(id) DO NOTHING").bind(eventId, type, at).run(),

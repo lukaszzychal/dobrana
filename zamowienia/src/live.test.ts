@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { Board, type LiveMsg } from "./live";
 
-// Atrapa stanu Durable Object: połączenia z tagami (jak acceptWebSocket z hibernacją).
+// Fake Durable Object state: tagged connections (like acceptWebSocket with hibernation).
 const fakeCtx = (sockets: { tags: string[]; sent: string[]; broken?: boolean }[]) => ({
   getWebSockets: (tag: string) => sockets.filter((s) => s.tags.includes(tag)).map((s) => ({ send: (d: string) => { if (s.broken) throw new Error("closed"); s.sent.push(d); } })),
 }) as unknown as DurableObjectState;
 
-describe("Board: rozsyłanie tylko do kart z tym samym tokenem", () => {
-  it("panel i strona statusu tego zamówienia dostają zmianę, inne zamówienia nie", async () => {
+describe("Board: broadcasts only to tabs with the same token", () => {
+  it("the dashboard and status page of this order get the change, other orders do not", async () => {
     const mine = { tags: ["t:abc", "r:panel"], sent: [] as string[] };
     const mineStatus = { tags: ["t:abc", "r:status"], sent: [] as string[] };
     const other = { tags: ["t:xyz", "r:panel"], sent: [] as string[] };

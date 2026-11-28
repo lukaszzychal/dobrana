@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import worker, { isPanelHost } from "./worker";
 
-// Udawany serwer plików statycznych: zwraca ścieżkę, o którą poproszono.
+// Fake static file server: returns the requested path.
 const env = { ASSETS: { fetch: async (r: Request) => new Response(new URL(r.url).pathname) } } as never;
 const ctx = { waitUntil() {}, passThroughOnException() {} } as never;
 const get = async (url: string) => (await worker.fetch(new Request(url), env, ctx)).text();
 
-describe("Worker: dwie domeny (K2 zamówienia, K3 panel)", () => {
-  it("na domenie panelu strona główna to panel, na domenie zamówień lista bukietów", async () => {
+describe("Worker: two domains (K2 ordering, K3 dashboard)", () => {
+  it("on the dashboard domain the home page is the dashboard, on the ordering domain the bouquet list", async () => {
     expect(isPanelHost("dobrana-panel.lukaszzychal.dev")).toBe(true);
     expect(isPanelHost("dobrana-zamowienia.lukaszzychal.dev")).toBe(false);
     expect(await get("https://dobrana-panel.lukaszzychal.dev/")).toBe("/panel/");

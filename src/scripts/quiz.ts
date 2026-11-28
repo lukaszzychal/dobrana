@@ -18,8 +18,8 @@ if (section) {
   const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   let answers: Answers = {};
-  let prefilled = false; // okazja wybrana z listy „Bukiety na każdą okazję”
-  let picked: string | null = null; // bukiet wybrany bezpośrednio z kolekcji
+  let prefilled = false; // occasion picked from the "Bukiety na każdą okazję" list
+  let picked: string | null = null; // bouquet picked directly from the collection
   let noteIndex = 0;
 
   const current = (): Bouquet => (picked ? bouquets.find((b) => b.id === picked)! : best(bouquets, answers));
@@ -101,7 +101,7 @@ if (section) {
       `<button class="btn ghost" type="button" id="again">Zacznij od nowa</button></div>` +
       `<p class="small" id="status" role="status"></p><p class="small">To demo: numer jest przykładowy i nic nie zostanie wysłane.</p></div>`;
 
-    // Wynik zaczyna się od nazwy bukietu: przewiń do niego (na telefonie karta jest wyższa niż ekran).
+    // The result starts with the bouquet name: scroll to it (on phones the card is taller than the screen).
     $("rtitle").scrollIntoView({ block: "start" });
     const note = $<HTMLTextAreaElement>("note");
     const msg = $<HTMLTextAreaElement>("msg");
@@ -109,7 +109,7 @@ if (section) {
     const update = () => {
       msg.value = buildOrderMessage({ bouquet: b, who: answers.who as Who | undefined, occasion: answers.occasion as Occasion | undefined, note: note.value });
       $<HTMLAnchorElement>("wa").href = whatsappLink(whatsapp, msg.value);
-      // Zamówienie w K2: bukiet i treść bileciku przechodzą w adresie (bilecik do 200 znaków, jak w K2).
+      // Ordering in K2: bouquet and card note travel in the URL (card note up to 200 chars, as in K2).
       $<HTMLAnchorElement>("order").href = `${orders}/zamowienie/nowe/?bukiet=${encodeURIComponent(b.id)}&bilecik=${encodeURIComponent(note.value.slice(0, 200))}`;
     };
     note.addEventListener("input", update);

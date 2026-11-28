@@ -2,8 +2,8 @@
 
 REQUIRED := README.md CLAUDE.md STATUS.md BRIEF.md DESIGN.md STYLE.md CHECKLIST.md .editorconfig .gitignore .env.example docs/adr/0000-template.md docs/references docs/audit
 
-# Zależności: front K2 czyta katalog bukietów i konfigurację TypeScript z K1 (../), więc instalujemy oba.
-# Bez kontenerów: aplikacja działa na Cloudflare Workers (lokalnie `npm run dev` = wrangler dev z D1 i Durable Object).
+# Dependencies: the K2 front reads the bouquet catalogue and TypeScript config from K1 (../), so install both.
+# No containers: the app runs on Cloudflare Workers (locally `npm run dev` = wrangler dev with D1 and the Durable Object).
 deps:
 	cd .. && npm ci
 	npm ci
@@ -21,8 +21,8 @@ audit:
 	@[ -f composer.json ] && composer audit || true
 	@command -v trivy >/dev/null && trivy fs --quiet --severity HIGH,CRITICAL . || echo "skip: trivy not installed"
 
-# Szybkość i scoring (patrz Portfolio360 docs/PERF-TESTING.md). Wymaga Chrome i Node.
-# Użycie: make perf URL=http://localhost:4321   (mierz build produkcyjny, nie dev server)
+# Speed and scoring (see Portfolio360 docs/PERF-TESTING.md). Needs Chrome and Node.
+# Usage: make perf URL=http://localhost:4321   (measure the production build, not the dev server)
 URL ?= http://localhost:4321
 perf:
 	@mkdir -p docs/audit

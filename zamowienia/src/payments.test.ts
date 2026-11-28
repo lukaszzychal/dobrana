@@ -8,13 +8,13 @@ const input = {
 
 describe("checkoutParams", () => {
   const p = checkoutParams(input, "https://dobrana-zamowienia.lukaszzychal.dev");
-  it("płatność ma opis z nazwą aplikacji i numerem zamówienia (kolumna Description w Stripe)", () => {
+  it("payment has a description with the app name and order number (Stripe Description column)", () => {
     expect(p.payment_intent_data?.description).toBe("Dobrana (demo) · zamówienie DB-1124-802790");
   });
-  it("metadane sesji i płatności mają identyfikator aplikacji oraz zamówienia", () => {
+  it("session and payment metadata carry the app and order ids", () => {
     for (const m of [p.metadata, p.payment_intent_data?.metadata]) expect(m).toEqual({ app: APP_ID, order_id: "ord-1", number: "DB-1124-802790" });
   });
-  it("kwoty w PLN, dostawa jako osobna pozycja, powrót na stronę statusu z tokenem", () => {
+  it("amounts in PLN, delivery as a separate line, return to the status page with the token", () => {
     expect(p.line_items).toHaveLength(2);
     expect(p.line_items?.every((l) => l.price_data?.currency === "pln")).toBe(true);
     expect(p.success_url).toBe("https://dobrana-zamowienia.lukaszzychal.dev/zamowienie/?t=tok123&platnosc=ok");

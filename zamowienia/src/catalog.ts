@@ -1,4 +1,4 @@
-// Katalog bukietów wspólny z K1 (te same dane, te same ceny). Ceny w K1 są w złotych.
+// Bouquet catalogue shared with K1 (same data, same prices). K1 prices are in złoty.
 import data from "../../src/data/bouquets.json";
 
 export type Bouquet = { id: string; name: string; priceGr: number };

@@ -1,4 +1,4 @@
-// Formatowanie dat i kwot po polsku (czas dostawy jest już w czasie Warszawy).
+// Polish date and amount formatting (delivery times are already in Warsaw time).
 const WD = ["niedz.", "pon.", "wt.", "śr.", "czw.", "pt.", "sob."];
 const dateOf = (d: string) => new Date(`${d}T12:00:00Z`);
 export const dayShort = (d: string) => `${WD[dateOf(d).getUTCDay()]} ${d.slice(8, 10)}.${d.slice(5, 7)}`;

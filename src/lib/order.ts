@@ -22,7 +22,7 @@ export interface OrderInput {
   note: string;
 }
 
-/** Wiadomość do zamówienia (ADR 0003): czysta funkcja, jedna informacja na linię. */
+/** Order message (ADR 0003): a pure function, one piece of information per line. */
 export function buildOrderMessage({ bouquet, who, occasion, note }: OrderInput): string {
   const lines = [`Dzień dobry, chciałbym zamówić bukiet „${bouquet.name}” (od ${bouquet.price} zł).`];
   if (who) lines.push(`Kwiaty są dla ${WHO_LABEL[who]}.`);

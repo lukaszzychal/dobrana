@@ -1,10 +1,10 @@
 ---
-// Panel florysty (K3): makieta R2-3, dwa widoki (Kolejka / Tablica), dolny pasek i arkusz „Twoje zamówienie”, ruch „Połączenie”.
-// Dane z /api/panel/board, zmiany na żywo przez /api/live (WebSocket). Tryb pokazowy: przesuwasz tylko swoje zamówienia (kilka z jednej przeglądarki).
+// Florist dashboard (K3): mockup R2-3, two views (Queue / Board), bottom bar and "Your order" sheet, "Połączenie" motion.
+// Data from /api/panel/board, live changes via /api/live (WebSocket). Showcase mode: you only move your own orders (several per browser).
 import Base from "../../layouts/Base.astro";
 import "../../styles/panel.css";
 
-// Na domenie panelu „/” to sam panel, więc zamawianie linkujemy pełnym adresem K2 (site z astro.config).
+// On the dashboard domain "/" is the dashboard itself, so ordering links use the full K2 URL (site from astro.config).
 const orderUrl = new URL("/", Astro.site).href;
 ---
 <Base title="Panel florysty · Dobrana (demo)" panel>

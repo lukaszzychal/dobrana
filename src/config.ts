@@ -1,7 +1,7 @@
-// Dane fikcyjnej kwiaciarni (demo). Żadnych prawdziwych firm, adresów, opinii ani numerów.
+// Fictional flower shop data (demo). No real companies, addresses, reviews or numbers.
 export const allowIndexing = process.env.ALLOW_INDEXING === "true";
 export const hubUrl = "https://dobrana.lukaszzychal.dev/";
-// K2: zamówienie z dostawą i płatnością testową (osobna aplikacja). Lokalnie: ORDERS_URL=http://127.0.0.1:8787
+// K2: ordering with delivery and test payment (separate app). Locally: ORDERS_URL=http://127.0.0.1:8787
 export const ordersUrl = process.env.ORDERS_URL ?? "https://dobrana-zamowienia.lukaszzychal.dev";
 export const orderLink = (bouquetId: string) => `${ordersUrl}/zamowienie/nowe/?bukiet=${encodeURIComponent(bouquetId)}`;
 export const siteUrl = process.env.SITE_URL ?? "https://dobrana.example.dev";
@@ -9,7 +9,7 @@ export const siteUrl = process.env.SITE_URL ?? "https://dobrana.example.dev";
 export const shop = {
   name: "Dobrana",
   city: "Warszawa",
-  // Przykładowy numer i adres: nic nie zostanie wysłane (demo). Format `wa.me` wymaga samych cyfr.
+  // Sample number and address: nothing is sent (demo). The `wa.me` format needs digits only.
   whatsapp: "48000000000",
   email: "kontakt@dobrana.example",
 } as const;
@@ -22,7 +22,7 @@ export const paths = {
 export const headline = "Nie musisz znać się na kwiatach. Wystarczy, że kogoś lubisz.";
 
 export function shopJsonLd() {
-  // Emitowane tylko przy ALLOW_INDEXING=true; dane przykładowe.
+  // Emitted only with ALLOW_INDEXING=true; sample data.
   return {
     "@context": "https://schema.org",
     "@type": "Florist",

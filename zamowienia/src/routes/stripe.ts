@@ -1,4 +1,4 @@
-// Poddomena „Płatności” (adapter Stripe): webhook z weryfikacją podpisu na surowej treści, każde zdarzenie najwyżej raz.
+// "Payments" subdomain (Stripe adapter): webhook with signature check on the raw body, each event at most once.
 import { orders } from "../db/orders";
 import type { App, Deps } from "../env";
 import { APP_ID } from "../payments";
@@ -20,7 +20,7 @@ export function registerStripe(app: App, deps: Deps) {
     if (await orders.seenEvent(db, event.id)) return c.json({ received: true, duplicate: true });
 
     const s = event.type.startsWith("checkout.session.") ? (event.data.object as Session) : null;
-    // Ten sam sandbox Stripe obsługuje kilka demo: zdarzenia innych aplikacji tylko odnotowujemy.
+    // The same Stripe sandbox serves several demos: events of other apps are only recorded.
     const ours = s && (!s.metadata?.app || s.metadata.app === APP_ID);
     const orderId = ours ? (s.client_reference_id ?? s.metadata?.order_id) : undefined;
     if (s && orderId) {
@@ -35,7 +35,7 @@ export function registerStripe(app: App, deps: Deps) {
       } else if (event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed") {
         await orders.cancelPending(db, orderId);
       }
-      // checkout.session.completed z payment_status „unpaid” (płatność z opóźnieniem): czekamy na async_payment_*.
+      // checkout.session.completed with payment_status "unpaid" (delayed payment): wait for async_payment_*.
     }
     await orders.recordEvent(db, event.id, event.type, deps.now().toISOString());
     return c.json({ received: true });

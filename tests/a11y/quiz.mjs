@@ -1,5 +1,5 @@
-// Test dostępności kreatora bukietu stan po stanie: axe na każdym kroku i wyniku, fokus po zmianie kroku, nawigacja klawiaturą, reflow 320 px.
-// Użycie: node tests/a11y/quiz.mjs [adres, domyślnie http://localhost:4321/]   (wymaga playwright-core i @axe-core/playwright, np. z ~/.claude/skills/wcag-audit/scripts)
+// Accessibility test of the bouquet builder state by state: axe on every step and the result, focus after a step change, keyboard navigation, 320 px reflow.
+// Usage: node tests/a11y/quiz.mjs [url, default http://localhost:4321/]   (needs playwright-core and @axe-core/playwright, e.g. from ~/.claude/skills/wcag-audit/scripts)
 import { chromium } from "playwright-core";
 import AxeBuilder from "@axe-core/playwright";
 const URL = process.argv[2] || "http://localhost:4321/";
@@ -23,7 +23,7 @@ for (const [dev, opts] of Object.entries({ desktop: { viewport: { width: 1440, h
   while (await p.$("#next")) {
     step++;
     const first = p.locator("#qbody input[type=radio]").first();
-    await first.focus(); await p.keyboard.press("Space"); await wait(150); // wybór klawiaturą
+    await first.focus(); await p.keyboard.press("Space"); await wait(150); // keyboard selection
     if (await p.locator("#next").isDisabled()) fails.push(`${dev} krok ${step}: Dalej nadal wyłączone po wyborze`);
     await check(`krok ${step} po wyborze`);
     await p.locator("#next").focus(); await p.keyboard.press("Enter"); await wait(400);

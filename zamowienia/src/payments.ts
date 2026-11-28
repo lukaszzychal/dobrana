@@ -1,4 +1,4 @@
-// Płatności K2: Stripe Checkout (strona hostowana przez Stripe) w trybie testowym. Plan: docs/STRIPE-PLAN.md, ADR 0002.
+// K2 payments: Stripe Checkout (Stripe-hosted page) in test mode. Plan: docs/STRIPE-PLAN.md, ADR 0002.
 import Stripe from "stripe";
 
 export type StripeEnv = { STRIPE_SECRET_KEY: string; STRIPE_WEBHOOK_SECRET: string; PUBLIC_URL: string };
@@ -10,7 +10,7 @@ export type CheckoutInput = {
   email: string;
   lines: { name: string; priceGr: number; qty: number }[];
   delivery: { label: string; priceGr: number };
-  expiresAt: number; // sekundy Unix; Stripe wymaga od 30 min do 24 h od teraz
+  expiresAt: number; // Unix seconds; Stripe requires 30 min to 24 h from now
 };
 
 export interface Payments {
@@ -18,7 +18,7 @@ export interface Payments {
   verifyEvent(payload: string, signature: string): Promise<Stripe.Event>;
 }
 
-/** Nazwa aplikacji w metadanych płatności: rozróżnia płatności różnych demo w jednym sandboxie Stripe. */
+/** App name in payment metadata: tells apart payments of different demos sharing one Stripe sandbox. */
 export const APP_ID = "dobrana-zamowienia";
 
 /** Parametry sesji Checkout (czysta funkcja, testowana bez sieci). */
@@ -31,12 +31,12 @@ export function checkoutParams(i: CheckoutInput, publicUrl: string): Stripe.Chec
     customer_email: i.email,
     client_reference_id: i.orderId,
     metadata: meta,
-    // Opis widoczny w panelu Stripe (kolumna Description) i przy BLIK-u w aplikacji banku.
+    // Description shown in the Stripe dashboard (Description column) and in the banking app for BLIK.
     payment_intent_data: { description: `Dobrana (demo) · zamówienie ${i.number}`, metadata: meta },
     expires_at: i.expiresAt,
-    // Wygląd strony płatności tylko dla tej aplikacji (ustawienia konta Stripe bez zmian).
+    // Checkout branding for this app only (Stripe account settings unchanged).
     branding_settings: { display_name: "Dobrana (demo)", background_color: "#f4efe6", button_color: "#a82f1c", border_style: "rectangular", font_family: "lora" },
-    // Bez payment_method_types: Stripe sam dobiera metody (karta, BLIK, Przelewy24, Link) z ustawień konta.
+    // No payment_method_types: Stripe picks methods (card, BLIK, Przelewy24, Link) from the account settings.
     line_items: [
       ...i.lines.map((l) => ({ quantity: l.qty, price_data: { currency: "pln", unit_amount: l.priceGr, product_data: { name: l.name } } })),
       { quantity: 1, price_data: { currency: "pln", unit_amount: i.delivery.priceGr, product_data: { name: i.delivery.label } } },
@@ -47,7 +47,7 @@ export function checkoutParams(i: CheckoutInput, publicUrl: string): Stripe.Chec
 }
 
 export function stripePayments(env: StripeEnv): Payments {
-  // Wersja dla Workerów: zapytania przez fetch, podpisy przez Web Crypto.
+  // Workers flavour: requests via fetch, signatures via Web Crypto.
   const stripe = new Stripe(env.STRIPE_SECRET_KEY, { httpClient: Stripe.createFetchHttpClient() });
   const crypto = Stripe.createSubtleCryptoProvider();
   return {

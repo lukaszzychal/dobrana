@@ -1,4 +1,4 @@
-/* Wspólne tokeny makiet K2 = tokeny K1 (projects/kwiaciarnia/src/styles/global.css). Makiety, nie produkcja. */
+/* Shared K2 tokens = K1 tokens (projects/kwiaciarnia/src/styles/global.css). */
 @font-face{font-family:"Newsreader";font-weight:400 500;font-display:swap;src:url("/fonts/newsreader-latin.woff2") format("woff2");unicode-range:U+0020-007E,U+00A0,U+00B7,U+00D3,U+00F3,U+2013-2014,U+2018-201E,U+2022,U+2026,U+2192}
 @font-face{font-family:"Newsreader";font-weight:400 500;font-display:swap;src:url("/fonts/newsreader-ext.woff2") format("woff2");unicode-range:U+0104-0107,U+0118-0119,U+0141-0144,U+015A-015B,U+0179-017C}
 @font-face{font-family:"Newsreader";font-style:italic;font-weight:400 500;font-display:swap;src:url("/fonts/newsreader-italic-latin.woff2") format("woff2");unicode-range:U+0020-007E,U+00A0,U+00B7,U+00D3,U+00F3,U+2013-2014,U+2018-201E}
@@ -83,17 +83,17 @@ footer.foot a{color:inherit}
 .cat img{width:96px;height:120px;object-fit:cover;border-radius:2px}.cat h2{font-size:24px;line-height:28px}
 @media (min-width:768px){.cat{grid-template-columns:1fr 1fr}}
 
-/* elementy siatki nie mogą rozpychać strony (pasek dni przewija się w poziomie wewnątrz karty) */
+/* grid items must not widen the page (the day strip scrolls horizontally inside the card) */
 .cols>*{min-width:0}
 .field label.check{display:flex;margin:0;font:400 15px/22px var(--sans)}
-/* miejsce zarezerwowane na dni i godziny z API (brak przesunięcia układu po doczytaniu) */
+/* space reserved for days and slots from the API (no layout shift after loading) */
 .day.ph{display:block;background:var(--paper);border-color:transparent}
 #slots{min-height:192px}
 @media (min-width:1024px){#slots{min-height:136px}}
 .card>*{min-width:0}
 .ticket .tk-title{font:400 22px/28px var(--serif);margin-bottom:10px}
 .ticket .tk-hint{margin:-8px 0 12px}
-/* Ściąga dla testującego demo */
+/* Demo tester cheat sheet */
 .demo-help{border:1px solid var(--rule);background:var(--card);border-radius:2px;margin:0 0 18px;font-size:15px;line-height:22px}
 .demo-help summary{cursor:pointer;padding:12px 14px;min-height:44px;box-sizing:border-box;font-weight:500;list-style-position:inside}
 .demo-help summary:focus-visible{outline:2px solid var(--poppy);outline-offset:2px}
@@ -105,14 +105,14 @@ footer.foot a{color:inherit}
 .hint code{font-size:13px;background:var(--paper);padding:1px 4px;border-radius:2px;white-space:nowrap}
 [hidden]{display:none!important}
 
-/* K3: status na żywo */
+/* K3: live status */
 .status-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .live-dot{display:inline-flex;align-items:center;gap:8px;font:500 13px/16px var(--sans);color:var(--green)}.live-dot i{width:9px;height:9px;border-radius:50%;background:#2f7a4f;box-shadow:0 0 0 3px rgba(47,122,79,.18)}
 .live-dot[data-state=off]{color:var(--mid)}.live-dot[data-state=off] i{background:var(--poppy);box-shadow:none}
 .status .fresh{background:#eef4ef;border-left:3px solid var(--green);padding:10px 12px;font-size:15px;margin-top:12px}
 .status .panel-link a{color:inherit;text-underline-offset:3px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-/* Podgląd e-maila z potwierdzeniem (demo: nic nie wysyłamy) */
+/* Confirmation e-mail preview (demo: nothing is sent) */
 .mail{margin-top:16px;border-top:1px solid var(--rule);padding-top:12px}
 .mail summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font:500 16px/22px var(--sans);color:var(--green)}
 .mail-box{margin-top:8px;background:#fffaf0;border:1px solid var(--rule);border-radius:2px;padding:16px 18px;font-size:16px;line-height:24px}

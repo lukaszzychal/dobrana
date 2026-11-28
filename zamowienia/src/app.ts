@@ -1,5 +1,5 @@
-// API Dobrany (Hono na Cloudflare Workers + D1), złożone z poddomen:
-// zamawianie (K2), płatności (Stripe), realizacja / panel florysty (K3) i powiadomienia na żywo (K3).
+// Dobrana API (Hono on Cloudflare Workers + D1), composed of subdomains:
+// ordering (K2), payments (Stripe), fulfilment / florist dashboard (K3) and live notifications (K3).
 import { Hono } from "hono";
 import type { Env, Deps } from "./env";
 import { stripePayments } from "./payments";

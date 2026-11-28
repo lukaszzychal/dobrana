@@ -1,4 +1,4 @@
-/* Fonty przycięte do używanych znaków (scripts/subset-fonts.sh; źródła: Fontsource, licencja OFL 1.1). */
+/* Fonts subset to the glyphs in use (scripts/subset-fonts.sh; sources: Fontsource, OFL 1.1 licence). */
 @font-face{font-family:"Newsreader";font-style:normal;font-weight:400 500;font-display:swap;src:url("../assets/fonts/newsreader-latin.woff2") format("woff2");unicode-range:U+0020-007E,U+00A0,U+00B7,U+00D3,U+00F3,U+00D7,U+2013,U+2014,U+2018-201E,U+2026}
 @font-face{font-family:"Newsreader";font-style:normal;font-weight:400 500;font-display:swap;src:url("../assets/fonts/newsreader-ext.woff2") format("woff2");unicode-range:U+0104-0107,U+0118-0119,U+0141-0144,U+015A-015B,U+0179-017C}
 @font-face{font-family:"Newsreader";font-style:italic;font-weight:400 500;font-display:swap;src:url("../assets/fonts/newsreader-italic-latin.woff2") format("woff2");unicode-range:U+0020-007E,U+00A0,U+00B7,U+00D3,U+00F3,U+00D7,U+2013,U+2014,U+2018-201E,U+2026}
@@ -32,7 +32,7 @@ a{color:inherit}
 .link{display:inline-flex;align-items:center;min-height:48px;font:500 15px/20px var(--sans);text-decoration:underline;text-underline-offset:6px;text-decoration-color:rgba(31,58,46,.4)}
 .sec{padding-block:72px}
 @media (min-width:1024px){.sec{padding-block:112px}}
-/* Zróżnicowany rytm sekcji (slop-audit P2): gęstsze zasady i pitch, przestronniejszy kreator i zakończenie. */
+/* Varied section rhythm (slop-audit P2): denser rules and pitch, roomier builder and closing. */
 .pitch{padding-block:56px}
 .pr{padding-block:56px 64px}
 .quiz{padding-block:88px}
@@ -140,7 +140,7 @@ legend{font:400 clamp(28px,3.4vw,40px)/1.15 var(--serif);letter-spacing:-.02em;p
 @media (min-width:1024px){.qgrid{grid-template-columns:7fr 5fr;gap:56px;align-items:center}}
 
 
-/* kreator: kroki, wynik, wiadomość */
+/* builder: steps, result, message */
 .chip{display:none;align-items:center;gap:8px;margin:0 0 16px;padding:6px 6px 6px 12px;background:var(--paper);border-radius:2px;font-size:14px}
 .chip.on{display:inline-flex}
 .chip button{min-height:32px;min-width:32px;border:0;background:transparent;cursor:pointer;font-size:18px;line-height:1;color:var(--mid)}
@@ -263,7 +263,7 @@ footer a:hover{color:var(--ink)}
 .qa summary::after{content:"+";flex:none;color:var(--poppy);font:400 26px/1 var(--sans)}
 .qa details[open] summary::after{content:"\2212"}
 .qa p{padding:0 0 20px;color:var(--mid);max-width:60ch}
-/* podgląd kreatora na telefonie: zwarty pasek nad kartą pytań, widoczny podczas odpowiadania */
+/* builder preview on phones: a compact bar above the question card, visible while answering */
 @media (max-width:1023px){
   .qgrid .prev{display:grid;grid-template-columns:88px 1fr;gap:2px 16px;align-items:center;padding:14px}
   .prev .label{grid-column:1/-1;margin:0 0 4px}
@@ -276,7 +276,7 @@ footer a:hover{color:var(--ink)}
 
 .hero .facts{margin-top:18px;font:500 13px/18px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mid)}
 
-/* małe telefony: przycisk w pierwszym ekranie, pytanie widoczne po wejściu w kreator */
+/* small phones: button on the first screen, question visible after entering the builder */
 @media (max-width:639px){
   .hero{padding-block:24px 48px}
   .hero h1{margin:12px 0 16px}
@@ -291,26 +291,26 @@ footer a:hover{color:var(--ink)}
   .qgrid .prev{grid-template-columns:72px 1fr;padding:12px}
 }
 
-/* telefon: podgląd pojawia się dopiero po pierwszej odpowiedzi (wcześniej to tylko przykład) */
+/* phone: the preview appears only after the first answer (before that it is just an example) */
 @media (max-width:1023px){.prev:not([data-asked]){display:none}}
 
-/* telefon: „Wstecz / Dalej” przyklejone do dołu karty, w zasięgu kciuka także na małym ekranie */
+/* phone: Back / Next stuck to the card bottom, within thumb reach even on a small screen */
 @media (max-width:1023px){
   .qnav{position:sticky;bottom:0;z-index:5;margin-inline:-20px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--card,var(--ivory));box-shadow:0 -1px 0 var(--rule)}
 }
 
 .res h3{scroll-margin-top:112px}
 
-/* telefon: krótkie opcje w dwóch kolumnach, żeby wszystkie były widoczne nad przyklejonym paskiem */
+/* phone: short options in two columns so all stay visible above the sticky bar */
 @media (max-width:639px){
   .opts.short{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
   .opts.short .opt span{gap:8px;padding:10px 12px;font-size:16px;line-height:22px;overflow-wrap:anywhere}
   .opts.short .opt span::after{width:16px;height:16px}
 }
 
-/* przyciski i opcje kreatora: dotknięcie nie zaznacza tekstu (Chrome na Androidzie pokazywał pasek Copy/Share) */
+/* builder buttons and options: a tap does not select text (Chrome on Android showed the Copy/Share bar) */
 .btn,.opt span,.qnav button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 
-/* karta bukietu: wybór w kreatorze albo od razu zamówienie z dostawą (K2) */
+/* bouquet card: pick in the builder or order with delivery right away (K2) */
 .picks{display:flex;flex-wrap:wrap;gap:4px 20px}
 .pick.order{color:var(--poppy)}

@@ -8,7 +8,7 @@ const OCC = ["urodziny", "rocznica", "randka", "podziekowanie", "bez"] as const;
 const MOOD = ["romantyczny", "delikatny", "naturalny", "elegancki", "radosny"] as const;
 const BUD = ["low", "mid", "high"] as const;
 
-/** Wszystkie kombinacje odpowiedzi, także częściowe (undefined = brak odpowiedzi). */
+/** Every answer combination, partial ones included (undefined = no answer). */
 function* allAnswers(): Generator<Answers> {
   for (const who of [undefined, ...WHO])
     for (const occasion of [undefined, ...OCC])
@@ -16,7 +16,7 @@ function* allAnswers(): Generator<Answers> {
         for (const budget of [undefined, ...BUD]) yield { who, occasion, mood, budget };
 }
 
-describe("budgetOf: granice przedziałów", () => {
+describe("budgetOf: range bounds", () => {
   it.each([
     [0, "low"],
     [180, "low"],
@@ -30,20 +30,20 @@ describe("budgetOf: granice przedziałów", () => {
 
 describe("score: wagi", () => {
   const b = bouquets.find((x) => x.id === "koralowy-wieczor")!; // 279 zł => high
-  it("brak odpowiedzi = 0 punktów", () => {
+  it("no answer = 0 points", () => {
     expect(score(b, {})).toBe(0);
   });
-  it("pojedyncze dopasowania dają wagi", () => {
+  it("single matches give their weights", () => {
     expect(score(b, { who: "partner" })).toBe(WEIGHTS.who);
     expect(score(b, { occasion: "rocznica" })).toBe(WEIGHTS.occasion);
     expect(score(b, { mood: "elegancki" })).toBe(WEIGHTS.mood);
   });
-  it("budżet: ten sam przedział, sąsiedni, odległy", () => {
+  it("budget: same range, adjacent, distant", () => {
     expect(score(b, { budget: "high" })).toBe(WEIGHTS.budgetSame);
     expect(score(b, { budget: "mid" })).toBe(WEIGHTS.budgetAdjacent);
     expect(score(b, { budget: "low" })).toBe(0);
   });
-  it("suma wag przy pełnym dopasowaniu", () => {
+  it("sum of weights on a full match", () => {
     expect(score(b, { who: "partner", occasion: "rocznica", mood: "elegancki", budget: "high" })).toBe(
       WEIGHTS.who + WEIGHTS.occasion + WEIGHTS.mood + WEIGHTS.budgetSame,
     );
@@ -61,7 +61,7 @@ describe("matchedTags", () => {
 });
 
 describe("rank / best", () => {
-  it("bez odpowiedzi zwraca wszystkie bukiety, pierwszy z danych", () => {
+  it("without answers returns every bouquet, the first from the data", () => {
     const r = rank(bouquets, {});
     expect(r).toHaveLength(bouquets.length);
     expect(r[0].bouquet.id).toBe(bouquets[0].id);
@@ -72,31 +72,31 @@ describe("rank / best", () => {
     expect(rank(bouquets, a).map((x) => x.bouquet.id)).toEqual(rank(bouquets, a).map((x) => x.bouquet.id));
   });
 
-  it("sortuje malejąco po punktach", () => {
+  it("sorts by points descending", () => {
     const r = rank(bouquets, { who: "mama", occasion: "urodziny", mood: "radosny", budget: "low" });
     for (let i = 1; i < r.length; i++) expect(r[i - 1].score).toBeGreaterThanOrEqual(r[i].score);
   });
 
-  it("remis przy budżecie rozstrzyga bliższa cena", () => {
-    // Samo „low”: wszystkie bukiety <= 180 zł mają tyle samo punktów; wygrywa najbliższy środkowi przedziału
+  it("a budget tie is broken by the closer price", () => {
+    // Only "low": every bouquet <= 180 zł scores the same; the one closest to the range midpoint wins
     const top = best(bouquets, { budget: "low" });
     expect(budgetOf(top.price)).toBe("low");
   });
 
-  it("nigdy nie zwraca pustego wyniku (każda kombinacja, także częściowa)", () => {
+  it("never returns an empty result (every combination, partial ones included)", () => {
     for (const a of allAnswers()) {
       expect(best(bouquets, a)).toBeDefined();
     }
   });
 
-  it("każdy bukiet jest osiągalny jako najlepszy dla jakiejś kombinacji odpowiedzi", () => {
+  it("every bouquet can be the best match for some answer combination", () => {
     const reached = new Set<string>();
     for (const a of allAnswers()) reached.add(best(bouquets, a).id);
     const unreachable = bouquets.map((b) => b.id).filter((id) => !reached.has(id));
     expect(unreachable).toEqual([]);
   });
 
-  it("pełna kombinacja pasującego bukietu wybiera ten bukiet", () => {
+  it("the full combination of a bouquet's tags picks that bouquet", () => {
     for (const b of bouquets) {
       const a: Answers = { who: b.who[0], occasion: b.occasions[0], mood: b.moods[0], budget: budgetOf(b.price) };
       expect(score(b, a)).toBe(WEIGHTS.who + WEIGHTS.occasion + WEIGHTS.mood + WEIGHTS.budgetSame);
@@ -104,8 +104,8 @@ describe("rank / best", () => {
   });
 });
 
-describe("dane bukietów", () => {
-  it("mają unikalne id i niepuste tagi", () => {
+describe("bouquet data", () => {
+  it("has unique ids and non-empty tags", () => {
     const ids = bouquets.map((b) => b.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const b of bouquets) {
@@ -116,7 +116,7 @@ describe("dane bukietów", () => {
       expect(b.alt.length).toBeGreaterThan(5);
     }
   });
-  it("tagi należą do znanych wartości", () => {
+  it("tags belong to known values", () => {
     for (const b of bouquets) {
       for (const w of b.who) expect(WHO).toContain(w);
       for (const o of b.occasions) expect(OCC).toContain(o);

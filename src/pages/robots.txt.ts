@@ -1,8 +1,8 @@
 import type { APIRoute } from "astro";
 import { allowIndexing, siteUrl } from "../config";
 
-// Decyzja o crawlerach AI jest świadoma (Portfolio360 docs/SEO-GEO.md). Przy ALLOW_INDEXING=true:
-// wyszukiwanie i cytowanie dozwolone; trening: do decyzji autora.
+// The AI crawler policy is a deliberate choice (Portfolio360 docs/SEO-GEO.md). With ALLOW_INDEXING=true:
+// search and citation allowed; training: the author's decision.
 export const GET: APIRoute = () => {
   const body = allowIndexing
     ? ["User-agent: *", "Allow: /", "", `Sitemap: ${new URL("/sitemap-index.xml", siteUrl)}`, ""].join("\n")

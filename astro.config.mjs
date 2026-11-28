@@ -2,8 +2,8 @@
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 
-// SEO/GEO/AI-SEO są PRZYGOTOWANE i włączane flagą (Portfolio360 docs/SEO-GEO.md).
-// Domyślnie indeksowanie jest WYŁĄCZONE (demo z fikcyjnymi danymi).
+// SEO/GEO/AI-SEO are PREPARED and switched on by a flag (Portfolio360 docs/SEO-GEO.md).
+// Indexing is OFF by default (demo with fictional data).
 const allowIndexing = process.env.ALLOW_INDEXING === "true";
 const site = process.env.SITE_URL ?? "https://dobrana.example.dev";
 

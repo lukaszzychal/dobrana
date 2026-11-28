@@ -5,7 +5,7 @@ import { NOTES, noteFor } from "./notes";
 const bouquet = { name: "Mała Wiosna", price: 249 };
 
 describe("buildOrderMessage", () => {
-  it("zawiera nazwę, cenę, osobę, okazję i bilecik", () => {
+  it("includes name, price, person, occasion and card note", () => {
     const m = buildOrderMessage({ bouquet, who: "mama", occasion: "urodziny", note: "Wszystkiego dobrego." });
     expect(m).toContain("„Mała Wiosna”");
     expect(m).toContain("od 249 zł");
@@ -13,12 +13,12 @@ describe("buildOrderMessage", () => {
     expect(m).toContain("urodziny");
     expect(m).toContain("Bilecik: „Wszystkiego dobrego.”");
   });
-  it("pomija brakujące odpowiedzi", () => {
+  it("skips missing answers", () => {
     const m = buildOrderMessage({ bouquet, note: "x" });
     expect(m).not.toContain("Okazja:");
     expect(m).not.toContain("Kwiaty są dla");
   });
-  it("kończy prośbą o termin i koszt dostawy w osobnej linii", () => {
+  it("ends with a request for date and delivery cost on a separate line", () => {
     const lines = buildOrderMessage({ bouquet, note: "x" }).split("\n");
     expect(lines.at(-1)).toMatch(/termin/);
   });
@@ -35,7 +35,7 @@ describe("linki", () => {
   it("whatsapp usuwa znaki niecyfrowe z numeru", () => {
     expect(whatsappLink("+48 000-000-000", "a")).toContain("wa.me/48000000000");
   });
-  it("mailto koduje temat i treść", () => {
+  it("mailto encodes subject and body", () => {
     const url = mailtoLink("a@example.test", "Zamówienie: Mała Wiosna", text);
     expect(url.startsWith("mailto:a@example.test?subject=")).toBe(true);
     expect(decodeURIComponent(url.split("&body=")[1])).toBe(text);
@@ -43,10 +43,10 @@ describe("linki", () => {
 });
 
 describe("podpowiedzi na bilecik", () => {
-  it("każda okazja ma co najmniej 3 propozycje", () => {
+  it("every occasion has at least 3 suggestions", () => {
     for (const k of Object.keys(NOTES)) expect(NOTES[k as keyof typeof NOTES].length).toBeGreaterThanOrEqual(3);
   });
-  it("noteFor przechodzi cyklicznie i nie zwraca pustego tekstu", () => {
+  it("noteFor cycles and never returns empty text", () => {
     const first = noteFor("rocznica", 0);
     expect(first.length).toBeGreaterThan(5);
     expect(noteFor("rocznica", NOTES.rocznica.length)).toBe(first);
