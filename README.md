@@ -65,9 +65,9 @@ npm run dev                                 # Worker + local D1 (copy .dev.vars.
 cd ../hub && npm ci && make test
 ```
 
-## How it was built
+## Development
 
-Built by Łukasz Zychal with Claude Code as a pair, following a gated process (brief → design variants → ADR → slices → audits → release). The author made the product and architecture decisions at each gate; the ADRs and history record the trade-offs. Author-facing documentation is in Polish; code, comments and commits are in English.
+Designed and built by Łukasz Zychal. AI tools (Claude Code) were used as a coding assistant for boilerplate, tests and reviews; the architecture, domain rules and trade-offs are my decisions and are recorded in the ADRs. Project notes are in Polish; code, comments and commits are in English.
 
 ## Licence
 
