@@ -1,9 +1,10 @@
 // All studio and bouquet SQL in one place. Every tenant-owned query takes studioId and filters by it,
 // so one studio can never read or change another studio's rows (covered by isolation tests).
 import type { BouquetInput } from "../domain/bouquet";
+import type { Step } from "../domain/onboarding";
 import type { Plan } from "../domain/plans";
 
-export type StudioRow = { id: string; public_id: string; name: string; plan: Plan; weights: string; expires_at: string };
+export type StudioRow = { id: string; public_id: string; name: string; plan: Plan; weights: string; onboarding: string; expires_at: string };
 export type BouquetRow = {
   id: string; name: string; price: number; description: string; image: string;
   who: string; occasions: string; moods: string; hidden: number; position: number;
@@ -24,9 +25,14 @@ export const studios = {
   },
   /** Active studio for a key hash; expired studios do not authenticate. */
   byKeyHash: (db: D1Database, keyHash: string, now: string) =>
-    db.prepare("SELECT id, public_id, name, plan, weights, expires_at FROM studios WHERE key_hash = ?1 AND expires_at > ?2").bind(keyHash, now).first<StudioRow>(),
+    db.prepare("SELECT id, public_id, name, plan, weights, onboarding, expires_at FROM studios WHERE key_hash = ?1 AND expires_at > ?2").bind(keyHash, now).first<StudioRow>(),
   byId: (db: D1Database, id: string) =>
-    db.prepare("SELECT id, public_id, name, plan, weights, expires_at FROM studios WHERE id = ?1").bind(id).first<StudioRow>(),
+    db.prepare("SELECT id, public_id, name, plan, weights, onboarding, expires_at FROM studios WHERE id = ?1").bind(id).first<StudioRow>(),
+  setWeights: (db: D1Database, id: string, weights: string) =>
+    db.prepare("UPDATE studios SET weights = ?2, onboarding = json_set(onboarding, '$.weights', json('true')) WHERE id = ?1").bind(id, weights).run(),
+  /** Marks a launch-checklist step as done (idempotent). */
+  markStep: (db: D1Database, id: string, step: Step) =>
+    db.prepare("UPDATE studios SET onboarding = json_set(onboarding, ?2, json('true')) WHERE id = ?1").bind(id, `$.${step}`).run(),
   /** Deletes expired demo studios with their bouquets; returns how many studios were removed. */
   async deleteExpired(db: D1Database, now: string): Promise<number> {
     const [, del] = await db.batch([

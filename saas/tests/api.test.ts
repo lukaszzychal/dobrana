@@ -23,8 +23,10 @@ beforeAll(async () => {
   // Rate limits from wrangler.jsonc are disabled here; the limiter itself is a Cloudflare binding.
   const { STUDIO_CREATE_LIMIT: _c, WRITE_LIMIT: _w, ...bindings } = p.env;
   env = bindings; dispose = p.dispose;
-  const sql = readFileSync("migrations/0001_init.sql", "utf8").split("\n").filter((l) => !l.trim().startsWith("--")).join("\n");
+  for (const f of ["migrations/0001_init.sql", "migrations/0002_onboarding.sql"]) {
+  const sql = readFileSync(f, "utf8").split("\n").filter((l) => !l.trim().startsWith("--")).join("\n");
   await env.DB.batch(sql.split(";").map((q) => q.trim()).filter(Boolean).map((q) => env.DB.prepare(q)));
+  }
 });
 afterAll(async () => { await dispose(); });
 
@@ -96,5 +98,30 @@ describe("expiry and cleanup", () => {
     const orphans = await env.DB.prepare("SELECT COUNT(*) AS n FROM bouquets WHERE studio_id NOT IN (SELECT id FROM studios)").first<number>("n");
     expect(orphans).toBe(0);
     clock = new Date("2026-11-28T10:00:00Z");
+  });
+});
+
+describe("weights and launch checklist", () => {
+  it("weights are saved per studio, validated, and mark the step; the checklist launches after all four steps", async () => {
+    const { key } = await create();
+    let s = (await (await call("/studio", {}, key)).json()) as { weights: Record<string, number>; onboarding: Record<string, boolean>; launched: boolean };
+    expect(s.weights).toEqual({ who: 2, occasion: 3, mood: 2, budget: 3 });
+    expect(s.launched).toBe(false);
+    expect((await call("/studio/weights", { method: "PUT", body: JSON.stringify({ who: 9, occasion: 1, mood: 1, budget: 1 }) }, key)).status).toBe(422);
+    expect((await call("/studio/weights", { method: "PUT", body: JSON.stringify({ who: 1, occasion: 5, mood: 4, budget: 0 }) }, key)).status).toBe(200);
+    const [first] = (await studio(key)).bouquets;
+    await call(`/studio/bouquets/${first!.id}`, { method: "PUT", body: JSON.stringify(bouquet) }, key);
+    expect((await call("/studio/onboarding", { method: "POST", body: JSON.stringify({ step: "nope" }) }, key)).status).toBe(400);
+    for (const step of ["widget", "plan"]) await call("/studio/onboarding", { method: "POST", body: JSON.stringify({ step }) }, key);
+    s = (await (await call("/studio", {}, key)).json()) as typeof s;
+    expect(s.weights).toEqual({ who: 1, occasion: 5, mood: 4, budget: 0 });
+    expect(s.onboarding).toEqual({ bouquets: true, weights: true, widget: true, plan: true });
+    expect(s.launched).toBe(true);
+  });
+  it("one studio's weights do not affect another", async () => {
+    const a = await create(); const b = await create();
+    await call("/studio/weights", { method: "PUT", body: JSON.stringify({ who: 5, occasion: 0, mood: 0, budget: 0 }) }, a.key);
+    const sb = (await (await call("/studio", {}, b.key)).json()) as { weights: Record<string, number> };
+    expect(sb.weights).toEqual({ who: 2, occasion: 3, mood: 2, budget: 3 });
   });
 });

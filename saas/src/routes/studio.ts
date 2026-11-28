@@ -4,7 +4,9 @@ import { WEIGHTS } from "../../../src/lib/matcher";
 import { bouquets, studios } from "../db/studios";
 import { hashKey, KEY_RE } from "../domain/access";
 import { validateBouquet, type BouquetInput } from "../domain/bouquet";
+import { isStep, launched, parseOnboarding } from "../domain/onboarding";
 import { canAddBouquet, expiresAt, PLAN_LIMITS } from "../domain/plans";
+import { fromEngine, toEngine, validateWeights } from "../domain/weights";
 import { NOT_FOUND, overLimit, TOO_MANY, type App, type Ctx, type Deps } from "../env";
 
 const UNAUTHORIZED = { error: "Brak dostępu do pracowni. Otwórz zapisany link albo załóż nową pracownię demo." } as const;
@@ -37,7 +39,12 @@ export function registerStudio(app: App, deps: Deps) {
     const db = c.env.DB;
     const s = await studios.byId(db, c.get("studioId"));
     if (!s) return c.json(NOT_FOUND, 404);
-    return c.json({ name: s.name, plan: s.plan, publicId: s.public_id, expiresAt: s.expires_at, weights: JSON.parse(s.weights), limits: PLAN_LIMITS[s.plan], bouquets: await bouquets.list(db, s.id) });
+    const onboarding = parseOnboarding(s.onboarding);
+    return c.json({
+      name: s.name, plan: s.plan, publicId: s.public_id, expiresAt: s.expires_at,
+      weights: fromEngine(JSON.parse(s.weights)), onboarding, launched: launched(onboarding),
+      limits: PLAN_LIMITS[s.plan], bouquets: await bouquets.list(db, s.id),
+    });
   });
 
   app.post("/studio/bouquets", async (c) => {
@@ -51,6 +58,7 @@ export function registerStudio(app: App, deps: Deps) {
     }
     const id = deps.id();
     await bouquets.insert(db, studioId, id, v.value, deps.now().toISOString());
+    await studios.markStep(db, studioId, "bouquets");
     return c.json({ id }, 201);
   });
 
@@ -59,6 +67,7 @@ export function registerStudio(app: App, deps: Deps) {
     const v = validateBouquet(await c.req.json().catch(() => null));
     if (!v.ok) return c.json({ errors: v.errors }, 422);
     const ok = await bouquets.update(c.env.DB, c.get("studioId"), c.req.param("id"), v.value, deps.now().toISOString());
+    if (ok) await studios.markStep(c.env.DB, c.get("studioId"), "bouquets");
     return ok ? c.json({ ok: true }) : c.json(NOT_FOUND, 404);
   });
 
@@ -68,6 +77,23 @@ export function registerStudio(app: App, deps: Deps) {
     if (typeof body?.hidden !== "boolean") return c.json({ error: "Nieprawidłowe żądanie." }, 400);
     const ok = await bouquets.setHidden(c.env.DB, c.get("studioId"), c.req.param("id"), body.hidden, deps.now().toISOString());
     return ok ? c.json({ ok: true }) : c.json(NOT_FOUND, 404);
+  });
+
+  app.put("/studio/weights", async (c) => {
+    const limited = await writeGuard(c); if (limited) return limited;
+    const w = validateWeights(await c.req.json().catch(() => null));
+    if (!w) return c.json({ error: "Wagi: liczby całkowite od 0 do 5, co najmniej jedna większa od zera." }, 422);
+    await studios.setWeights(c.env.DB, c.get("studioId"), JSON.stringify(toEngine(w)));
+    return c.json({ weights: w });
+  });
+
+  // Steps without their own write (widget code copied, plan kept free) are marked explicitly.
+  app.post("/studio/onboarding", async (c) => {
+    const limited = await writeGuard(c); if (limited) return limited;
+    const step = ((await c.req.json().catch(() => null)) as { step?: unknown } | null)?.step;
+    if (!isStep(step)) return c.json({ error: "Nieznany krok." }, 400);
+    await studios.markStep(c.env.DB, c.get("studioId"), step);
+    return c.json({ ok: true });
   });
 
   app.delete("/studio/bouquets/:id", async (c) => {

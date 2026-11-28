@@ -43,3 +43,30 @@ describe("bouquet validation", () => {
     expect(validateBouquet(null).ok).toBe(false);
   });
 });
+
+import { WEIGHTS } from "../../../src/lib/matcher";
+import { launched, parseOnboarding } from "./onboarding";
+import { fromEngine, toEngine, validateWeights } from "./weights";
+
+describe("studio weights", () => {
+  it("map to the engine and back; K1 defaults keep budgetAdjacent = 1", () => {
+    const ui = fromEngine(WEIGHTS);
+    expect(ui).toEqual({ who: 2, occasion: 3, mood: 2, budget: 3 });
+    expect(toEngine(ui)).toEqual(WEIGHTS);
+  });
+  it("accept integers 0–5 and reject out-of-range, fractions and all-zero", () => {
+    expect(validateWeights({ who: 0, occasion: 5, mood: 1, budget: 2 })).toEqual({ who: 0, occasion: 5, mood: 1, budget: 2 });
+    expect(validateWeights({ who: 6, occasion: 1, mood: 1, budget: 1 })).toBeNull();
+    expect(validateWeights({ who: 1.5, occasion: 1, mood: 1, budget: 1 })).toBeNull();
+    expect(validateWeights({ who: 0, occasion: 0, mood: 0, budget: 0 })).toBeNull();
+    expect(validateWeights(null)).toBeNull();
+  });
+});
+
+describe("onboarding", () => {
+  it("parses partial or broken JSON and is launched only when all four steps are done", () => {
+    expect(parseOnboarding("{\"bouquets\":true}")).toEqual({ bouquets: true, weights: false, widget: false, plan: false });
+    expect(parseOnboarding("not json").bouquets).toBe(false);
+    expect(launched(parseOnboarding("{\"bouquets\":true,\"weights\":true,\"widget\":true,\"plan\":true}"))).toBe(true);
+  });
+});
