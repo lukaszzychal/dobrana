@@ -1,10 +1,11 @@
 // K4 Dobrana Studio Worker (ADR saas 0001). Locally: wrangler dev / tests with a local D1 file under .wrangler/.
-// The remote D1 database, the Worker and the dobrana-studio domain are created only with the author's approval;
-// until then database_id is a local placeholder.
+// Cloudflare resources created with the author's approval (2026-11-28, "wdróż"): D1 (weur), Worker, domain. Secrets: wrangler secret put.
 {
   "name": "dobrana-studio",
   "main": "src/worker.ts",
   "compatibility_date": "2026-11-01",
+  "routes": [{ "pattern": "dobrana-studio.lukaszzychal.dev", "custom_domain": true }],
+  "vars": { "PUBLIC_URL": "https://dobrana-studio.lukaszzychal.dev", "STRIPE_PRO_LOOKUP": "dobrana_studio_pro_monthly" },
   "observability": { "enabled": true },
   "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
   // Daily cleanup of expired demo studios (7 days).
@@ -15,6 +16,6 @@
     { "name": "EVENT_LIMIT", "namespace_id": "2003", "simple": { "limit": 30, "period": 60 } }
   ],
   "d1_databases": [
-    { "binding": "DB", "database_name": "dobrana-studio", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "dobrana-studio", "database_id": "cb193b05-9598-447f-98a0-d672dead9c1c", "migrations_dir": "migrations" }
   ]
 }
