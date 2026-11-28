@@ -1,13 +1,14 @@
 // Shared HTTP-layer types. Ports (clock, ids) are injected so routes are testable without network or Cloudflare.
 import type { Context, Hono } from "hono";
+import type { Billing, BillingEnv } from "./billing";
 
-export type Env = {
+export type Env = BillingEnv & {
   DB: D1Database;
   /** Workers Rate Limiting bindings; missing binding = no limit (tests, wrangler dev without config). */
   STUDIO_CREATE_LIMIT?: RateLimit;
   WRITE_LIMIT?: RateLimit;
 };
-export type Deps = { now: () => Date; id: () => string; key: () => string; publicId: () => string };
+export type Deps = { now: () => Date; id: () => string; key: () => string; publicId: () => string; billing: (env: Env) => Billing };
 export type Vars = { studioId: string; plan: "free" | "pro" };
 export type App = Hono<{ Bindings: Env; Variables: Vars }>;
 export type Ctx = Context<{ Bindings: Env; Variables: Vars }>;

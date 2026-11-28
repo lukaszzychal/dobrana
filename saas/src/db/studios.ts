@@ -4,7 +4,7 @@ import type { BouquetInput } from "../domain/bouquet";
 import type { Step } from "../domain/onboarding";
 import type { Plan } from "../domain/plans";
 
-export type StudioRow = { id: string; public_id: string; name: string; plan: Plan; weights: string; onboarding: string; expires_at: string };
+export type StudioRow = { id: string; public_id: string; name: string; plan: Plan; weights: string; onboarding: string; expires_at: string; stripe_customer_id: string | null; subscription_status: string | null; trial_ends_at: string | null };
 export type BouquetRow = {
   id: string; name: string; price: number; description: string; image: string;
   who: string; occasions: string; moods: string; hidden: number; position: number;
@@ -25,17 +25,23 @@ export const studios = {
   },
   /** Active studio for a key hash; expired studios do not authenticate. */
   byKeyHash: (db: D1Database, keyHash: string, now: string) =>
-    db.prepare("SELECT id, public_id, name, plan, weights, onboarding, expires_at FROM studios WHERE key_hash = ?1 AND expires_at > ?2").bind(keyHash, now).first<StudioRow>(),
+    db.prepare("SELECT id, public_id, name, plan, weights, onboarding, expires_at, stripe_customer_id, subscription_status, trial_ends_at FROM studios WHERE key_hash = ?1 AND expires_at > ?2").bind(keyHash, now).first<StudioRow>(),
   /** Active studio by its public widget id (expired studios are not served). */
   byPublicId: (db: D1Database, publicId: string, now: string) =>
-    db.prepare("SELECT id, public_id, name, plan, weights, onboarding, expires_at FROM studios WHERE public_id = ?1 AND expires_at > ?2").bind(publicId, now).first<StudioRow>(),
+    db.prepare("SELECT id, public_id, name, plan, weights, onboarding, expires_at, stripe_customer_id, subscription_status, trial_ends_at FROM studios WHERE public_id = ?1 AND expires_at > ?2").bind(publicId, now).first<StudioRow>(),
   byId: (db: D1Database, id: string) =>
-    db.prepare("SELECT id, public_id, name, plan, weights, onboarding, expires_at FROM studios WHERE id = ?1").bind(id).first<StudioRow>(),
+    db.prepare("SELECT id, public_id, name, plan, weights, onboarding, expires_at, stripe_customer_id, subscription_status, trial_ends_at FROM studios WHERE id = ?1").bind(id).first<StudioRow>(),
   setWeights: (db: D1Database, id: string, weights: string) =>
     db.prepare("UPDATE studios SET weights = ?2, onboarding = json_set(onboarding, '$.weights', json('true')) WHERE id = ?1").bind(id, weights).run(),
   /** Marks a launch-checklist step as done (idempotent). */
   markStep: (db: D1Database, id: string, step: Step) =>
     db.prepare("UPDATE studios SET onboarding = json_set(onboarding, ?2, json('true')) WHERE id = ?1").bind(id, `$.${step}`).run(),
+  /** Applies a Stripe subscription state; plan follows the status. Returns false for unknown studios. */
+  async applySubscription(db: D1Database, studioId: string, sub: { customerId: string; subscriptionId: string; status: string; plan: Plan; trialEndsAt: string | null }): Promise<boolean> {
+    const r = await db.prepare("UPDATE studios SET stripe_customer_id = ?2, stripe_subscription_id = ?3, subscription_status = ?4, plan = ?5, trial_ends_at = ?6, onboarding = json_set(onboarding, '$.plan', json('true')) WHERE id = ?1")
+      .bind(studioId, sub.customerId, sub.subscriptionId, sub.status, sub.plan, sub.trialEndsAt).run();
+    return r.meta.changes === 1;
+  },
   /** Deletes expired demo studios with their bouquets; returns how many studios were removed. */
   async deleteExpired(db: D1Database, now: string): Promise<number> {
     const [, del] = await db.batch([
@@ -68,4 +74,10 @@ export const bouquets = {
     const r = await db.prepare("DELETE FROM bouquets WHERE id = ?1 AND studio_id = ?2").bind(id, studioId).run();
     return r.meta.changes === 1;
   },
+};
+
+export const webhookEvents = {
+  seen: async (db: D1Database, id: string) => (await db.prepare("SELECT 1 AS ok FROM webhook_events WHERE id = ?1").bind(id).first("ok")) !== null,
+  record: (db: D1Database, id: string, type: string, at: string) =>
+    db.prepare("INSERT OR IGNORE INTO webhook_events (id, type, received_at) VALUES (?1, ?2, ?3)").bind(id, type, at).run(),
 };

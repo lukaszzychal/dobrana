@@ -8,7 +8,7 @@ import { toEngine, WEIGHT_MAX, type StudioWeights } from "../../../src/domain/we
 import { api, readKey, studioLink } from "./api";
 
 type Bouquet = { id: string; name: string; price: number; description: string; image: string; who: string[]; occasions: string[]; moods: string[]; hidden: boolean };
-type Studio = { name: string; plan: "free" | "pro"; publicId: string; expiresAt: string; weights: StudioWeights; onboarding: Onboarding; launched: boolean; limits: { bouquets: number }; bouquets: Bouquet[] };
+type Studio = { name: string; plan: "free" | "pro"; publicId: string; expiresAt: string; weights: StudioWeights; onboarding: Onboarding; launched: boolean; limits: { bouquets: number }; bouquets: Bouquet[]; subscription: { status: string | null; trialEndsAt: string | null; portal: boolean } };
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c);
@@ -16,7 +16,7 @@ const STEP_TEXT: Record<Step, [string, string, string]> = {
   bouquets: ["Bukiety", "8 bukietów z przykładu. Popraw ceny, opisy i zdjęcia albo dodaj własne.", "Przejrzyj bukiety"],
   weights: ["Dopasowanie", "Ustaw, co liczy się bardziej: dla kogo, okazja, nastrój czy budżet.", "Ustaw wagi"],
   widget: ["Widżet", "Skopiuj jedną linijkę kodu na swoją stronę.", "Pokaż kod"],
-  plan: ["Plan", "Plan darmowy: do 8 bukietów. Pro (49 zł/mies., 14 dni gratis) dojdzie w kolejnym etapie.", "Zostaję przy darmowym"],
+  plan: ["Plan", "Darmowy: do 8 bukietów i znak „Dobrana Studio” w widżecie. Pro: bez limitu i bez znaku, 49 zł/mies., pierwsze 14 dni za darmo (płatność testowa).", "Zostaję przy darmowym"],
 };
 const AXIS_LABEL: Record<keyof StudioWeights, string> = { who: "Dla kogo", occasion: "Okazja", mood: "Nastrój", budget: "Budżet" };
 const TAGS = [["who", "Dla kogo"], ["occasions", "Okazja"], ["moods", "Nastrój"]] as const;
@@ -60,7 +60,10 @@ function render() {
   ($("prog").firstElementChild as HTMLElement).style.width = `${(done / STEPS.length) * 100}%`;
   $("stepList").innerHTML = STEPS.map((st, i) => {
     const [t, d, a] = STEP_TEXT[st];
-    return `<li class="s-step${s.onboarding[st] ? " done" : ""}"><span class="n" aria-hidden="true">${s.onboarding[st] ? "✓" : i + 1}</span><div><h3>${t}${s.onboarding[st] ? '<span class="sr-only"> (gotowe)</span>' : ""}</h3><p class="hint">${d}</p><button class="s-link" type="button" data-step="${st}">${a}</button></div></li>`;
+    const actions = st !== "plan" ? `<button class="s-link" type="button" data-step="${st}">${a}</button>`
+      : s.plan === "pro" ? `<p class="hint"><b>Plan Pro</b>${s.subscription.status === "trialing" && s.subscription.trialEndsAt ? `, okres próbny do ${new Date(s.subscription.trialEndsAt).toLocaleDateString("pl-PL")}` : ""}.</p>${s.subscription.portal ? '<button class="s-link" type="button" data-billing="portal">Zarządzaj subskrypcją</button>' : ""}`
+      : `<div class="s-actions"><button class="btn" type="button" data-billing="checkout">Wypróbuj Pro przez 14 dni</button><button class="s-link" type="button" data-step="plan">${a}</button></div>`;
+    return `<li class="s-step${s.onboarding[st] ? " done" : ""}"><span class="n" aria-hidden="true">${s.onboarding[st] ? "✓" : i + 1}</span><div><h3>${t}${s.onboarding[st] ? '<span class="sr-only"> (gotowe)</span>' : ""}</h3><p class="hint">${d}</p>${actions}</div></li>`;
   }).join("");
   $<HTMLInputElement>("keyLink").value = key ? studioLink(key) : "";
   $("toSteps").textContent = s.launched ? "Kroki uruchomienia ✓" : `${done} z 4 kroków gotowe`;
@@ -166,6 +169,12 @@ async function saveWeights(e: Event) {
   $("wSaved").textContent = r.status === 200 ? "Zapisano wagi. Widżet używa ich od razu." : (r.body.error ?? "Nie udało się zapisać wag.");
   if (r.status === 200) await load();
 }
+async function billing(kind: "checkout" | "portal") {
+  if (!key) return;
+  const r = await api<{ url?: string; error?: string }>(key, `/studio/billing/${kind}`, { method: "POST" });
+  if (r.status === 200 && r.body.url) { location.href = r.body.url; return; }
+  toast(r.body.error ?? "Płatności testowe są chwilowo niedostępne.");
+}
 async function mark(step: Step) { if (key) { await api(key, "/studio/onboarding", { method: "POST", body: JSON.stringify({ step }) }); await load(); } }
 async function copy(text: string, done: string) {
   try { await navigator.clipboard.writeText(text); toast(done); } catch { toast("Zaznacz tekst i skopiuj go ręcznie."); }
@@ -177,6 +186,8 @@ document.addEventListener("click", (e) => {
   if (pick) { selected = pick.dataset.pick ?? ""; renderBouquets(); return; }
   const tb = t.closest<HTMLElement>("[data-tab]");
   if (tb) { tab = tb.dataset.tab as typeof tab; render(); return; }
+  const bill = t.closest<HTMLElement>("[data-billing]");
+  if (bill) { void billing(bill.dataset.billing as "checkout" | "portal"); return; }
   const st = t.closest<HTMLElement>("[data-step]");
   if (st) {
     const step = st.dataset.step as Step;
@@ -202,4 +213,17 @@ document.addEventListener("change", (e) => {
   if (t.dataset.sample) { (sample as Record<string, string>)[t.dataset.sample] = t.value; renderPreview(); }
 });
 
-void load().then(() => { if (studio?.launched) { view = "workshop"; render(); } });
+// Back from Stripe Checkout: the plan changes only when the signed webhook arrives, so poll briefly.
+const planReturn = new URLSearchParams(location.search).get("plan");
+if (planReturn) history.replaceState(null, "", location.pathname);
+async function waitForPro(attempt = 0): Promise<void> {
+  await load();
+  if (studio?.plan === "pro") { toast("Plan Pro jest aktywny. Pierwsze 14 dni za darmo."); return; }
+  if (attempt < 10) window.setTimeout(() => void waitForPro(attempt + 1), 2000);
+  else toast("Czekamy na potwierdzenie płatności testowej. Odśwież stronę za chwilę.");
+}
+if (planReturn === "ok") void waitForPro();
+else void load().then(() => {
+  if (planReturn === "anulowany") toast("Płatność przerwana. Zostajesz przy planie darmowym.");
+  if (studio?.launched) { view = "workshop"; render(); }
+});

@@ -43,6 +43,7 @@ export function registerStudio(app: App, deps: Deps) {
     return c.json({
       name: s.name, plan: s.plan, publicId: s.public_id, expiresAt: s.expires_at,
       weights: fromEngine(JSON.parse(s.weights)), onboarding, launched: launched(onboarding),
+      subscription: { status: s.subscription_status, trialEndsAt: s.trial_ends_at, portal: !!s.stripe_customer_id },
       limits: PLAN_LIMITS[s.plan], bouquets: await bouquets.list(db, s.id),
     });
   });

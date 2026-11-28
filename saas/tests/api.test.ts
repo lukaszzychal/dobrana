@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getPlatformProxy } from "wrangler";
+import { checkoutParams, TRIAL_DAYS, type Billing, type CheckoutInput } from "../src/billing";
 import { createApp } from "../src/app";
 import { studios } from "../src/db/studios";
 import { GALLERY } from "../src/domain/bouquet";
@@ -11,7 +12,14 @@ let env: Env;
 let dispose: () => Promise<void>;
 let clock = new Date("2026-11-28T10:00:00Z");
 let n = 0;
-const app = createApp({ now: () => clock, id: () => `id-${++n}`, key: () => (++n).toString(16).padStart(32, "0"), publicId: () => (++n).toString(16).padStart(12, "0") });
+// Fake Stripe: records checkouts; a webhook is "signed" when the signature header is "valid".
+const checkouts: CheckoutInput[] = [];
+const billing: Billing = {
+  createCheckout: async (i) => { checkouts.push(i); return { url: `https://checkout.stripe.test/${i.studioId}` }; },
+  createPortal: async (customerId) => ({ url: `https://billing.stripe.test/${customerId}` }),
+  verifyEvent: async (payload, signature) => { if (signature !== "valid") throw new Error("bad signature"); return JSON.parse(payload); },
+};
+const app = createApp({ now: () => clock, id: () => `id-${++n}`, key: () => (++n).toString(16).padStart(32, "0"), publicId: () => (++n).toString(16).padStart(12, "0"), billing: () => billing });
 const call = (path: string, init: RequestInit = {}, key?: string) =>
   app.request(`http://x/api${path}`, { ...init, headers: { "content-type": "application/json", ...(key ? { "x-studio-key": key } : {}), ...(init.headers ?? {}) } }, env);
 const create = async () => (await (await call("/studios", { method: "POST" })).json()) as { key: string; publicId: string; expiresAt: string };
@@ -23,7 +31,7 @@ beforeAll(async () => {
   // Rate limits from wrangler.jsonc are disabled here; the limiter itself is a Cloudflare binding.
   const { STUDIO_CREATE_LIMIT: _c, WRITE_LIMIT: _w, ...bindings } = p.env;
   env = bindings; dispose = p.dispose;
-  for (const f of ["migrations/0001_init.sql", "migrations/0002_onboarding.sql"]) {
+  for (const f of ["migrations/0001_init.sql", "migrations/0002_onboarding.sql", "migrations/0003_billing.sql"]) {
   const sql = readFileSync(f, "utf8").split("\n").filter((l) => !l.trim().startsWith("--")).join("\n");
   await env.DB.batch(sql.split(";").map((q) => q.trim()).filter(Boolean).map((q) => env.DB.prepare(q)));
   }
@@ -150,5 +158,57 @@ describe("public widget endpoint", () => {
     clock = new Date("2026-12-06T10:00:00Z");
     expect((await app.request(`http://x/api/w/${publicId}`, {}, env)).status).toBe(404);
     clock = new Date("2026-11-28T10:00:00Z");
+  });
+});
+
+const subEvent = (id: string, type: string, studioId: string, status: string, app = "dobrana-studio") => ({
+  id, type, data: { object: { object: "subscription", id: "sub_1", customer: "cus_1", status, trial_end: 1765000000, metadata: { app, studio_id: studioId } } },
+});
+const hook = (event: unknown, signature = "valid") =>
+  app.request("http://x/api/stripe/webhook", { method: "POST", headers: { "stripe-signature": signature }, body: JSON.stringify(event) }, env);
+
+describe("subscriptions (Stripe test mode, fake adapter)", () => {
+  it("checkout parameters: subscription mode, 14-day trial, app metadata, return to the studio", () => {
+    const p = checkoutParams({ studioId: "s1", publicId: "p1", customerId: null }, "price_1", "https://studio.test");
+    expect(p).toMatchObject({ mode: "subscription", client_reference_id: "s1", metadata: { app: "dobrana-studio", studio_id: "s1" }, line_items: [{ price: "price_1", quantity: 1 }], success_url: "https://studio.test/studio/?plan=ok" });
+    expect(p.subscription_data?.trial_period_days).toBe(TRIAL_DAYS);
+    expect(p).not.toHaveProperty("customer");
+  });
+  it("trialing subscription unlocks Pro (no bouquet limit, no branding); cancellation returns to free and the widget shows at most 8", async () => {
+    const { key, publicId } = await create();
+    const r = await call("/studio/billing/checkout", { method: "POST" }, key);
+    expect(r.status).toBe(200);
+    expect(((await r.json()) as { url: string }).url).toMatch(/^https:\/\/checkout\.stripe\.test\//);
+    const id = checkouts.at(-1)!.studioId;
+    expect((await call("/studio/billing/portal", { method: "POST" }, key)).status).toBe(409);
+
+    expect((await hook(subEvent("evt_a1", "customer.subscription.created", id, "trialing"))).status).toBe(200);
+    let s = (await (await call("/studio", {}, key)).json()) as { plan: string; onboarding: { plan: boolean }; subscription: { status: string; portal: boolean } };
+    expect(s).toMatchObject({ plan: "pro", onboarding: { plan: true }, subscription: { status: "trialing", portal: true } });
+    expect((await call("/studio/bouquets", { method: "POST", body: JSON.stringify(bouquet) }, key)).status).toBe(201);
+    let w = (await (await app.request(`http://x/api/w/${publicId}`, {}, env)).json()) as { branding: boolean; bouquets: unknown[] };
+    expect(w).toMatchObject({ branding: false });
+    expect(w.bouquets).toHaveLength(9);
+    expect((await call("/studio/billing/portal", { method: "POST" }, key)).status).toBe(200);
+    expect((await call("/studio/billing/checkout", { method: "POST" }, key)).status).toBe(409);
+
+    expect((await hook(subEvent("evt_a2", "customer.subscription.deleted", id, "canceled"))).status).toBe(200);
+    s = (await (await call("/studio", {}, key)).json()) as typeof s;
+    expect(s.plan).toBe("free");
+    w = (await (await app.request(`http://x/api/w/${publicId}`, {}, env)).json()) as typeof w;
+    expect(w).toMatchObject({ branding: true });
+    expect(w.bouquets).toHaveLength(8);
+  });
+  it("webhook: bad signature 400, duplicates and other apps' events change nothing", async () => {
+    const { key } = await create();
+    await call("/studio/billing/checkout", { method: "POST" }, key);
+    const id = checkouts.at(-1)!.studioId;
+    expect((await hook(subEvent("evt_b1", "customer.subscription.created", id, "active"), "forged")).status).toBe(400);
+    expect((await hook(subEvent("evt_b2", "customer.subscription.created", id, "active", "lumi-rezerwacje"))).status).toBe(200);
+    expect(((await (await call("/studio", {}, key)).json()) as { plan: string }).plan).toBe("free");
+    await hook(subEvent("evt_b3", "customer.subscription.created", id, "active"));
+    const dup = await hook(subEvent("evt_b3", "customer.subscription.deleted", id, "canceled"));
+    expect(((await dup.json()) as { duplicate?: boolean }).duplicate).toBe(true);
+    expect(((await (await call("/studio", {}, key)).json()) as { plan: string }).plan).toBe("pro");
   });
 });
