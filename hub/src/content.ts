@@ -1,10 +1,11 @@
 // Path K hub "Dobrana: from a business card to SaaS". Fictional company, demo; no real data.
 export type Lang = "pl" | "en";
 export const siteUrl = process.env.SITE_URL ?? "https://dobrana.lukaszzychal.dev";
-export const K1_URL = "https://dobrana-wizytowka.lukaszzychal.dev/";
-export const K2_URL = "https://dobrana-zamowienia.lukaszzychal.dev/";
-export const K3_URL = "https://dobrana-panel.lukaszzychal.dev/";
-export const K4_URL = "https://dobrana-studio.lukaszzychal.dev/";
+import { stageUrl } from "../../shared/stages";
+export const K1_URL = stageUrl("K1");
+export const K2_URL = stageUrl("K2");
+export const K3_URL = stageUrl("K3");
+export const K4_URL = stageUrl("K4");
 export const paths: Record<Lang, string> = { pl: "/", en: "/en/" };
 
 export type Stage = { n: string; title: string; stack: string; text: string; status: "live" | "planned"; href?: string; cta?: string };

@@ -10,6 +10,12 @@ export type BouquetInput = {
   name: string; price: number; description: string; image: string;
   who: string[]; occasions: string[]; moods: string[];
 };
+/** Catalogue id kept only while name and price still match the Dobrana catalogue entry (K2 sells that bouquet). */
+export function catalogIdAfterEdit(current: string | null, input: Pick<BouquetInput, "name" | "price">): string | null {
+  const entry = current ? K1_BOUQUETS.find((b) => b.id === current) : undefined;
+  return entry && entry.name === input.name && entry.price === input.price ? current : null;
+}
+
 export type Result<T> = { ok: true; value: T } | { ok: false; errors: Record<string, string> };
 
 const subset = (v: unknown, allowed: readonly string[]) =>

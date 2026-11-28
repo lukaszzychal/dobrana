@@ -15,7 +15,7 @@ export function registerWidget(app: App, deps: Deps) {
     const s = PUBLIC_ID_RE.test(publicId) ? await studios.byPublicId(c.env.DB, publicId, deps.now().toISOString()) : null;
     if (!s) return c.json(NOT_FOUND, 404, CORS);
     const list = (await bouquets.list(c.env.DB, s.id)).filter((b) => !b.hidden).slice(0, PLAN_LIMITS[s.plan].bouquets)
-      .map(({ name, price, description, image, who, occasions, moods }) => ({ name, price, description, image, who, occasions, moods }));
+      .map(({ name, price, description, image, who, occasions, moods, catalog_id }) => ({ name, price, description, image, who, occasions, moods, catalogId: catalog_id }));
     return c.json({ weights: JSON.parse(s.weights), branding: PLAN_LIMITS[s.plan].branding, bouquets: list }, 200,
       { ...CORS, "Cache-Control": "public, max-age=30" });
   });

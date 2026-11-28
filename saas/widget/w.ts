@@ -5,7 +5,7 @@
 import { rank, type Answers, type Axis, type Bouquet, type Weights } from "../../src/lib/matcher";
 import { STEPS } from "../../src/lib/quiz";
 
-type Config = { weights: Weights; branding: boolean; bouquets: Omit<Bouquet, "id" | "alt">[] };
+type Config = { weights: Weights; branding: boolean; bouquets: (Omit<Bouquet, "id" | "alt"> & { catalogId: string | null })[] };
 
 const CSS = `
 :host{all:initial;display:block;color:#17211c;font:400 16px/1.5 "Hanken Grotesk",system-ui,sans-serif}
@@ -35,6 +35,8 @@ const script = document.currentScript as HTMLScriptElement | null;
 function mount(el: HTMLScriptElement) {
   const studio = el.dataset.studio ?? "";
   const orderUrl = el.dataset.orderUrl ?? "";
+  // Optional: bouquets copied from the Dobrana catalogue can be ordered with delivery (K2); `bukiet` = catalogue id.
+  const catalogOrderUrl = el.dataset.catalogOrderUrl ?? "";
   const origin = new URL(el.src).origin;
   const host = document.createElement("div");
   host.className = "dobrana-widget";
@@ -69,6 +71,7 @@ function mount(el: HTMLScriptElement) {
   let step = 0;
   const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c);
   const list = (): Bouquet[] => (cfg?.bouquets ?? []).map((b) => ({ ...b, id: b.name, alt: "" }) as Bouquet);
+  const catalogOf = (name: string) => cfg?.bouquets.find((x) => x.name === name)?.catalogId ?? null;
   const top = () => rank(list(), answers, cfg!.weights)[0]?.bouquet;
   const brand = () => (cfg?.branding ? `<p class="mark">Kreator: Dobrana Studio</p>` : "");
   const focusHeading = () => box.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
@@ -87,14 +90,15 @@ function mount(el: HTMLScriptElement) {
   function renderResult() {
     const b = top();
     if (!b) { box.innerHTML = `<h2 tabindex="-1">Brak bukietów w tej kwiaciarni</h2>${brand()}`; return; }
-    let href = "";
-    if (orderUrl) {
-      // Put the bouquet in the query even when the order URL has a #fragment or its own query string.
-      const u = new URL(orderUrl, location.href); u.searchParams.set("bukiet", b.name); href = u.toString();
-    }
+    // Put the bouquet in the query even when the order URL has a #fragment or its own query string.
+    const withBouquet = (base: string, value: string) => { const u = new URL(base, location.href); u.searchParams.set("bukiet", value); return u.toString(); };
+    const catalogId = catalogOf(b.name);
+    const delivery = catalogId && catalogOrderUrl ? withBouquet(catalogOrderUrl, catalogId) : "";
+    const href = delivery || (orderUrl ? withBouquet(orderUrl, b.name) : "");
+    const cta = delivery ? "Zamów z dostawą" : "Zapytaj o ten bukiet";
     box.innerHTML = `<p class="label">Twój bukiet</p><div class="res"><img src="${origin}/img/${esc(b.image)}.webp" alt="" width="400" height="500" loading="lazy">
       <div><h2 tabindex="-1">${esc(b.name)}</h2><p class="price">${b.price} zł</p><p>${esc(b.description)}</p>
-      <div class="row">${href ? `<a class="btn" href="${esc(href)}">Zapytaj o ten bukiet</a>` : ""}<button class="link" type="button" data-restart>Zacznij od nowa</button></div></div></div>${brand()}`;
+      <div class="row">${href ? `<a class="btn" href="${esc(href)}">${cta}</a>` : ""}<button class="link" type="button" data-restart>Zacznij od nowa</button></div></div></div>${brand()}`;
     live.textContent = `Polecamy: ${b.name}, ${b.price} zł.`;
     send({ type: "finish", bouquet: b.name });
     host.dispatchEvent(new CustomEvent("dobrana:result", { bubbles: true, composed: true, detail: { name: b.name, price: b.price } }));

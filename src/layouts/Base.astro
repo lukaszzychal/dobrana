@@ -5,6 +5,7 @@ import nExt from "../assets/fonts/newsreader-ext.woff2?url";
 import hLatin from "../assets/fonts/hanken-latin.woff2?url";
 import hExt from "../assets/fonts/hanken-ext.woff2?url";
 import { allowIndexing, hubUrl, shop, shopJsonLd, siteUrl } from "../config";
+import StageNav from "../../shared/StageNav.astro";
 
 interface Props {
   title: string;
@@ -91,6 +92,7 @@ const canonical = new URL(path, siteUrl).toString();
             </ul>
           </div>
         </div>
+        <StageNav current="K1" />
         <p class="demo">Strona demonstracyjna. Nazwy, ceny, opinie i dane kontaktowe są przykładowe. Zdjęcia: Pexels (patrz docs/CREDITS.md).</p>
       </div>
     </footer>

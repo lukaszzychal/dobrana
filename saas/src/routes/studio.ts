@@ -3,7 +3,7 @@ import K1_BOUQUETS from "../../../src/data/bouquets.json";
 import { WEIGHTS } from "../../../src/lib/matcher";
 import { bouquets, stats, studios } from "../db/studios";
 import { hashKey, KEY_RE } from "../domain/access";
-import { validateBouquet, type BouquetInput } from "../domain/bouquet";
+import { catalogIdAfterEdit, validateBouquet, type BouquetInput } from "../domain/bouquet";
 import { isStep, launched, parseOnboarding } from "../domain/onboarding";
 import { canAddBouquet, expiresAt, PLAN_LIMITS } from "../domain/plans";
 import { sinceDay, summarize } from "../domain/stats";
@@ -21,7 +21,7 @@ export function registerStudio(app: App, deps: Deps) {
     const now = deps.now();
     const key = deps.key();
     const studio = { id: deps.id(), publicId: deps.publicId(), keyHash: await hashKey(key), name: "Pracownia demo", weights: JSON.stringify(WEIGHTS), createdAt: now.toISOString(), expiresAt: expiresAt(now) };
-    await studios.create(c.env.DB, studio, K1_BOUQUETS.map((b) => ({ id: deps.id(), input: seedInput(b) })));
+    await studios.create(c.env.DB, studio, K1_BOUQUETS.map((b) => ({ id: deps.id(), input: seedInput(b), catalogId: b.id })));
     return c.json({ key, publicId: studio.publicId, expiresAt: studio.expiresAt }, 201);
   });
 
@@ -68,7 +68,8 @@ export function registerStudio(app: App, deps: Deps) {
     const limited = await writeGuard(c); if (limited) return limited;
     const v = validateBouquet(await c.req.json().catch(() => null));
     if (!v.ok) return c.json({ errors: v.errors }, 422);
-    const ok = await bouquets.update(c.env.DB, c.get("studioId"), c.req.param("id"), v.value, deps.now().toISOString());
+    const current = await bouquets.catalogIdOf(c.env.DB, c.get("studioId"), c.req.param("id"));
+    const ok = await bouquets.update(c.env.DB, c.get("studioId"), c.req.param("id"), v.value, deps.now().toISOString(), catalogIdAfterEdit(current, v.value));
     if (ok) await studios.markStep(c.env.DB, c.get("studioId"), "bouquets");
     return ok ? c.json({ ok: true }) : c.json(NOT_FOUND, 404);
   });

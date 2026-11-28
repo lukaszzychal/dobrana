@@ -2,9 +2,10 @@
 // Shared base styles of the Dobrana apps (tokens, fonts, buttons, fields) + studio styles.
 import "../../../../orders/web/src/styles/global.css";
 import "../styles/studio.css";
+import StageNav from "../../../../shared/StageNav.astro";
+import { HUB_URL } from "../../../../shared/stages";
 interface Props { title: string }
 const { title } = Astro.props;
-const HUB_URL = "https://dobrana.lukaszzychal.dev/";
 ---
 <!doctype html>
 <html lang="pl">
@@ -22,6 +23,6 @@ const HUB_URL = "https://dobrana.lukaszzychal.dev/";
       <div class="wrap s-top"><a class="logo" href="/">Dobrana Studio</a><span class="s-ws" id="wsName"></span></div>
     </header>
     <slot />
-    <footer class="foot"><p>Dobrana Studio · demo · <a href={HUB_URL}>Wszystkie etapy projektu Dobrana</a> · Dane pracowni demo znikają po 7 dniach.</p></footer>
+    <footer class="foot"><StageNav current="K4" /><p>Dobrana Studio · demo · <a href={HUB_URL}>Wszystkie etapy projektu Dobrana</a> · Dane pracowni demo znikają po 7 dniach.</p></footer>
   </body>
 </html>

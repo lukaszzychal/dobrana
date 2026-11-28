@@ -34,7 +34,7 @@ beforeAll(async () => {
   // Rate limits from wrangler.jsonc are disabled here; the limiter itself is a Cloudflare binding.
   const { STUDIO_CREATE_LIMIT: _c, WRITE_LIMIT: _w, EVENT_LIMIT: _e, ...bindings } = p.env;
   env = bindings; dispose = p.dispose;
-  for (const f of ["migrations/0001_init.sql", "migrations/0002_onboarding.sql", "migrations/0003_billing.sql", "migrations/0004_stats.sql"]) {
+  for (const f of ["migrations/0001_init.sql", "migrations/0002_onboarding.sql", "migrations/0003_billing.sql", "migrations/0004_stats.sql", "migrations/0005_catalog.sql"]) {
   const sql = readFileSync(f, "utf8").split("\n").filter((l) => !l.trim().startsWith("--")).join("\n");
   await env.DB.batch(sql.split(";").map((q) => q.trim()).filter(Boolean).map((q) => env.DB.prepare(q)));
   }
@@ -152,7 +152,7 @@ describe("public widget endpoint", () => {
     expect(body.bouquets.map((b) => b.name)).not.toContain(first!.name);
     const raw = JSON.stringify(body);
     expect(raw).not.toContain(key);
-    expect(Object.keys(body.bouquets[0]!).sort()).toEqual(["description", "image", "moods", "name", "occasions", "price", "who"]);
+    expect(Object.keys(body.bouquets[0]!).sort()).toEqual(["catalogId", "description", "image", "moods", "name", "occasions", "price", "who"]);
   });
   it("404 for malformed, unknown and expired studios", async () => {
     const { publicId } = await create();
@@ -255,5 +255,21 @@ describe("cleanup with subscriptions", () => {
     expect(r.cancelFailed).toBe(0);
     expect(r.removed).toBeGreaterThan(0);
     clock = new Date("2026-11-28T10:00:00Z");
+  });
+});
+
+describe("catalogue link to K2 orders", () => {
+  it("seeded bouquets keep their Dobrana catalogue id; changing name or price clears it for good (simple, predictable rule)", async () => {
+    const { key, publicId } = await create();
+    const widget = async () => ((await (await app.request(`http://x/api/w/${publicId}`, {}, env)).json()) as { bouquets: { name: string; catalogId: string | null }[] }).bouquets;
+    expect((await widget())[0]!.catalogId).toBe("koralowy-wieczor");
+    const [first] = (await studio(key)).bouquets;
+    const same = { name: "Koralowy Wieczór", price: 279, description: "", image: GALLERY[0], who: ["partner"], occasions: ["rocznica"], moods: ["romantyczny"] };
+    await call(`/studio/bouquets/${first!.id}`, { method: "PUT", body: JSON.stringify(same) }, key);
+    expect((await widget())[0]!.catalogId).toBe("koralowy-wieczor");
+    await call(`/studio/bouquets/${first!.id}`, { method: "PUT", body: JSON.stringify({ ...same, price: 300 }) }, key);
+    expect((await widget())[0]!.catalogId).toBeNull();
+    await call(`/studio/bouquets/${first!.id}`, { method: "PUT", body: JSON.stringify(same) }, key);
+    expect((await widget())[0]!.catalogId).toBeNull();
   });
 });
