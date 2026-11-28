@@ -13,7 +13,7 @@ Trzy wyraźnie różne kierunki ścieżki zamówienia: koszyk, dostawa (kod pocz
 Zrzuty: `shots/` (`*-m.png` telefon 390 px, `*-d.png` komputer 1440 px, `b-*-k2..k4` kolejne kroki B). Sprawdzone: brak poziomego przewijania we wszystkich; poprawione: łamanie „Strefa 1” i tekst potwierdzenia.
 Następny krok po wyborze: runda 2 = 3 bliskie warianty wybranego kierunku (gęstość, kolejność dostawy i bukietu, wygląd okien dostawy) + oś ruchu; potem bramka 2.
 
-Podgląd lokalny: `python3 -m http.server 4420 --bind 127.0.0.1` w `projects/kwiaciarnia`, adres `http://127.0.0.1:4420/zamowienia/docs/variants/a/index.html` (b/, c/).
+Podgląd lokalny: `python3 -m http.server 4420 --bind 127.0.0.1` w `projects/kwiaciarnia`, adres `http://127.0.0.1:4420/orders/docs/variants/a/index.html` (b/, c/).
 
 ## Runda 2 (2026-11-23): bliskie warianty wybranej hybrydy
 Decyzja autora po rundzie 1: „hybryda, czyli B na telefonie i bilecik z C na komputerze”. Wszystkie trzy warianty: kroki na telefonie (pasek podsumowania u góry), na komputerze kroki po lewej i bilecik po prawej (treść bileciku aktualizuje się na żywo z pola tekstowego). Ostatni krok: pasek przycisków nieprzyklejony, żeby nie zasłaniał płatności.
