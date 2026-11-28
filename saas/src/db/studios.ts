@@ -1,0 +1,62 @@
+// All studio and bouquet SQL in one place. Every tenant-owned query takes studioId and filters by it,
+// so one studio can never read or change another studio's rows (covered by isolation tests).
+import type { BouquetInput } from "../domain/bouquet";
+import type { Plan } from "../domain/plans";
+
+export type StudioRow = { id: string; public_id: string; name: string; plan: Plan; weights: string; expires_at: string };
+export type BouquetRow = {
+  id: string; name: string; price: number; description: string; image: string;
+  who: string; occasions: string; moods: string; hidden: number; position: number;
+};
+export type Bouquet = Omit<BouquetRow, "who" | "occasions" | "moods" | "hidden"> & { who: string[]; occasions: string[]; moods: string[]; hidden: boolean };
+
+const toBouquet = (r: BouquetRow): Bouquet => ({ ...r, who: JSON.parse(r.who), occasions: JSON.parse(r.occasions), moods: JSON.parse(r.moods), hidden: r.hidden === 1 });
+const INSERT_BOUQUET = "INSERT INTO bouquets (id, studio_id, name, price, description, image, who, occasions, moods, hidden, position, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 0, ?10, ?11)";
+const bindBouquet = (db: D1Database, id: string, studioId: string, b: BouquetInput, position: number, at: string) =>
+  db.prepare(INSERT_BOUQUET).bind(id, studioId, b.name, b.price, b.description, b.image, JSON.stringify(b.who), JSON.stringify(b.occasions), JSON.stringify(b.moods), position, at);
+
+export const studios = {
+  async create(db: D1Database, s: { id: string; publicId: string; keyHash: string; name: string; weights: string; createdAt: string; expiresAt: string }, seed: { id: string; input: BouquetInput }[]) {
+    await db.batch([
+      db.prepare("INSERT INTO studios (id, public_id, key_hash, name, weights, created_at, expires_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)").bind(s.id, s.publicId, s.keyHash, s.name, s.weights, s.createdAt, s.expiresAt),
+      ...seed.map((b, i) => bindBouquet(db, b.id, s.id, b.input, i, s.createdAt)),
+    ]);
+  },
+  /** Active studio for a key hash; expired studios do not authenticate. */
+  byKeyHash: (db: D1Database, keyHash: string, now: string) =>
+    db.prepare("SELECT id, public_id, name, plan, weights, expires_at FROM studios WHERE key_hash = ?1 AND expires_at > ?2").bind(keyHash, now).first<StudioRow>(),
+  byId: (db: D1Database, id: string) =>
+    db.prepare("SELECT id, public_id, name, plan, weights, expires_at FROM studios WHERE id = ?1").bind(id).first<StudioRow>(),
+  /** Deletes expired demo studios with their bouquets; returns how many studios were removed. */
+  async deleteExpired(db: D1Database, now: string): Promise<number> {
+    const [, del] = await db.batch([
+      db.prepare("DELETE FROM bouquets WHERE studio_id IN (SELECT id FROM studios WHERE expires_at <= ?1)").bind(now),
+      db.prepare("DELETE FROM studios WHERE expires_at <= ?1").bind(now),
+    ]);
+    return del?.meta.changes ?? 0;
+  },
+};
+
+export const bouquets = {
+  list: async (db: D1Database, studioId: string) =>
+    (await db.prepare("SELECT id, name, price, description, image, who, occasions, moods, hidden, position FROM bouquets WHERE studio_id = ?1 ORDER BY position").bind(studioId).all<BouquetRow>()).results.map(toBouquet),
+  count: async (db: D1Database, studioId: string) =>
+    (await db.prepare("SELECT COUNT(*) AS n FROM bouquets WHERE studio_id = ?1").bind(studioId).first<number>("n")) ?? 0,
+  async insert(db: D1Database, studioId: string, id: string, b: BouquetInput, at: string) {
+    const pos = (await db.prepare("SELECT COALESCE(MAX(position), -1) + 1 AS p FROM bouquets WHERE studio_id = ?1").bind(studioId).first<number>("p")) ?? 0;
+    await bindBouquet(db, id, studioId, b, pos, at).run();
+  },
+  async update(db: D1Database, studioId: string, id: string, b: BouquetInput, at: string): Promise<boolean> {
+    const r = await db.prepare("UPDATE bouquets SET name = ?3, price = ?4, description = ?5, image = ?6, who = ?7, occasions = ?8, moods = ?9, updated_at = ?10 WHERE id = ?1 AND studio_id = ?2")
+      .bind(id, studioId, b.name, b.price, b.description, b.image, JSON.stringify(b.who), JSON.stringify(b.occasions), JSON.stringify(b.moods), at).run();
+    return r.meta.changes === 1;
+  },
+  async setHidden(db: D1Database, studioId: string, id: string, hidden: boolean, at: string): Promise<boolean> {
+    const r = await db.prepare("UPDATE bouquets SET hidden = ?3, updated_at = ?4 WHERE id = ?1 AND studio_id = ?2").bind(id, studioId, hidden ? 1 : 0, at).run();
+    return r.meta.changes === 1;
+  },
+  async remove(db: D1Database, studioId: string, id: string): Promise<boolean> {
+    const r = await db.prepare("DELETE FROM bouquets WHERE id = ?1 AND studio_id = ?2").bind(id, studioId).run();
+    return r.meta.changes === 1;
+  },
+};

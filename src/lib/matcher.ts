@@ -3,9 +3,13 @@
  * Weights and bouquet tags are the author's business knowledge: starting values come from the prototype
  * (docs/variants/hybrid) and await the author's approval; changing weights is a decision, not a code detail.
  */
-export type Who = "partner" | "mama" | "przyjaciolka" | "praca";
-export type Occasion = "urodziny" | "rocznica" | "randka" | "podziekowanie" | "bez";
-export type Mood = "romantyczny" | "delikatny" | "naturalny" | "elegancki" | "radosny";
+/** Allowed tag values: single source for the K1 builder and the K4 studio (runtime validation). */
+export const WHO = ["partner", "mama", "przyjaciolka", "praca"] as const;
+export const OCCASIONS = ["urodziny", "rocznica", "randka", "podziekowanie", "bez"] as const;
+export const MOODS = ["romantyczny", "delikatny", "naturalny", "elegancki", "radosny"] as const;
+export type Who = (typeof WHO)[number];
+export type Occasion = (typeof OCCASIONS)[number];
+export type Mood = (typeof MOODS)[number];
 export type Budget = "low" | "mid" | "high";
 export type Axis = "who" | "occasion" | "mood" | "budget";
 

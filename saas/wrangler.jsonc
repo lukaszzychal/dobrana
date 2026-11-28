@@ -1,0 +1,18 @@
+// K4 Dobrana Studio Worker (ADR saas 0001). Locally: wrangler dev / tests with a local D1 file under .wrangler/.
+// The remote D1 database, the Worker and the dobrana-studio domain are created only with the author's approval;
+// until then database_id is a local placeholder.
+{
+  "name": "dobrana-studio",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  // Daily cleanup of expired demo studios (7 days).
+  "triggers": { "crons": ["17 3 * * *"] },
+  "ratelimits": [
+    { "name": "STUDIO_CREATE_LIMIT", "namespace_id": "2001", "simple": { "limit": 3, "period": 60 } },
+    { "name": "WRITE_LIMIT", "namespace_id": "2002", "simple": { "limit": 60, "period": 60 } }
+  ],
+  "d1_databases": [
+    { "binding": "DB", "database_name": "dobrana-studio", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ]
+}

@@ -24,12 +24,17 @@ jobs:
             package-lock.json
             orders/package-lock.json
             hub/package-lock.json
+            saas/package-lock.json
 
       - name: K1 landing page (tests and build)
         run: npm ci && npm run build && npm test
 
       - name: K2+K3 ordering and dashboard (types, tests, build, dependency audit)
         working-directory: orders
+        run: npm ci && make lint && make test && npm audit --omit=dev --audit-level=high
+
+      - name: K4 studio (types, tests, dependency audit)
+        working-directory: saas
         run: npm ci && make lint && make test && npm audit --omit=dev --audit-level=high
 
       - name: Hub (tests and build)

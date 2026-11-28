@@ -1,0 +1,100 @@
+// API tests on a local D1 (Miniflare via Wrangler's getPlatformProxy). Clock and ids are injected.
+import { readFileSync } from "node:fs";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { getPlatformProxy } from "wrangler";
+import { createApp } from "../src/app";
+import { studios } from "../src/db/studios";
+import { GALLERY } from "../src/domain/bouquet";
+import type { Env } from "../src/env";
+
+let env: Env;
+let dispose: () => Promise<void>;
+let clock = new Date("2026-11-28T10:00:00Z");
+let n = 0;
+const app = createApp({ now: () => clock, id: () => `id-${++n}`, key: () => (++n).toString(16).padStart(32, "0"), publicId: () => (++n).toString(16).padStart(12, "0") });
+const call = (path: string, init: RequestInit = {}, key?: string) =>
+  app.request(`http://x/api${path}`, { ...init, headers: { "content-type": "application/json", ...(key ? { "x-studio-key": key } : {}), ...(init.headers ?? {}) } }, env);
+const create = async () => (await (await call("/studios", { method: "POST" })).json()) as { key: string; publicId: string; expiresAt: string };
+const studio = async (key: string) => (await (await call("/studio", {}, key)).json()) as { plan: string; bouquets: { id: string; name: string; hidden: boolean }[] };
+const bouquet = { name: "Nowy", price: 199, description: "", image: GALLERY[1], who: ["praca"], occasions: ["bez"], moods: ["elegancki"] };
+
+beforeAll(async () => {
+  const p = await getPlatformProxy<Env>({ configPath: "wrangler.jsonc", persist: false });
+  // Rate limits from wrangler.jsonc are disabled here; the limiter itself is a Cloudflare binding.
+  const { STUDIO_CREATE_LIMIT: _c, WRITE_LIMIT: _w, ...bindings } = p.env;
+  env = bindings; dispose = p.dispose;
+  const sql = readFileSync("migrations/0001_init.sql", "utf8").split("\n").filter((l) => !l.trim().startsWith("--")).join("\n");
+  await env.DB.batch(sql.split(";").map((q) => q.trim()).filter(Boolean).map((q) => env.DB.prepare(q)));
+});
+afterAll(async () => { await dispose(); });
+
+describe("demo studio", () => {
+  it("is created with the 8 K1 bouquets and a key that is never stored in plain text", async () => {
+    const r = await call("/studios", { method: "POST" });
+    expect(r.status).toBe(201);
+    const { key, expiresAt } = (await r.json()) as { key: string; expiresAt: string };
+    expect(expiresAt).toBe("2026-12-05T10:00:00.000Z");
+    const s = await studio(key);
+    expect(s.plan).toBe("free");
+    expect(s.bouquets).toHaveLength(8);
+    const stored = await env.DB.prepare("SELECT COUNT(*) AS n FROM studios WHERE key_hash = ?1 OR public_id = ?1").bind(key).first<number>("n");
+    expect(stored).toBe(0);
+  });
+  it("requires a valid key: missing, malformed and unknown keys get 401", async () => {
+    expect((await call("/studio")).status).toBe(401);
+    expect((await call("/studio", {}, "not-a-key")).status).toBe(401);
+    expect((await call("/studio", {}, "f".repeat(32))).status).toBe(401);
+  });
+});
+
+describe("bouquets", () => {
+  it("edit, hide and delete own bouquets; invalid data gets field errors", async () => {
+    const { key } = await create();
+    const [first] = (await studio(key)).bouquets;
+    expect((await call(`/studio/bouquets/${first!.id}`, { method: "PUT", body: JSON.stringify({ ...bouquet, name: "Zmieniony" }) }, key)).status).toBe(200);
+    expect((await call(`/studio/bouquets/${first!.id}/visibility`, { method: "PATCH", body: JSON.stringify({ hidden: true }) }, key)).status).toBe(200);
+    let s = await studio(key);
+    expect(s.bouquets[0]).toMatchObject({ name: "Zmieniony", hidden: true });
+    const bad = await call(`/studio/bouquets/${first!.id}`, { method: "PUT", body: JSON.stringify({ ...bouquet, price: 0 }) }, key);
+    expect(bad.status).toBe(422);
+    expect((await call(`/studio/bouquets/${first!.id}`, { method: "DELETE" }, key)).status).toBe(200);
+    s = await studio(key);
+    expect(s.bouquets).toHaveLength(7);
+  });
+  it("free plan: the 9th bouquet is refused on the server; after deleting one there is room again", async () => {
+    const { key } = await create();
+    const full = await call("/studio/bouquets", { method: "POST", body: JSON.stringify(bouquet) }, key);
+    expect(full.status).toBe(403);
+    expect(((await full.json()) as { code: string }).code).toBe("plan_limit");
+    const [first] = (await studio(key)).bouquets;
+    await call(`/studio/bouquets/${first!.id}`, { method: "DELETE" }, key);
+    expect((await call("/studio/bouquets", { method: "POST", body: JSON.stringify(bouquet) }, key)).status).toBe(201);
+  });
+});
+
+describe("tenant isolation", () => {
+  it("studio B cannot read, edit, hide or delete studio A's bouquets", async () => {
+    const a = await create();
+    const b = await create();
+    const [target] = (await studio(a.key)).bouquets;
+    const id = target!.id;
+    expect((await call(`/studio/bouquets/${id}`, { method: "PUT", body: JSON.stringify(bouquet) }, b.key)).status).toBe(404);
+    expect((await call(`/studio/bouquets/${id}/visibility`, { method: "PATCH", body: JSON.stringify({ hidden: true }) }, b.key)).status).toBe(404);
+    expect((await call(`/studio/bouquets/${id}`, { method: "DELETE" }, b.key)).status).toBe(404);
+    expect((await studio(b.key)).bouquets.map((x) => x.id)).not.toContain(id);
+    expect((await studio(a.key)).bouquets.find((x) => x.id === id)).toMatchObject({ name: target!.name, hidden: false });
+  });
+});
+
+describe("expiry and cleanup", () => {
+  it("an expired studio no longer authenticates and the daily cleanup removes it with its bouquets", async () => {
+    const { key } = await create();
+    clock = new Date("2026-12-06T10:00:00Z");
+    expect((await call("/studio", {}, key)).status).toBe(401);
+    const removed = await studios.deleteExpired(env.DB, clock.toISOString());
+    expect(removed).toBeGreaterThan(0);
+    const orphans = await env.DB.prepare("SELECT COUNT(*) AS n FROM bouquets WHERE studio_id NOT IN (SELECT id FROM studios)").first<number>("n");
+    expect(orphans).toBe(0);
+    clock = new Date("2026-11-28T10:00:00Z");
+  });
+});
