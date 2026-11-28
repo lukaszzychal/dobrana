@@ -1,6 +1,6 @@
 # Brief: Dobrana: panel florysty na żywo (K3)
 
-> Etap 3 ścieżki K „od wizytówki po SaaS” (fikcyjna kwiaciarnia Dobrana, Warszawa). Marka, metafora, paleta i fonty jak w K1 (`../DESIGN.md`) i K2; nowej metafory nie wybieramy. Decyzje autora z 2026-11-24: **tryb pokazowy**, **Durable Objects + WebSocket**, adres **`dobrana-panel.lukaszzychal.dev`** (ADR 0003). Kod w tym samym Workerze co K2 (`projects/kwiaciarnia/zamowienia`).
+> Etap 3 ścieżki K „od wizytówki po SaaS” (fikcyjna kwiaciarnia Dobrana, Warszawa). Marka, metafora, paleta i fonty jak w K1 (`../DESIGN.md`) i K2; nowej metafory nie wybieramy. Decyzje autora z 2026-11-24: **tryb pokazowy**, **Durable Objects + WebSocket**, adres **`dobrana-panel.lukaszzychal.dev`** (ADR 0003). Kod w tym samym Workerze co K2 (`orders`).
 
 ## Cel
 Pokazać drugą stronę zamówienia: florysta widzi kolejkę na dziś i jutro, przesuwa zamówienia przez kolejne statusy, a klient widzi zmianę na swojej stronie statusu od razu, bez odświeżania. Dla portfolio: czas rzeczywisty na brzegu sieci (Durable Objects, WebSocket z hibernacją), spójny stan między dwoma ekranami, bezpieczne przejścia statusów po stronie serwera.

@@ -22,14 +22,14 @@ jobs:
           cache: npm
           cache-dependency-path: |
             package-lock.json
-            zamowienia/package-lock.json
+            orders/package-lock.json
             hub/package-lock.json
 
       - name: K1 landing page (tests and build)
         run: npm ci && npm run build && npm test
 
       - name: K2+K3 ordering and dashboard (types, tests, build, dependency audit)
-        working-directory: zamowienia
+        working-directory: orders
         run: npm ci && make lint && make test && npm audit --omit=dev --audit-level=high
 
       - name: Hub (tests and build)

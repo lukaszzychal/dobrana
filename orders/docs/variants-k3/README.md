@@ -12,7 +12,7 @@ Trzy kierunki panelu florysty w trybie pokazowym (decyzja autora: zamówienia pr
 **Rekomendacja agenta: A z elementem z C.** Kolejka po oknach dostawy (A) to prawdziwa logika pracy kwiaciarni i bezpośrednia kontynuacja okien z K2; na górę dokładamy przypiętą kartę „Twoje zamówienie” w stylu bileciku z C (tylko w trybie pokazowym), żeby odwiedzający w pierwszych sekundach widział, co może kliknąć. B odpada jako najbardziej szablonowy.
 
 Zrzuty: `shots/<wariant>-m.png` (telefon 390 px), `-m-full.png` (cała strona), `-t.png` (tablet poziomo 1180 px). Brak poziomego przewijania we wszystkich, fonty załadowane.
-Podgląd lokalny: `python3 -m http.server 4421 --bind 127.0.0.1` w `projects/kwiaciarnia`, adres `http://127.0.0.1:4421/zamowienia/docs/variants-k3/a/index.html` (b/, c/, status/). Generator: `python3 docs/variants-k3/gen_k3.py`.
+Podgląd lokalny: `python3 -m http.server 4421 --bind 127.0.0.1` w `projects/kwiaciarnia`, adres `http://127.0.0.1:4421/orders/docs/variants-k3/a/index.html` (b/, c/, status/). Generator: `python3 docs/variants-k3/gen_k3.py`.
 Następnie: runda 2 (bliskie warianty wybranego kierunku + ruch: pojawienie się nowego zamówienia i zmiana statusu), potem bramka 2.
 
 ## Runda 2 (2026-11-25): bliskie warianty hybrydy A+C

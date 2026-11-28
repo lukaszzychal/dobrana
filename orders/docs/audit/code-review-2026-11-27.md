@@ -1,6 +1,6 @@
 # Przegląd kodu K2+K3 (2026-11-27)
 
-Zakres: `projects/kwiaciarnia/zamowienia` (API Hono na Workers, D1, Durable Object, front Astro panelu i statusu), CI i konfiguracja. Kryteria autora: bezpieczeństwo, czytelność, SOLID, GRASP, KISS, DRY, CUPID, SSOT, SPOF, poddomeny, DevOps; **bez przesady (overengineering)**.
+Zakres: `orders` (API Hono na Workers, D1, Durable Object, front Astro panelu i statusu), CI i konfiguracja. Kryteria autora: bezpieczeństwo, czytelność, SOLID, GRASP, KISS, DRY, CUPID, SSOT, SPOF, poddomeny, DevOps; **bez przesady (overengineering)**.
 
 ## Poprawione
 | # | Obszar | Problem | Zmiana |

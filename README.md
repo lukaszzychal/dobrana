@@ -21,13 +21,13 @@ A fictional Warsaw flower shop built in stages, from a static landing page to a 
 
 ## Engineering highlights
 
-- **Pure domain core, adapters at the edges.** Matching, delivery rules, status transitions and sample orders are pure functions with unit tests; HTTP, D1, Stripe and Durable Objects are injected ports (`zamowienia/src/env.ts`).
+- **Pure domain core, adapters at the edges.** Matching, delivery rules, status transitions and sample orders are pure functions with unit tests; HTTP, D1, Stripe and Durable Objects are injected ports (`orders/src/env.ts`).
 - **Correct under concurrency.** Slot reservation is one conditional SQL update; a status change and its history row go in one D1 batch (`INSERT … WHERE changes() = 1`), so double clicks give one transition and stale clicks get `409` with the current state.
 - **Payments done properly.** Amounts are computed only on the server; the Stripe webhook verifies the signature on the raw body, is idempotent (`webhook_events`) and ignores events from other apps sharing the sandbox (`metadata.app`).
 - **Real time without a server.** One Durable Object per order sends changes only to that order's tabs; polling stays as a fallback.
 - **Security.** Unguessable order tokens instead of accounts (showcase mode), per-IP rate limits on public writes, strict CSP (`script-src 'self'`), no secrets in the repository (history scanned with gitleaks).
 - **Quality gates.** WCAG 2.2 AA checks (axe, keyboard, reduced motion), Lighthouse ≥ 95 on mobile, CI with type checks, tests, build, dependency audit and a secrets scan.
-- **Single source of truth.** Status labels, board columns, token format and "my orders" rules live in `zamowienia/src/domain/` and are imported by both the Worker and the browser scripts.
+- **Single source of truth.** Status labels, board columns, token format and "my orders" rules live in `orders/src/domain/` and are imported by both the Worker and the browser scripts.
 
 ## Architecture (K2 + K3)
 
@@ -48,11 +48,11 @@ flowchart LR
 | Path | Contents |
 |---|---|
 | `src/`, `tests/` | K1 landing page and bouquet builder (`src/lib/matcher.ts` is the matching engine) |
-| `zamowienia/` | K2 + K3 Worker: `src/domain` (pure rules), `src/routes` (one file per subdomain: ordering, payments, dashboard, live), `src/db/orders.ts` (all SQL), `web/` (Astro front), `migrations/` |
+| `orders/` | K2 + K3 Worker: `src/domain` (pure rules), `src/routes` (one file per subdomain: ordering, payments, dashboard, live), `src/db/orders.ts` (all SQL), `web/` (Astro front), `migrations/` |
 | `hub/` | Hub page linking the stages (PL + EN) |
-| `docs/`, `zamowienia/docs/` | Briefs, design system, ADRs, audits, design variants (Polish) |
+| `docs/`, `orders/docs/` | Briefs, design system, ADRs, audits, design variants (Polish) |
 
-Architecture decisions: [K1 ADRs](docs/adr/) and [K2/K3 ADRs](zamowienia/docs/adr/) (Workers + D1, Stripe test mode, Durable Objects). Code review: [zamowienia/docs/audit/code-review-2026-11-27.md](zamowienia/docs/audit/code-review-2026-11-27.md).
+Architecture decisions: [K1 ADRs](docs/adr/) and [K2/K3 ADRs](orders/docs/adr/) (Workers + D1, Stripe test mode, Durable Objects). Code review: [orders/docs/audit/code-review-2026-11-27.md](orders/docs/audit/code-review-2026-11-27.md).
 
 ## Run locally
 
@@ -60,7 +60,7 @@ Node ≥ 22.
 
 ```bash
 npm ci && npm test                          # K1: unit and build tests
-cd zamowienia && npm ci && make lint test   # K2 + K3: types and tests
+cd orders && npm ci && make lint test   # K2 + K3: types and tests
 npm run dev                                 # Worker + local D1 (copy .dev.vars.example to .dev.vars, Stripe test keys)
 cd ../hub && npm ci && make test
 ```
