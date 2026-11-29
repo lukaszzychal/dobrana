@@ -68,7 +68,7 @@ cd ../hub && npm ci && make test
 
 ## Development
 
-Designed and built by Łukasz Zychal. AI tools (Claude Code) were used as a coding assistant for boilerplate, tests and reviews; the architecture, domain rules and trade-offs are my decisions and are recorded in the ADRs. Project notes are in Polish; code, comments and commits are in English.
+Designed and built by Łukasz Zychal with the support of AI (Claude Code). Decisions and trade-offs are recorded in the ADRs. Project notes are in Polish; code, comments and commits are in English.
 
 ## Licence
 
