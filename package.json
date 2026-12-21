@@ -18,15 +18,15 @@
     "build:indexable": "ALLOW_INDEXING=true astro build --outDir dist-indexable"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.4",
-    "astro": "^7.3.8"
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@fontsource-variable/hanken-grotesk": "^5.2.0",
-    "@fontsource-variable/newsreader": "^5.2.0",
-    "prettier": "^3.9.10",
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "prettier": "^3.10.3",
     "typescript": "^6.0.3",
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.2"
   }
 }
