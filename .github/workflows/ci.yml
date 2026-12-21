@@ -26,8 +26,8 @@ jobs:
             hub/package-lock.json
             saas/package-lock.json
 
-      - name: K1 landing page (tests and build)
-        run: npm ci && npm run build && npm test
+      - name: K1 landing page (tests, build, dependency audit)
+        run: npm ci && npm run build && npm test && npm audit --omit=dev --audit-level=high
 
       - name: K2+K3 ordering and dashboard (types, tests, build, dependency audit)
         working-directory: orders
@@ -37,9 +37,9 @@ jobs:
         working-directory: saas
         run: npm ci && make lint && make test && npm audit --omit=dev --audit-level=high
 
-      - name: Hub (tests and build)
+      - name: Hub (tests, build, dependency audit)
         working-directory: hub
-        run: npm ci && make test
+        run: npm ci && make test && npm audit --omit=dev --audit-level=high
 
       - name: Secrets scan (Gitleaks)
         uses: gitleaks/gitleaks-action@v2
